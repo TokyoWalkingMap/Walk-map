@@ -762,7 +762,8 @@ const PF={
  energy:[
   {t:'ひずみエネルギー U＝N²L/(2EA)',b:`ゆっくり力を0から N まで増やすと、伸びも0から ΔL まで比例して増える。力×伸びのグラフは三角形で、仕事は ${F('½NΔL')}。${F('ΔL = NL/(EA)')} を入れて ${F('N²L/(2EA)')}。<br>曲げも同じ考えで、小片 dx の回転角 ${F('M dx/(EI)')} から ${F('dU = M² dx/(2EI)')}。`},
   {t:'カスティリアーノの定理 δ＝∂U/∂P',b:`荷重 P を ${F('dP')} だけ増やすと、外力のした仕事は ${F('δ · dP')}（他の荷重は変位しても同じ…を含めて、エネルギーの増加 ${F('dU')} に等しい）。<br>別の順番で考える：先に dP をかけ、次に元の荷重をかける。元の荷重の仕事は同じ U、dP はその間に δ だけ動くので ${F('dP · δ')} の仕事。<br>どちらの順番でも最後の状態は同じなので ${F('dU = δ dP')} → ${F('δ = ∂U/∂P')}。`},
-  {t:'単位荷重法 δ＝∫Mm/(EI)dx',b:`${F('U = ∫M²/(2EI) dx')} を P で微分：${F('δ = ∫(M/EI)(∂M/∂P) dx')}。<br>${F('∂M/∂P')} は「P＝1 のときの M」＝ m。だから ${F('δ = ∫Mm/(EI) dx')}。荷重がない点は仮の Q を置いて微分し、Q＝0 とすると同じ式。トラスなら ${F('Σ Nn L/(EA)')}。`},
+  {t:'単位荷重法 δ＝∫Mm/(EI)dx',b:`<b>仮想仕事から：</b>知りたい点に 1 だけをかけた仮の系（曲げ m）に、本当の変形をさせる。${EQS(['1 × δ','外の仕事（1 が δ 動く）'],['∫ m '+FRC('M','EI')+' dx','中の仕事（m が本当の回転角で回る）'])}2つは等しいので${EQS('δ ＝ ∫ '+FRC('M m','EI')+' dx')}<b>カスティリアーノからも：</b>${EQS('U ＝ ∫ '+FRC('M²','2EI')+' dx','δ ＝ '+FRC('∂U','∂P'),'　＝ ∫ '+FRC('M','EI')+' '+FRC('∂M','∂P')+' dx')}${F('∂M/∂P')} は「P＝1 のときの M」＝ m なので同じ式。トラスなら${EQS('δ ＝ Σ '+FRC('N n L','EA'))}`},
+  {t:'例：単純梁 中央 δ＝PL³/(48EI)',b:`左半分で${EQS('M ＝ Px/2','m ＝ x/2')}対称なので左半分の2倍。${EQS('δ ＝ 2 ∫<sub>0</sub><sup>L/2</sup> '+FRC('(Px/2)(x/2)','EI')+' dx','　＝ '+FRC('P','2EI')+' × '+FRC('(L/2)³','3'),'　＝ '+FRC('PL³','48EI'))}`},
   {t:'相反作用の定理',b:`点1に P₁、点2に P₂ を順にかける場合と、逆順の場合で、最後の仕事は等しい。違いは「先にかけた荷重が、後の荷重で動かされる」項だけなので ${F('P_1 δ_12 = P_2 δ_21')}。P₁＝P₂ なら変位が等しい。`},
  ],
  indet:[
@@ -1320,10 +1321,16 @@ energy:{p:['work','hooke'],it:[
    `力が一定でないので、グラフの面積を足す。三角形だから<span class="eq">${m('U＝½ P δ')}</span>この仕事は、部材の中にばねのエネルギーとしてたまる。`,
    `棒の場合は ${m('δ＝PL/(EA)')} を入れて ${m('U＝P²L / (2EA)')}。曲げの場合は、短い1切れごとに足して ${m('U＝∫M² / (2EI) dx')}。`]},
  {t:'単位荷重法（仮想仕事）',goal:'δ＝∫Mm/(EI)dx',fig:S(320,170,B(40,280,50),Pin(40,54),Rol(280,54),W(40,280,48,r,10,'w'),T(160,90,'本当の荷重 → M',r,12),B(40,280,130),Pin(40,134),Rol(280,134),A(200,100,200,126,b),M(210,108,'1',b,14,'start'),T(120,160,'知りたい所に 1 → m',b,12)),
-  s:['知りたい点のたわみ δ を求めたい。その点に、仮に「1」の力をかけた状態を考え、その曲げを m とする。',
-   {q:'本当の変形を、仮の力の系に「させて」みると？'},
-   '仮の系（1の力）が、本当の変形の上でする仕事：外では 1×δ、内では各部の m が、本当の曲がり具合 M/EI で回転する分。',
-   `外の仕事＝内の仕事<span class="eq">${m('1 × δ＝∫ M m / (EI) dx')}</span>どんな梁でも、知りたい点に1を置くだけでたわみが出る。`]},
+  cap:'上：本当の荷重で曲げ M。下：同じ梁の、たわみを知りたい点に「1」だけをかけたときの曲げ m。',
+  s:['知りたい点のたわみ δ を求めたい。同じ梁の、その点に仮に「1」の力だけをかけた状態（仮の系）を考える。そのときの曲げを m とする。',
+   {q:'仮の系に、本当の変形をそのまま「させて」みると？'},
+   `仮想仕事の原理：つりあっている力の系に変形をさせると、外の力のする仕事と、中の力のする仕事は等しい。${EQS('外の仕事 ＝ 中の仕事')}`,
+   `外の仕事は、仮の力 1 が、本当のたわみ δ だけ動く分。${EQS('外の仕事 ＝ 1 × δ')}`,
+   `中の仕事は、仮の曲げ m が、小さな1切れ dx の本当の回転角で回る分を、全長で足したもの。本当の回転角は曲がり具合 × 長さ。${EQS('dφ ＝ '+FRC('M','EI')+' dx','中の仕事 ＝ ∫ m dφ','　　　　 ＝ ∫ '+FRC('M m','EI')+' dx')}`,
+   `等しいとおくと${EQS('1 × δ ＝ ∫ '+FRC('M m','EI')+' dx','δ ＝ ∫ '+FRC('M m','EI')+' dx')}`,
+   {q:'軸力やせん断力でも変形するときは？'},
+   `同じ考えで、それぞれの項を足す（梁では曲げの項がほとんど。トラスは軸力の項だけ）。${EQS(['δ ＝ ∫ '+FRC('M m','EI')+' dx ＋ ∫ '+FRC('N n','EA')+' dx ＋ ∫ κ'+FRC('Q q','GA')+' dx','曲げ ＋ 軸力 ＋ せん断'],['δ ＝ Σ '+FRC('N n L','EA'),'トラス（部材ごとに一定）'])}たわみ角を知りたいときは、「力 1」の代わりに「モーメント 1」をかける。`],
+  key:'知りたい点に 1 を置いた曲げ m と、本当の曲げ M をかけて EI で割り、全長で足すとたわみ。'},
  {t:'カスティリアーノの定理',goal:'δ＝∂U/∂P',fig:S(320,150,L(50,130,280,130,n,1.5),L(50,130,50,20,n,1.5),P('M50,130 Q170,120 260,40','none',r,2.5),L(200,90,260,40,b,2),T(250,90,'傾き＝δ',b,12),M(290,145,'P',n,14),M(40,24,'U',n,14)),
   s:['ためたエネルギー U を、荷重 P の式で書く。',
    {q:'P を少し dP 増やすと、U はどれだけ増える？'},
@@ -1351,6 +1358,21 @@ energy:{p:['work','hooke'],it:[
    `相反定理より、${m('δ<sub>C,x</sub>＝δ<sub>x,C</sub>')}。「x にのせたときの C のたわみ」は「C にのせたときの x のたわみ」と同じ。だから<b>点Cに1をのせたときのたわみの形が、そのまま影響線</b>になる。計算は1回でよい。`,
    '反力や曲げの影響線も同じ考え方で描ける（ミュラー・ブレスラウの原理）：知りたい力のところを切って、その向きに 1 だけずらした形が影響線。',
    '構造計算ソフトの柔性マトリクス・剛性マトリクスが<b>対称</b>（K<sub>ij</sub>＝K<sub>ji</sub>）なのも、この定理のおかげ。実験でも、荷重をかける点と測る点を入れ替えて、測定器を1つで済ませることができる。'],key:'1回の計算で、動く荷重の影響が全部わかる。'},
+ {t:'単位荷重法で解く：単純梁の中央のたわみ',goal:'δ＝PL³/(48EI)',fig:S(320,190,B(40,280,40),Pin(40,44),Rol(280,44),A(160,8,160,36,r),M(170,18,'P',r,14,'start'),P('M40,64 L160,104 L280,64Z','#fbe3e2',r,2),T(290,84,'M',r,13,'start'),B(40,280,124,n,3),A(160,128,160,152,b),P('M40,160 L160,186 L280,160Z','#e1eef7',b,2),T(290,172,'m',b,13,'start'),M(172,146,'1',b,13,'start')),
+  cap:'本当の荷重 P の曲げ M と、中央に 1 を置いた曲げ m。どちらも三角形。',
+  s:[`左半分（0 ≦ x ≦ L/2）で、本当の曲げと仮の曲げを書く。${EQS(['M ＝ '+FRC('P','2')+' x','反力 P/2 × 距離'],['m ＝ '+FRC('1','2')+' x','反力 1/2 × 距離'])}`,
+   {q:'右半分はどうする？'},
+   `左右対称なので、左半分の2倍。${EQS('δ ＝ 2 × ∫<sub>0</sub><sup>L/2</sup> '+FRC('M m','EI')+' dx')}`,
+   `代入して積分する。${EQS('δ ＝ 2 × ∫<sub>0</sub><sup>L/2</sup> '+FRC('(P/2) x × (1/2) x','EI')+' dx','　＝ '+FRC('P','2EI')+' × ∫<sub>0</sub><sup>L/2</sup> x² dx','　＝ '+FRC('P','2EI')+' × '+FRC('1','3')+' × '+FRC('L³','8'),'　＝ '+FRC('PL³','48EI'))}モールの定理や積分で出した答えと同じ。`,
+   `数字で：L＝4 m、P＝10 kN、EI＝2000 kN·m² なら${EQS('δ ＝ '+FRC('10 × 4³','48 × 2000'),'　＝ 0.0067 m','　＝ 6.7 mm')}`],
+  key:'M と m の形がわかれば、かけて積分するだけ。'},
+ {t:'単位荷重法で解く：2本の棒のトラス',goal:'δ＝Σ NnL/(EA)',fig:S(320,180,L(60,140,160,82,n,4),L(260,140,160,82,n,4),Pin(60,144),Pin(260,144),C(160,82,5,DC.w),A(160,30,160,74,r),M(172,40,'P',r,14,'start'),M(100,100,'L',n,14,'end'),T(84,132,'30°',DC.g,11,'start'),T(160,170,'頂点の下がり δ を求める',n,12)),
+  cap:'長さ L の棒2本が、水平から 30° で頂点に集まる。頂点に P。',
+  s:[`本当の荷重 P のときの軸力。頂点の縦のつりあいで、2本の縦成分が P を支える。${EQS('2 N sin30° ＝ −P',['N ＝ −P','圧縮'])}`,
+   `頂点に下向きの 1 だけをかけたときの軸力も同じ形。${EQS('n ＝ −1')}`,
+   {q:'Σ NnL/(EA) に入れると？'},
+   `2本とも同じなので、1本分の2倍。${EQS('δ ＝ Σ '+FRC('N n L','EA'),'　＝ 2 × '+FRC('(−P)(−1) L','EA'),'　＝ '+FRC('2PL','EA'))}`,
+   `数字で：L＝2 m、P＝50 kN、E＝205000 N/mm²、A＝1000 mm² なら${EQS('δ ＝ '+FRC('2 × 50000 × 2000','205000 × 1000'),'　＝ 0.98 mm')}`]},
 ]},
 indet:{p:['sup','eq','comp','hooke'],it:[
  {t:'重ね合わせの原理',goal:'δ＝δ₁＋δ₂',fig:S(320,200,T(55,18,'荷重1だけ',n,12),B(15,95,50,n,5),Pin(15,54),Rol(95,54),A(40,14+10,40,46,r),M(30,30,'P₁',r,13),P('M15,50 Q55,64 95,50','none',b,1.5,'4 3'),
@@ -1796,6 +1818,42 @@ function mohrThm(root){
     else { const th=A, yy=A*(xs-xb);
       eq=`${EQS(['A ＝ '+f(A),'根元から x までの仮の荷重'],['x̄ ＝ '+f3(xb),'その重心の位置'])}${EQS('θ ＝ Q̄ ＝ A',[`　＝ ${f(th)}`,C.u1])}${EQS('y ＝ M̄ ＝ A (x − x̄)',`　＝ ${f(A)} × ${f3(xs-xb)}`,[`　＝ ${f(yy)}`,C.u2])}`; }
     out.innerHTML=`<div class="mcols">${eq}</div><p class="mnote">長さ L＝1、荷重＝1、EI＝1 として数を出しています（単位は右の小さい字）。いちばん大きいたわみは ${C.mx}。x をそこに合わせて、上の計算と同じになるか確かめてみてください。<br>${C.cant?'片持ち梁では、仮の梁の根元が自由端なので、θ は「根元から x までの仮の荷重の面積」、y は「その面積 × x までの腕の長さ」だけで出ます。':'単純梁では、仮の梁の反力 R̄ が支点のたわみ角です。真ん中では θ＝0（いちばん下がった所）になります。'}</p>`; }
+  sel.onchange=draw; rng.oninput=draw; draw(); }
+
+// ===== 体験：単位荷重法を動かす =====
+(function(){ const _ou=openUnit; openUnit=function(i){ _ou.apply(this,arguments); try{ if(U[i]&&U[i].id==='energy'){ const c=$main.querySelector('.ucols'); if(c){ const s=document.createElement('section'); s.className='mohrx'; c.after(s); unitLoadX(s); } } }catch(e){ console.error(e); } }; })();
+function unitLoadX(root){
+  root.innerHTML=`<h3>単位荷重法を動かす：知りたい所に 1 を置いて、M × m を足す</h3><p class="lead2">単純梁（長さ L）です。本当の荷重を選び、たわみを知りたい点（青い「1」）を動かしてください。③ の M × m の図の面積を EI で割ったものが、その点のたわみ δ です。</p><div class="mfig"></div><div class="mctl"><label>本当の荷重<select data-k="c"><option value="pc">中央に集中荷重 P</option><option value="pa">左から L/4 に集中荷重 P</option><option value="w">等分布荷重 w</option></select></label><label>たわみを知りたい点 c／L：<b class="xv"></b><input type="range" min="0.05" max="0.95" step="0.01" value="0.5"></label></div><div class="mout"></div>`;
+  const fig=root.querySelector('.mfig'), out=root.querySelector('.mout'), sel=root.querySelector('select'), rng=root.querySelector('input');
+  const W=560,x0=70,x1=510,Lp=x1-x0, X=x=>x0+x*Lp;
+  const pin=(x,y)=>`<path d="M${x},${y} l-9,14 h18z" fill="#fff" stroke="#12286B" stroke-width="2"/>`, rol=(x,y)=>pin(x,y)+`<circle cx="${x-5}" cy="${y+18}" r="3" fill="#fff" stroke="#12286B" stroke-width="1.5"/><circle cx="${x+5}" cy="${y+18}" r="3" fill="#fff" stroke="#12286B" stroke-width="1.5"/>`;
+  const arw=(x,y1,y2,c)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-7}" stroke="${c}" stroke-width="2.5"/><path d="M${x},${y2} l-5,-9 h10z" fill="${c}"/>`;
+  const lab=(y,t,c='#12286B')=>`<text x="8" y="${y}" fill="${c}" font-size="12" font-weight="900" font-family="Zen Kaku Gothic New, sans-serif" dominant-baseline="middle">${t}</text>`;
+  const T=(x,y,t,c='#12286B',sz=11,an='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" font-weight="900" text-anchor="${an}" dominant-baseline="middle" font-family="Zen Kaku Gothic New, sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">${t}</text>`;
+  const area=(f,base,sc,c,fill)=>{ const pts=[]; for(let i=0;i<=200;i++){ const x=i/200; pts.push([X(x),base+f(x)*sc]); } const d=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L'); return `<path d="M${X(0)},${base} L${d} L${X(1)},${base}Z" fill="${fill}" stroke="none"/><path d="M${d}" fill="none" stroke="${c}" stroke-width="2.5"/><line x1="${X(0)}" y1="${base}" x2="${X(1)}" y2="${base}" stroke="#12286B" stroke-width="1.5"/>`; };
+  const Mf={ pc:x=>x<=.5?x/2:(1-x)/2, pa:x=>x<=.25?.75*x:.25*(1-x), w:x=>x*(1-x)/2 };
+  const ex={ pc:'中央なら PL³/(48EI) ＝ 0.0208 PL³/EI', pa:'', w:'中央なら 5wL⁴/(384EI) ＝ 0.0130 wL⁴/EI' };
+  function draw(){ const k=sel.value, c=+rng.value, M=Mf[k], m=x=>x<=c?x*(1-c):c*(1-x); root.querySelector('.xv').textContent=c.toFixed(2);
+    const u=k==='w'?'wL⁴/EI':'PL³/EI';
+    const N=800; let I=0; for(let i=0;i<N;i++){ const x=(i+.5)/N; I+=M(x)*m(x)/N; }
+    // たわみ曲線（各点に 1 を置いて計算）
+    const dfl=x=>{ let s=0; const mm=t=>t<=x?t*(1-x):x*(1-t); for(let i=0;i<200;i++){ const t=(i+.5)/200; s+=M(t)*mm(t)/200; } return s; };
+    const dm=Math.max(...[.1,.2,.3,.4,.5,.6,.7,.8,.9].map(dfl));
+    let s=''; const H=440, y1=48, y2=140, y3=232, y4=330, y5=400;
+    s+=lab(y1,'① 本当の荷重')+`<line x1="${X(0)}" y1="${y1}" x2="${X(1)}" y2="${y1}" stroke="#12286B" stroke-width="6"/>`+pin(X(0),y1+3)+rol(X(1),y1+3);
+    if(k==='w'){ for(let j=0;j<=10;j++) s+=arw(X(j/10),y1-26,y1-3,'#C62422'); s+=`<line x1="${X(0)}" y1="${y1-26}" x2="${X(1)}" y2="${y1-26}" stroke="#C62422" stroke-width="2"/>`+T(X(1)+12,y1-26,'w','#C62422',13,'start'); }
+    else { const xp=k==='pc'?.5:.25; s+=arw(X(xp),y1-38,y1-3,'#C62422')+T(X(xp)+10,y1-30,'P','#C62422',13,'start'); }
+    s+=lab(y2-30,'② 曲げ M','#C62422')+area(x=>-M(x),y2,50/Math.max(...Array.from({length:101},(_,i)=>M(i/100))),'#C62422','rgba(198,36,34,.16)');
+    s+=lab(y3-44,'③ 1 を置いた','#3286BE')+lab(y3-30,'　 曲げ m','#3286BE')+area(x=>-m(x),y3,50/.25,'#3286BE','rgba(50,134,190,.16)')+arw(X(c),y3-74,y3-54,'#3286BE')+T(X(c)+9,y3-70,'1','#3286BE',13,'start');
+    const pm=Math.max(...Array.from({length:101},(_,i)=>M(i/100)*m(i/100)));
+    s+=lab(y4-44,'④ M × m','#8A5CB0')+lab(y4-30,'　 面積＝EIδ','#8A5CB0')+area(x=>-M(x)*m(x),y4,50/pm,'#8A5CB0','rgba(138,92,176,.22)');
+    // たわみの形
+    const pts=[]; for(let i=0;i<=40;i++){ const x=i/40; pts.push(X(x).toFixed(1)+','+(y5-8+dfl(x)/dm*26).toFixed(1)); }
+    s+=lab(y5,'⑤ たわみ')+`<line x1="${X(0)}" y1="${y5-8}" x2="${X(1)}" y2="${y5-8}" stroke="#93BCD6" stroke-width="1.5"/><polyline points="${pts.join(' ')}" fill="none" stroke="#12286B" stroke-width="2.5"/><circle cx="${X(c)}" cy="${y5-8+I/dm*26}" r="5.5" fill="#3286BE" stroke="#fff" stroke-width="2"/>`;
+    s+=`<line x1="${X(c)}" y1="${y1-44}" x2="${X(c)}" y2="${H-8}" stroke="#3286BE" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+    fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    const f=v=>nf(v,4), mc=c*(1-c);
+    out.innerHTML=`<div class="mcols">${EQS(['m の山 ＝ c (L − c) / L','1 を置いた所の m'],`　　　 ＝ ${nf(c,2)} × ${nf(1-c,2)}`,`　　　 ＝ ${f(mc)}`)}${EQS(['δ ＝ ∫ M m / EI dx','④ の面積 ÷ EI'],[`　＝ ${f(I)}`,u])}</div><p class="mnote">L＝1、荷重＝1、EI＝1 として数を出しています。${ex[k]?ex[k]+'。c を 0.50 に合わせて確かめてみてください。':'荷重の真下（c＝0.25）より、少し中央寄りでたわみが一番大きくなります。'}<br>m は「知りたい点に置いた 1」だけで決まり、本当の荷重には関係ありません。だから、どんな荷重でも、知りたい点の m を1回描けば何度でも使えます。</p>`; }
   sel.onchange=draw; rng.oninput=draw; draw(); }
 route();
 window.__kz={U};
