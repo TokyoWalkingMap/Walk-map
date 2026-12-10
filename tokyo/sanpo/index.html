@@ -434,6 +434,26 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 .xm-head small{display:block;color:#E6F2E9;font:500 11px/1.5 var(--f-body)}
 .mk .xstar{fill:#FFD34D;stroke:#7A5A00;stroke-width:1.2}
 .mk .snow{fill:#fff;opacity:.95}
+
+/* 地図の検索 */
+.msearch{position:relative;margin:0 0 12px}
+.msearch input{width:100%;height:46px;box-sizing:border-box;border:3px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:0 44px 0 42px;font:700 15px var(--f-body);box-shadow:0 3px 0 var(--line);-webkit-appearance:none;appearance:none}
+.msearch input::-webkit-search-cancel-button{display:none}
+.msearch input:focus{outline:none;border-color:var(--accent)}
+.msearch .ms-ic{position:absolute;left:14px;top:13px;width:20px;height:20px;fill:none;stroke:var(--ink2);stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+.msearch .ms-x{position:absolute;right:8px;top:7px;width:32px;height:32px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,transparent);display:grid;place-items:center;cursor:pointer}
+.msearch .ms-x svg{width:14px;height:14px;stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round}
+.mres{position:absolute;z-index:30;left:0;right:0;top:52px;margin:0;padding:6px;list-style:none;background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);max-height:min(60dvh,420px);overflow:auto}
+.mres li button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:8px 10px;border-radius:12px;cursor:pointer;font:inherit}
+.mres li button:hover,.mres li button.on{background:var(--bg2)}
+.mres .mi{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+.mres .mi svg{width:22px;height:22px}
+.mres .mi .ic{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.mres .mi .ic.f{fill:#fff;stroke:none}
+.mres b{display:block;font-size:14.5px;line-height:1.35}
+.mres small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}
+.mres mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.mres .none{padding:12px;color:var(--ink2);font-size:13.5px}
+.mres .ok{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -454,6 +474,12 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
   <!-- 地図 -->
   <section class="view" id="v-map" aria-label="地図">
     <div class="chips" id="mapchips" role="toolbar" aria-label="地図の切り替え"></div>
+    <div class="msearch" id="msearch">
+      <svg class="ms-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="mq" type="search" placeholder="名所・会場を探す（例：永代橋、丸の内、イルミ）" aria-label="地図で名所を探す" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mres">
+      <button class="ms-x" id="mqx" aria-label="検索をクリア" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <ul class="mres" id="mres" role="listbox" hidden></ul>
+    </div>
     <div class="maplay">
       <div class="mapbox" id="mapbox">
         <div class="band" id="band"></div>
@@ -523,10 +549,10 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261210c" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261210c" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261210c" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261210c" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -1161,6 +1187,40 @@ function renderProgress(){
 let fxT;function fx(a,b,c){$("#fx1").textContent=a;$("#fx2").textContent=b;$("#fx3").textContent=c;const f=$("#fx");f.classList.add("on");clearTimeout(fxT);fxT=setTimeout(()=>f.classList.remove("on"),2300)}
 function renderAll(){renderProgress();if(M){drawMarks();renderChips();renderSide()}renderList();renderAlbum();refreshSheet()}
 let view=ls.get("sanpo-view")||"map";
+
+/* ============ 地図の検索 ============ */
+const kana=s=>String(s||"").toLowerCase().normalize("NFKC").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・　（）()「」、。ー\-]/g,"");
+const SIDX=D.map(d=>({d,key:kana([d.name,d.area,d.by,d.yl,CATS[d.cat].l,d.season?(d.kind==="market"?"クリスマスマーケット ツリー 屋台":"イルミネーション イルミ ライトアップ 電飾")+" クリスマス 期間限定":"",areaOf[d.id]?TOKYO_MAPS[areaOf[d.id]].title:""].join(" ")),nk:kana(d.name)}));
+let mhits=[],mcur=-1;
+function hl(t,q){if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+function msearch(){
+  const raw=$("#mq").value.trim(),q=kana(raw),box=$("#mres");$("#mqx").hidden=!raw;
+  if(!q){box.hidden=true;$("#mq").setAttribute("aria-expanded","false");mhits=[];return}
+  mhits=SIDX.filter(x=>x.key.includes(q)).sort((a,b)=>(b.nk.startsWith(q)-a.nk.startsWith(q))||(b.nk.includes(q)-a.nk.includes(q))||(b.d.ll[0]-a.d.ll[0])).slice(0,12).map(x=>x.d);
+  mcur=mhits.length?0:-1;
+  box.innerHTML=mhits.length?mhits.map((d,i)=>{const ak=areaOf[d.id];
+    return '<li role="option"><button class="'+(i===mcur?"on":"")+'" data-id="'+d.id+'"><span class="mi" style="background:var('+CATS[d.cat].v+')"><svg viewBox="-12 -12 24 24">'+ICONS[d.season?d.kind:d.cat]+'</svg></span><span><b>'+hl(d.name,raw)+'</b><small>'+esc(CATS[d.cat].l)+" · "+esc(ak?TOKYO_MAPS[ak].title:d.area)+(d.season?" · "+esc(d.yl):"")+'</small></span>'+(hasPhoto(d.id)?'<span class="ok">発見</span>':"")+'</button></li>'}).join(""):
+    '<li class="none">「'+esc(raw)+'」に合う名所は見つかりませんでした</li>';
+  box.hidden=false;$("#mq").setAttribute("aria-expanded","true");
+}
+function jumpTo(id){
+  const d=byId[id];if(!d)return;
+  $("#mres").hidden=true;$("#mq").setAttribute("aria-expanded","false");$("#mq").blur();
+  const k=areaOf[id]||(d.ll&&TM.inside(TOKYO_MAPS.overview,d.ll)?"overview":null);
+  if(k){if(k!==mapKey)showMap(k);selId=id;drawMarks();renderSide();centerOn(d.ll,Math.min(vb.w,M.w/2.2))}
+  openSpot(id);
+}
+$("#mq").addEventListener("input",msearch);
+$("#mq").addEventListener("focus",()=>{if($("#mq").value.trim())msearch()});
+$("#mq").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!mhits.length)return;e.preventDefault();mcur=(mcur+(e.key==="ArrowDown"?1:-1)+mhits.length)%mhits.length;
+    $("#mres").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===mcur));const b=$("#mres").querySelectorAll("button")[mcur];b&&b.scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){if(mcur>=0&&mhits[mcur]){e.preventDefault();jumpTo(mhits[mcur].id)}}
+  else if(e.key==="Escape"){$("#mres").hidden=true}
+});
+$("#mres").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)jumpTo(b.dataset.id)});
+$("#mqx").addEventListener("click",()=>{$("#mq").value="";msearch();$("#mq").focus()});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#msearch"))$("#mres").hidden=true});
 function go(v){
   view=v;ls.set("sanpo-view",v);
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
