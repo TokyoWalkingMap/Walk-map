@@ -23,7 +23,7 @@
     return null;
   }
   function spots(key) {
-    return D.filter(function (d) { return areaOf(d) === key; })
+    return D.filter(function (d) { return !d.season && areaOf(d) === key; })
       .sort(function (a, b) { return b.ll[0] - a.ll[0] || a.ll[1] - b.ll[1]; })
       .map(function (d, i) { return { d: d, no: i + 1 }; });
   }

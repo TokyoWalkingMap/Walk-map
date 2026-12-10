@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#DDF2FF;--bg2:#F3FBFF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--accent:#FF7A2F;--accent2:#E85F12;--ok:#17B26A;--me:#2F8CFF;--gold:#FFC531;--gold2:#E8A200;--line:#27335C;--win:#27335C;--winink:#FFFFFF;
-  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;
+  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;--c-xmas:#D7263D;
   --m-land:#C4ECA0;--m-water:#5FBDF6;--m-water2:#3E9FE0;--m-park:#8FD86E;--m-park2:#6FBF52;--m-road:#FFFDF2;--m-road2:#FFE08A;--m-rail:#7C86A8;--m-star:#FF7A2F;--m-label:#3D6A39;--m-navy:#FF7A2F;
   --shadow:0 4px 0 var(--line);--pin:#FFFFFF;
   --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
@@ -20,13 +20,13 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--ok:#4BD592;--me:#63AEFF;--gold:#FFD25A;--gold2:#C99412;--line:#070B20;--win:#0B1130;--winink:#EEF2FF;
-  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;
+  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-xmas:#FF5A6E;
   --m-land:#27495A;--m-water:#1A3C8C;--m-water2:#122C6C;--m-park:#2F6E4C;--m-park2:#24573B;--m-road:#51648F;--m-road2:#7C7FB4;--m-rail:#A6B0D8;--m-star:#FF9548;--m-label:#CFE0F5;--m-navy:#FFB06E;
   --shadow:0 4px 0 var(--line);--pin:#F4F6FF;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--ok:#4BD592;--me:#63AEFF;--gold:#FFD25A;--gold2:#C99412;--line:#070B20;--win:#0B1130;--winink:#EEF2FF;
-  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;
+  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-xmas:#FF5A6E;
   --m-land:#27495A;--m-water:#1A3C8C;--m-water2:#122C6C;--m-park:#2F6E4C;--m-park2:#24573B;--m-road:#51648F;--m-road2:#7C7FB4;--m-rail:#A6B0D8;--m-star:#FF9548;--m-label:#CFE0F5;--m-navy:#FFB06E;
   --shadow:0 4px 0 var(--line);--pin:#F4F6FF;
   color-scheme:dark}
@@ -400,6 +400,40 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 @keyframes ping{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:0}}
 .me .o{stroke:#27335C;stroke-width:2.2;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* クリスマス・イルミネーション（期間限定） */
+.sheet.xmas{background:linear-gradient(#FFF8F0,#FFFDF8 260px);border-color:#7A1020}
+.sheet.xmas::before{content:"";position:sticky;top:0;display:block;height:10px;margin-bottom:-10px;z-index:3;background:repeating-linear-gradient(135deg,#D7263D 0 12px,#fff 12px 24px,#1E7A46 24px 36px,#fff 36px 48px)}
+.sheet.xmas .grab{background:#E8B4BA}
+.xm-top{position:relative;margin:2px 0 0;height:74px;background:radial-gradient(circle at 12% 30%,#fff 0 1.6px,transparent 2.2px) 0 0/46px 38px,radial-gradient(circle at 60% 70%,#fff 0 1.2px,transparent 1.8px) 0 0/34px 30px,linear-gradient(#0F4D2E,#1E7A46);overflow:hidden}
+.xm-top svg{position:absolute;left:0;top:0;width:100%;height:74px}
+.xm-top b{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:400 15px/1 var(--f-disp);color:#FFE28A;letter-spacing:.12em;text-shadow:0 2px 0 #0A3320}
+.sheet.xmas .photo{border:3px solid #C9A227}
+.sheet.xmas .drop{background:repeating-linear-gradient(135deg,transparent 0 14px,rgb(215 38 61 / .09) 14px 28px,transparent 28px 42px,rgb(30 122 70 / .1) 42px 56px)}
+.sheet.xmas h3{color:#9E1028}
+.sheet.xmas .badge{background:#D7263D;color:#fff;border-color:#7A1020}
+.sheet.xmas .tag i{background:#D7263D!important}
+.sheet.xmas dl.meta{background:#FFF1EF;border-color:#9E1028;border-style:dashed}
+.sheet.xmas dl.meta dt{color:#9E1028}
+.sheet.xmas .note{background:#14563A;color:#FFF8E8;box-shadow:inset 0 0 0 3px #14563A,inset 0 0 0 5px #E8C24A}
+.sheet.xmas .kcard{border-color:#1E7A46}
+.sheet.xmas .kcard em{color:#D7263D}
+.sheet.xmas .kcard.mission{border-color:#D7263D;background:#FFF1EF}
+.sheet.xmas .tierbar span.on{background:#1E7A46;color:#fff}
+.sheet.xmas .xm-foot{margin:14px 0 0;text-align:center;font:400 12.5px/1.6 var(--f-disp);color:#1E7A46}
+.sheet.xmas .xm-src{font-size:11.5px;color:var(--ink2);margin:8px 0 0}
+:root[data-theme="dark"] .sheet.xmas{background:linear-gradient(#2A1420,#1C2552 260px)}
+:root[data-theme="dark"] .sheet.xmas h3{color:#FF8A98}
+:root[data-theme="dark"] .sheet.xmas dl.meta{background:#3A1A26}
+:root[data-theme="dark"] .sheet.xmas dl.meta dt{color:#FF8A98}
+:root[data-theme="dark"] .sheet.xmas .kcard.mission{background:#3A1A26}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.xmas{background:linear-gradient(#2A1420,#1C2552 260px)}:root:not([data-theme="light"]) .sheet.xmas h3{color:#FF8A98}:root:not([data-theme="light"]) .sheet.xmas dl.meta{background:#3A1A26}:root:not([data-theme="light"]) .sheet.xmas dl.meta dt{color:#FF8A98}:root:not([data-theme="light"]) .sheet.xmas .kcard.mission{background:#3A1A26}}
+.chip[data-c="xmas"]{background:linear-gradient(#fff,#FFF1EF);border-color:#9E1028;color:#9E1028}
+.chip[data-c="xmas"][aria-pressed="true"]{background:#D7263D;color:#fff}
+.xm-head{list-style:none;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:linear-gradient(#0F4D2E,#1E7A46);color:#FFE28A;font:400 13px/1.4 var(--f-disp)}
+.xm-head small{display:block;color:#E6F2E9;font:500 11px/1.5 var(--f-body)}
+.mk .xstar{fill:#FFD34D;stroke:#7A5A00;stroke-width:1.2}
+.mk .snow{fill:#fff;opacity:.95}
 </style>
 </head>
 <body>
@@ -489,10 +523,10 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261122d" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261122d" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261122d" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261122d" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261210b" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -502,6 +536,8 @@ const TM=window.TokyoMap, KEYS=["overview"].concat(TM.AREA_KEYS);
 const byId={};D.forEach(d=>byId[d.id]=d);
 const SPOTS={};TM.AREA_KEYS.forEach(k=>{SPOTS[k]=TM.spots(k)});
 const noOf={},areaOf={};TM.AREA_KEYS.forEach(k=>SPOTS[k].forEach(s=>{noOf[s.d.id]=s.no;areaOf[s.d.id]=k}));
+// 期間限定（クリスマス・イルミ）はエリアの番号・制覇の数に入れず、地図に重ねて表示する
+const SEASON={};TM.AREA_KEYS.forEach(k=>{SEASON[k]=D.filter(d=>d.season&&d.ll&&TM.areaOf(d)===k).sort((a,b)=>b.ll[0]-a.ll[0]);SEASON[k].forEach(d=>areaOf[d.id]=k)});
 const ICON_CAM='<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let toastT;function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
@@ -687,7 +723,11 @@ const ICONS={
   port:'<path class="ic" d="M0,-4.5V7.5M-6.5,2Q-6,7.5 0,7.5Q6,7.5 6.5,2M-3.2,-1.5H3.2"/><circle class="ic" cx="0" cy="-6.5" r="2"/>',
   tower:'<path class="ic" d="M0,-9L-5,8.5M0,-9L5,8.5M-2.6,0H2.6M-4,5H4"/>',
   modern:'<path class="ic" d="M-8,-3L0,-9L8,-3ZM-5.5,-0.5V5.5M-1.8,-0.5V5.5M1.8,-0.5V5.5M5.5,-0.5V5.5M-8,8H8"/>',
-  post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>'
+  post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>',
+  xmas:'<path class="ic f" d="M0,-9L-4.5,-2.5H-2.5L-6.5,3H-3.5L-7.5,7.5H7.5L3.5,3H6.5L2.5,-2.5H4.5Z"/><path class="ic" d="M0,7.5V9.5"/>',
+  // クリスマスマーケット＝飾り玉付きのツリー、イルミネーション＝電球が下がる電飾
+  market:'<path class="ic f" d="M0,-7.5L-4.5,-1.5H-2.5L-6.5,3.5H-3.5L-7.5,7.5H7.5L3.5,3.5H6.5L2.5,-1.5H4.5Z"/><path d="M0,-11.2l1,2.1l2.3,.3l-1.7,1.6l.4,2.3l-2,-1.1l-2,1.1l.4,-2.3l-1.7,-1.6l2.3,-.3Z" fill="#FFD34D"/><circle cx="-2.2" cy="1.3" r="1.25" fill="#D7263D"/><circle cx="2.4" cy="4.6" r="1.25" fill="#FFD34D"/><circle cx="1" cy="-2.6" r="1.1" fill="#3B9BE8"/><circle cx="-3.6" cy="5.6" r="1.1" fill="#FFD34D"/><path class="ic" d="M0,7.5V9.8"/>',
+  illumi:'<path class="ic" style="stroke-width:1.6" d="M-10,-5.5Q0,3 10,-5.5"/><path class="ic f" d="M-6.2,-1.2h2.4v1.6h-2.4zM-1.2,.9h2.4v1.6h-2.4zM3.8,-1.2h2.4v1.6h-2.4z"/><ellipse cx="-5" cy="3.4" rx="2.3" ry="3.2" fill="#FFD34D" stroke="#fff" stroke-width="1"/><ellipse cx="0" cy="5.5" rx="2.3" ry="3.2" fill="#8EE3A8" stroke="#fff" stroke-width="1"/><ellipse cx="5" cy="3.4" rx="2.3" ry="3.2" fill="#7CC4FF" stroke="#fff" stroke-width="1"/><path class="ic f" d="M0,-10.5l.9,2.3l2.3,.9l-2.3,.9l-.9,2.3l-.9,-2.3l-2.3,-.9l2.3,-.9Z"/>'
 };
 function markerHTML(d,no){
   const ph=photo(d.id),sel=selId===d.id,cid="cp-"+d.id,col="var("+CATS[d.cat].v+")";
@@ -702,8 +742,9 @@ function markerHTML(d,no){
       '<circle class="chk'+(ph.near?"":" off")+'" cx="'+S(-R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(-R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>';
   }else{
     inner+='<path class="pin" style="fill:'+col+'" d="'+drop+'"/><ellipse class="shine" cx="'+S(-R*.38)+'" cy="'+S(cy-R*.5)+'" rx="'+S(R*.34)+'" ry="'+S(R*.2)+'" transform="rotate(-35 '+S(-R*.38)+' '+S(cy-R*.5)+')"/>'+
-      '<g transform="translate(0,'+S(cy)+') scale('+S(R/17)+')">'+ICONS[d.cat]+'</g>';
+      '<g transform="translate(0,'+S(cy)+') scale('+S(R/17)+')">'+ICONS[d.season?d.kind:d.cat]+'</g>';
   }
+  if(d.season)inner+='<path class="xstar" d="'+TM.star(R*.82,cy-R*.75,8.5)+'"/>';
   if(no)inner+='<circle class="noc" cx="'+S(R*.82)+'" cy="'+S(cy-R*.72)+'" r="9.5"/><text class="not" x="'+S(R*.82)+'" y="'+S(cy-R*.72+3.8)+'">'+no+'</text>';
   return inner+'</g><title>'+esc(d.name)+'</title>';
 }
@@ -712,6 +753,7 @@ function dotHTML(d){
   if(ph&&ph.url){const r=sel?14:11,cid="cp-"+d.id;
     return '<circle r="'+(r+3)+'" class="frame"/><clipPath id="'+cid+'"><circle r="'+r+'"/></clipPath><image href="'+esc(ph.url)+'" x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/><title>'+esc(d.name)+'</title>'}
   const ov=mapKey==="overview";
+  if(d.season){const r=sel?11:ov?6.5:8.5;return '<circle r="15" fill="transparent" stroke="none"/>'+(d.kind==="market"?'<path d="M0,'+(-r*1.25)+'L'+(-r)+','+(r*.85)+'H'+r+'Z" style="fill:#1E7A46;stroke:#fff;stroke-width:'+(ov?1.2:1.6)+';stroke-linejoin:round"/>':'<path class="xstar" d="'+TM.star(0,0,r)+'" style="fill:#FFC531;stroke:#B3122E;stroke-width:'+(ov?1.2:1.6)+'"/>')+'<title>'+esc(d.name)+'（期間限定）</title>'}
   return '<circle r="15" fill="transparent" stroke="none"/><circle class="dot" r="'+(sel?9.5:ov?4.4:6.5)+'" style="fill:'+col+(sel?";stroke-width:3":ov?";stroke-width:1.4":"")+'"/><title>'+esc(d.name)+'</title>';
 }
 const AVATAR='<circle class="halo" r="30"/><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgb(20 30 70 / .3)"/>'+
@@ -732,6 +774,8 @@ function drawMarks(){
   }else{
     SPOTS[mapKey].slice().reverse().forEach(s=>{const p=proj(s.d.ll[0],s.d.ll[1]);
       h.push('<g class="mk'+(selId===s.d.id?" sel":"")+'" data-id="'+s.d.id+'" data-x="'+p[0]+'" data-y="'+p[1]+'" tabindex="0" role="button" aria-label="'+s.no+' '+esc(s.d.name)+'">'+markerHTML(s.d,s.no)+'</g>')});
+    SEASON[mapKey].forEach(d=>{const p=proj(d.ll[0],d.ll[1]);
+      h.push('<g class="mk'+(selId===d.id?" sel":"")+'" data-id="'+d.id+'" data-x="'+p[0]+'" data-y="'+p[1]+'" tabindex="0" role="button" aria-label="期間限定 '+esc(d.name)+'">'+markerHTML(d,null)+'</g>')});
   }
   if(here&&TM.inside(M,here)){const p=proj(here[0],here[1]);h.push('<g class="me" data-x="'+p[0]+'" data-y="'+p[1]+'">'+AVATAR+'</g>')}
   g.innerHTML=h.join("");svg.appendChild(g);
@@ -829,7 +873,9 @@ function renderSide(){
   }
   const s=SPOTS[mapKey],n=s.filter(x=>hasPhoto(x.d.id)).length;
   $("#sideh").innerHTML='<b>'+esc(M.title)+"</b>　<span class=\"muted small\">"+n+" / "+s.length+" か所</span>"+(n===s.length?'<span class="done">制覇</span>':"")+"<p>"+esc(M.lede||"")+"</p>";
-  $("#siderows").innerHTML=s.map(x=>rowHTML(x.d,x.no,here?'<span class="dist">'+fmtDist(distM(here,x.d.ll))+"</span>":"")).join("");
+  const xs=SEASON[mapKey]||[];
+  $("#siderows").innerHTML=s.map(x=>rowHTML(x.d,x.no,here?'<span class="dist">'+fmtDist(distM(here,x.d.ll))+"</span>":"")).join("")+
+    (xs.length?'<li class="xm-head">クリスマス・イルミネーション（期間限定）<small>2026年冬の会場。エリアの制覇には数えません</small></li>'+xs.map(d=>rowHTML(d,null,here?'<span class="dist">'+fmtDist(distM(here,d.ll))+"</span>":"")).join(""):"");
 }
 $("#siderows").addEventListener("click",e=>{const b=e.target.closest(".rowb");if(!b)return;if(b.dataset.area)showMap(b.dataset.area);else openSpot(b.dataset.id)});
 
@@ -865,8 +911,10 @@ function renderAlbum(){
     done.length?"制覇したエリア："+done.map(k=>TOKYO_MAPS[k].title).join("、"):"名所の近くで撮ると経験値 +"+EXP_NEAR+"。エリアの名所をすべて発見すると、エリア制覇で +"+EXP_AREA+"。";
   const rows=TM.AREA_KEYS.map(k=>{const s=SPOTS[k],n=s.filter(x=>hasPhoto(x.d.id)).length;
     return '<button class="arow" data-area="'+k+'"><span>'+esc(TOKYO_MAPS[k].title)+(n===s.length?'<span class="done">制覇</span>':"")+"</span><em>"+n+" / "+s.length+'</em><span class="bar"><i style="width:'+(n/s.length*100)+'%"></i></span></button>'});
-  const other=D.filter(d=>!areaOf[d.id]),on=other.filter(d=>hasPhoto(d.id)).length;
+  const other=D.filter(d=>!areaOf[d.id]&&!d.season),on=other.filter(d=>hasPhoto(d.id)).length;
   rows.push('<div class="arow" style="cursor:default"><span>エリア外の名所</span><em>'+on+" / "+other.length+'</em><span class="bar"><i style="width:'+(on/other.length*100)+'%"></i></span></div>');
+  const xm=D.filter(d=>d.season),xn=xm.filter(d=>hasPhoto(d.id)).length;
+  if(xm.length)rows.push('<div class="arow" style="cursor:default"><span>クリスマス・イルミ（期間限定）</span><em>'+xn+" / "+xm.length+'</em><span class="bar"><i style="width:'+(xn/xm.length*100)+'%;background:#D7263D"></i></span></div>');
   $("#aareas").innerHTML=rows.join("");
   const T=titles();
   $("#atitles").innerHTML='<div class="master'+(T.master?" on":"")+'"><span class="crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span><b>'+(T.grand?"土木建築グランドマスター":"構造物マスター")+'</b><small>'+(T.grand?"すべての分類の称号を集めました":T.master?"分類の称号を "+T.have+" 種類集めました。全 7 種類でグランドマスター":"分類の称号を "+MASTER_N+" 種類集めると「構造物マスター」（いま "+T.have+" 種類）")+'</small></span></div>'+
@@ -920,16 +968,18 @@ function sheetHTML(d){
     '<div class="photo"><img src="'+esc(ph.url)+'" alt="'+esc(d.name)+'の写真">'+(ph.at?'<span class="date">'+fmtDate(ph.at)+"</span>":"")+(ph.near?'<span class="stamp">現地で発見 +'+EXP_NEAR+'</span>':'<span class="stamp off">記録 +'+EXP_FAR+'</span>')+'</div><div class="phact"><button class="btn" data-act="'+(nearNow(d)?"cam":"pick")+'">'+ICON_CAM+'写真を変える</button><button class="btn" data-act="del">写真を外す</button></div>':
     shootBox(d);
   const first=String(d.note).split("。")[0]+"。";
-  return '<button class="x" data-act="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="grab"></div>'+photoBox+
+  const xm=!!d.season,ul=t>=1||xm;
+  return '<button class="x" data-act="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="grab"></div>'+(xm?XM_TOP:"")+photoBox+
   '<div class="body"><h3 id="sh-title">'+(no?'<span class="n">'+no+"</span>":"")+esc(d.name)+(d.badge?'<span class="badge">'+esc(d.badge)+"</span>":"")+'</h3>'+
   '<span class="tag"><i style="background:var('+c.v+')"></i>'+esc(c.l)+(ak?" · "+esc(TOKYO_MAPS[ak].title):"")+"</span>"+
   '<div class="tierbar" aria-label="解説の段階"><span class="'+(t>=1?"on":"")+'">発見</span><span class="'+(t>=2?"on":"")+'">2枚目</span><span class="'+(t>=3?"on":"")+'">3枚目</span><small>撮るほど解説が深まります（'+t+' / 3）</small></div>'+
-  '<dl class="meta"><dt>年</dt><dd>'+esc(d.yl)+"</dd><dt>場所</dt><dd>"+esc(d.area)+"</dd><dt>設計・施工</dt><dd>"+(t>=1?esc(d.by):LOCKED)+"</dd><dt>諸元</dt><dd>"+(t>=1?esc(d.spec):LOCKED)+"</dd>"+(here&&d.ll?"<dt>現在地から</dt><dd>"+fmtDist(distM(here,d.ll))+"</dd>":"")+"</dl>"+
-  (t>=1?'<p class="note">'+esc(d.note)+"</p>":'<p class="note">'+esc(first)+(first.length<String(d.note).length?'<span class="more">続きは、写真を撮ると読めます。</span>':"")+"</p>")+
+  '<dl class="meta"><dt>'+(xm?"期間":"年")+'</dt><dd>'+esc(d.yl)+"</dd><dt>場所</dt><dd>"+esc(d.area)+"</dd><dt>"+(xm?"主催・監修":"設計・施工")+"</dt><dd>"+(ul?esc(d.by):LOCKED)+"</dd><dt>"+(xm?"時間・料金":"諸元")+"</dt><dd>"+(ul?esc(d.spec):LOCKED)+"</dd>"+(here&&d.ll?"<dt>現在地から</dt><dd>"+fmtDist(distM(here,d.ll))+"</dd>":"")+"</dl>"+
+  (ul?'<p class="note">'+esc(d.note)+"</p>"+(xm?'<p class="xm-src">期間・時間は2026年12月10日にWeb検索で確かめた内容です。変更されることがあるので、出かける前に公式サイトを見てください。地図の位置はおおよそです。</p>':""):'<p class="note">'+esc(first)+(first.length<String(d.note).length?'<span class="more">続きは、写真を撮ると読めます。</span>':"")+"</p>")+
   (t>=1?'<div class="kcard open"><em>見どころ</em><b>'+esc(c.l)+'の見方</b><p>'+esc(SEE[d.cat])+'</p></div>':"")+
   missionsHTML(d,t)+
   (function(){const T=titles().cats[d.cat];if(!T.star)return '<p class="khint">'+esc(c.l)+'の名所を発見していくと、この種類の知識が読めるようになります。</p>';
     const kc=KNOW[d.cat][T.star-1];return '<div class="kcard in"><em>'+"★".repeat(T.star)+' '+esc(c.l)+'の知識</em><b>'+esc(kc[0])+'</b><p>'+esc(kc[1])+'</p></div>'})()+
+  (xm?'<p class="xm-foot">Merry Christmas! 光の下の構造物も探してみよう</p>':"")+
   '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div></div>'+
   '<div class="acts">'+((ak||inOverview)?'<button class="btn" data-act="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>地図で見る</button>':"")+
   (d.ll?'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+d.ll[0]+","+d.ll[1]+'"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>経路を調べる</a>':"")+"</div>";
@@ -937,7 +987,7 @@ function sheetHTML(d){
 function openSpot(id){
   const d=byId[id];if(!d)return;
   const changedSel=selId!==id;selId=id;sheetId=id;lastFocus=lastFocus||document.activeElement;
-  sheet.hidden=false;sheet.innerHTML=sheetHTML(d);
+  sheet.hidden=false;sheet.classList.toggle("xmas",!!d.season);sheet.innerHTML=sheetHTML(d);
   requestAnimationFrame(()=>{sheet.classList.add("on");scrim.classList.add("on")});
   sheet.scrollTop=0;
   if(changedSel){drawMarks();renderSide()}
@@ -1007,7 +1057,7 @@ sheet.addEventListener("input",e=>{if(e.target.id!=="memo")return;const s=sheet.
 sheet.addEventListener("focusout",e=>{if(e.target.id==="memo")flushMemo()});
 
 /* ============ 全体 ============ */
-const TITLES={bridge:"橋梁マスター",rail:"鉄道・道路マスター",water:"治水マスター",port:"港湾・城郭マスター",tower:"塔マスター",modern:"近代建築マスター",post:"現代建築マスター"};
+const TITLES={bridge:"橋梁マスター",rail:"鉄道・道路マスター",water:"治水マスター",port:"港湾・城郭マスター",tower:"塔マスター",modern:"近代建築マスター",post:"現代建築マスター",xmas:"光の街の点灯係"};
 const AREA_TITLES={marunouchi:"日本橋・丸の内の案内人",sumida:"隅田川の橋番",ueno:"上野の山の学芸員",wangan:"東京湾岸の港湾長",ochanomizu:"神田川の谷の名主",aoyama:"青山・六本木の建築通",shinagawa:"鉄道発祥の地の駅長",ikebukuro:"池袋の都電の車掌"};
 const KNOW={
 bridge:[["橋の形の見分け方","桁橋は、桁を渡しただけの基本の形。アーチ橋は弓形で、重さを両岸へ押す力に変える。トラス橋は三角形を組み合わせた骨組み。吊橋はケーブルで桁を吊る。まず「どこで重さを支えているか」を見ると形が分かる。"],
@@ -1028,6 +1078,9 @@ tower:[["塔が倒れない形","高い塔には、横から風の大きな力�
 modern:[["様式の見分け方","太い柱が並び、上に三角形の飾り（破風）が載るのは、古代ギリシャ・ローマにならった古典主義。銀行や保険会社の建物に多く、信用と安定を形で示している。"],
  ["辰野式","赤いれんがに白い石の帯を回す意匠は、建築家辰野金吾が好んだもの。東京駅丸の内駅舎がその代表で、同じ意匠の建物は全国に残る。"],
  ["震災が変えた建物","1923年の関東大震災で、れんが造の建物は大きな被害を受けた。その後は、鉄筋コンクリート造が主流になる。1930年代には、洋風の建物に和風の瓦屋根を載せた帝冠様式も現れた。"]],
+xmas:[["LEDが変えた冬の街","かつてのイルミネーションは白熱電球で、電気をたくさん使い、熱も出た。LEDは同じ明るさを数分の一の電力で出せ、寿命も長い。数十万〜数百万球の光で街全体を飾れるようになったのは、LEDが普及した2000年代以降のこと。"],
+ ["並木を傷めない飾り方","街路樹のイルミネーションは、木の健康との両立が課題。電線を幹に食い込ませない、重さを枝にかけすぎない、点灯時間を区切って木を休ませる、といった工夫がある。会期が終わると、取り外したあとに枝や幹が傷んでいないかを点検する。"],
+ ["仮設構造物も構造物","クリスマスマーケットの小屋、巨大なツリー、スケートリンクは、数週間だけ建つ仮設構造物。短い期間でも、風や人の重さに耐えるよう計算して組み立て、終われば元の広場に戻す。造ってから片付けるまでを一つの工事として計画するのが、仮設の設計の考え方。"]],
 post:[["超高層の始まり","日本の建物は長いあいだ高さ31mまでに制限されていた。地震の揺れをしなやかに受け流す柔構造の考え方で、1968年に高さ147mの霞が関ビルが完成し、超高層の時代が始まった。"],
  ["メタボリズム","1960年に日本の建築家たちが唱えた、建物や都市を生き物のように新陳代謝させる考え方。部屋を取り替えたり増やしたりできる形をめざした。静岡新聞・静岡放送東京支社がその例。"],
  ["耐震・制振・免震","耐震は建物を丈夫にして揺れに耐える。制振は、建物の中の装置（ダンパー）で揺れを吸収する。免震は、建物と地面の間にゴムなどを挟み、揺れを伝えにくくする。東京駅丸の内駅舎は復原のときに免震化された。"]]
@@ -1039,6 +1092,10 @@ function knowHTML(k){
     KNOW[k].map((c,i)=>T.star>i?'<div class="kcard"><em>'+"★".repeat(i+1)+'</em><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>':
       '<div class="kcard lock"><em>'+"★".repeat(i+1)+'</em><b>まだ読めません</b><p>'+esc(CATS[k].l)+'の名所をあと '+(([Math.ceil(T.tot*.1)+1,Math.max(Math.ceil(T.tot*.1)+2,Math.ceil(T.tot/2)),T.tot][i])-T.n)+' か所発見すると読めます。</p></div>').join("")+'</div>';
 }
+const XM_TOP='<div class="xm-top" aria-hidden="true"><svg viewBox="0 0 400 74" preserveAspectRatio="none"><path d="M0,8Q50,34 100,10T200,10T300,10T400,8" fill="none" stroke="#0A3320" stroke-width="2"/>'+
+  [[18,'#FFD34D'],[46,'#FF5A6E'],[74,'#8EE3A8'],[100,'#FFD34D'],[126,'#7CC4FF'],[154,'#FF5A6E'],[182,'#FFD34D'],[212,'#8EE3A8'],[240,'#FF5A6E'],[268,'#7CC4FF'],[296,'#FFD34D'],[326,'#FF5A6E'],[354,'#8EE3A8'],[382,'#FFD34D']]
+  .map((b,i)=>{const y=[17,25,22,12,17,25,20,12,18,24,20,12,18,22][i];return '<rect x="'+(b[0]-2)+'" y="'+(y-5)+'" width="4" height="4" fill="#C9A227"/><ellipse cx="'+b[0]+'" cy="'+(y+3)+'" rx="4" ry="6" fill="'+b[1]+'"/>'}).join("")+
+  '<path d="M20,60l3,-7l3,7l-7,-4.5h8z M372,60l3,-7l3,7l-7,-4.5h8z" fill="#FFE28A"/></svg><b>CHRISTMAS 2026</b></div>';
 const SEE={
 bridge:"橋を見るときは、①どこで重さを支えているか（桁・アーチ・ケーブル）、②橋のたもとの親柱、③橋の下の橋脚、の順に見ていく。架けた年は、親柱や欄干の銘板に刻まれていることが多い。",
 rail:"高架橋やトンネルは、①壁やアーチの材料（れんが・石・コンクリート・鋼）、②継ぎ目や換気口、③入口の板（トンネルの名前や年）、を見る。材料から、造られた時代が読める。",
@@ -1046,6 +1103,7 @@ water:"水の施設は、①水の流れる向き、②水位を調整するゲ�
 port:"城や港の構造物は、①石の積み方と角度、②門や堀の配置、③岸壁や護岸の形、を見る。守る・荷を積む・水を受けるなど、使い方に合わせて形が決まっている。",
 tower:"塔は、①足元（基礎と脚）、②鉄骨や柱の組み方、③上にある設備（展望台やアンテナ）、を見る。風や地震にどう耐えるかが、形に表れている。",
 modern:"近代建築は、①正面の形（左右対称か）、②窓や柱の飾り、③壁の材料（れんが・石・タイル）、を見る。様式（古典主義・ゴシック・アール・デコ）を見分けるのが、楽しみ方の入口。",
+xmas:"イルミネーションの会場は、①光をどこに取り付けているか（並木・建物・仮設の柱）、②電気をどこから引いているか（分電盤や仮設の電源）、③仮設の屋台やツリーをどう立たせているか（重り・足場・基礎）、を見る。光の向こうにある本物の構造物にも目を向けると、街の骨組みが見えてくる。",
 post:"戦後の建築は、①構造の形（柱・壁・屋根の組み方）、②外壁の材料（コンクリート・ガラス・金属）、③地面との関係（入口や広場）、を見る。構造そのものを外に見せる建物が多い。"
 };
 const MIS={
@@ -1061,6 +1119,8 @@ tower:[{ask:"鉄骨の接合部、または木組みの軒下を撮る",t:"接�
  {ask:"塔の先端を見上げて撮る",t:"てっぺんの設備",x:"塔の先端には、航空障害灯（赤い光）や避雷針が付く。高い建物は雷を受けることを前提に造られ、電気を地面へ逃がす経路が決められている。五重塔の最上部の相輪は、避雷の役目も果たすと言われる。"}],
 modern:[{ask:"柱の上の飾り（柱頭）や窓のまわりを撮る",t:"柱頭で様式を見分ける",x:"柱の上の飾り（柱頭）は様式の手がかり。渦巻きのイオニア式、葉の飾りのコリント式、簡素なドリス式の3種類が、古代ギリシャ以来の定番。"},
  {ask:"入口の扉・取っ手・床・照明を撮る",t:"入口は建物の顔",x:"近代建築の入口には、その時代の職人技が集まる。真鍮の取っ手、モザイクタイルの床、ステンドグラスなど。取っ手や手すりには、長年使われて磨かれた跡が残る。"}],
+xmas:[{ask:"ライトにつながる電線や、地面の分電盤・電源の箱を撮る",t:"光を灯す電気の通り道",x:"イルミネーションは、近くの建物や街灯の電源、または会期だけ置く仮設の分電盤から電気を引いている。並木では、電線を幹にきつく巻かず、成長や風の揺れを妨げないように緩く留める。LEDは電球の数分の一の電力で光るので、何十万球も灯せるようになった。"},
+ {ask:"屋台の小屋やツリーの足元（重り・台座・足場）を撮る",t:"杭を打たずに立たせる",x:"公園や広場の地面には水道管や電線が埋まっていて、勝手に杭を打てない。そこで仮設の屋台や大きなツリーは、コンクリートの重り（ウェイト）や鉄の台座で倒れないように押さえる。風で倒されないために必要な重さを、風の強さから計算して決めている。"}],
 post:[{ask:"コンクリートの壁の表面を撮る",t:"型枠の跡",x:"打放しコンクリートの壁には、型枠の板目や、型枠を締めるボルトの穴（丸い跡）が残る。その跡は、型枠の割り付けとして意図してデザインされていることが多い。"},
  {ask:"ガラス面や金属の継ぎ目を撮る",t:"ガラスと継ぎ目",x:"ガラスの外壁は金属の枠（サッシ）で支えられ、継ぎ目にはゴムなどの充填材が入る。温度による伸び縮みを吸収する仕組み。ガラスに映る街を撮ると、建物とまわりの関係が分かる。"}]
 };
@@ -1070,12 +1130,12 @@ function titles(){
   const out={};let have=0,all3=0;
   Object.keys(CATS).forEach(k=>{
     const tot=D.filter(d=>d.cat===k).length,n=D.filter(d=>d.cat===k&&hasPhoto(d.id)).length;
-    const st=stars(n,tot);if(st.star)have++;
+    const st=stars(n,tot);if(st.star&&!CATS[k].season)have++;
     out[k]={name:TITLES[k],n,tot,star:st.star,next:st.next};
   });
   const areas={};
   TM.AREA_KEYS.forEach(k=>{const s=SPOTS[k],n=s.filter(x=>hasPhoto(x.d.id)).length,st=stars(n,s.length);areas[k]={name:AREA_TITLES[k]||TOKYO_MAPS[k].title,n,tot:s.length,star:st.star,next:st.next}});
-  return {cats:out,areas,have,master:have>=MASTER_N,grand:have===Object.keys(CATS).length};
+  return {cats:out,areas,have,master:have>=MASTER_N,grand:have===Object.keys(CATS).filter(k=>!CATS[k].season).length};
 }
 const EXP_NEAR=30,EXP_FAR=5,EXP_AREA=100,EXP_DET=10,EXP_DET_FAR=2;
 const RANKS=[[1,"まち歩き初心者"],[3,"構造物ウォッチャー"],[5,"構造の目利き"],[8,"構造物探偵"],[11,"都市の語り部"],[14,"東京の生き字引"]];
