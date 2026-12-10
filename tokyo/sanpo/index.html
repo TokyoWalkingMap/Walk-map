@@ -523,10 +523,10 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261210a" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261210a" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261210a" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261210a" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261210b" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -724,7 +724,10 @@ const ICONS={
   tower:'<path class="ic" d="M0,-9L-5,8.5M0,-9L5,8.5M-2.6,0H2.6M-4,5H4"/>',
   modern:'<path class="ic" d="M-8,-3L0,-9L8,-3ZM-5.5,-0.5V5.5M-1.8,-0.5V5.5M1.8,-0.5V5.5M5.5,-0.5V5.5M-8,8H8"/>',
   post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>',
-  xmas:'<path class="ic f" d="M0,-9L-4.5,-2.5H-2.5L-6.5,3H-3.5L-7.5,7.5H7.5L3.5,3H6.5L2.5,-2.5H4.5Z"/><path class="ic" d="M0,7.5V9.5"/>'
+  xmas:'<path class="ic f" d="M0,-9L-4.5,-2.5H-2.5L-6.5,3H-3.5L-7.5,7.5H7.5L3.5,3H6.5L2.5,-2.5H4.5Z"/><path class="ic" d="M0,7.5V9.5"/>',
+  // クリスマスマーケット＝飾り玉付きのツリー、イルミネーション＝電球が下がる電飾
+  market:'<path class="ic f" d="M0,-7.5L-4.5,-1.5H-2.5L-6.5,3.5H-3.5L-7.5,7.5H7.5L3.5,3.5H6.5L2.5,-1.5H4.5Z"/><path d="M0,-11.2l1,2.1l2.3,.3l-1.7,1.6l.4,2.3l-2,-1.1l-2,1.1l.4,-2.3l-1.7,-1.6l2.3,-.3Z" fill="#FFD34D"/><circle cx="-2.2" cy="1.3" r="1.25" fill="#D7263D"/><circle cx="2.4" cy="4.6" r="1.25" fill="#FFD34D"/><circle cx="1" cy="-2.6" r="1.1" fill="#3B9BE8"/><circle cx="-3.6" cy="5.6" r="1.1" fill="#FFD34D"/><path class="ic" d="M0,7.5V9.8"/>',
+  illumi:'<path class="ic" style="stroke-width:1.6" d="M-10,-5.5Q0,3 10,-5.5"/><path class="ic f" d="M-6.2,-1.2h2.4v1.6h-2.4zM-1.2,.9h2.4v1.6h-2.4zM3.8,-1.2h2.4v1.6h-2.4z"/><ellipse cx="-5" cy="3.4" rx="2.3" ry="3.2" fill="#FFD34D" stroke="#fff" stroke-width="1"/><ellipse cx="0" cy="5.5" rx="2.3" ry="3.2" fill="#8EE3A8" stroke="#fff" stroke-width="1"/><ellipse cx="5" cy="3.4" rx="2.3" ry="3.2" fill="#7CC4FF" stroke="#fff" stroke-width="1"/><path class="ic f" d="M0,-10.5l.9,2.3l2.3,.9l-2.3,.9l-.9,2.3l-.9,-2.3l-2.3,-.9l2.3,-.9Z"/>'
 };
 function markerHTML(d,no){
   const ph=photo(d.id),sel=selId===d.id,cid="cp-"+d.id,col="var("+CATS[d.cat].v+")";
@@ -739,8 +742,7 @@ function markerHTML(d,no){
       '<circle class="chk'+(ph.near?"":" off")+'" cx="'+S(-R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(-R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>';
   }else{
     inner+='<path class="pin" style="fill:'+col+'" d="'+drop+'"/><ellipse class="shine" cx="'+S(-R*.38)+'" cy="'+S(cy-R*.5)+'" rx="'+S(R*.34)+'" ry="'+S(R*.2)+'" transform="rotate(-35 '+S(-R*.38)+' '+S(cy-R*.5)+')"/>'+
-      '<g transform="translate(0,'+S(cy)+') scale('+S(R/17)+')">'+ICONS[d.cat]+'</g>';
-    if(d.season)inner+='<path class="snow" d="M'+S(-R*.92)+','+S(cy-R*.38)+'A'+R+','+R+' 0 0 1 '+S(R*.92)+','+S(cy-R*.38)+'Q'+S(R*.5)+','+S(cy-R*.62)+' '+S(R*.2)+','+S(cy-R*.45)+'Q'+S(-R*.2)+','+S(cy-R*.7)+' '+S(-R*.5)+','+S(cy-R*.45)+'Q'+S(-R*.75)+','+S(cy-R*.6)+' '+S(-R*.92)+','+S(cy-R*.38)+'Z"/>';
+      '<g transform="translate(0,'+S(cy)+') scale('+S(R/17)+')">'+ICONS[d.season?d.kind:d.cat]+'</g>';
   }
   if(d.season)inner+='<path class="xstar" d="'+TM.star(R*.82,cy-R*.75,8.5)+'"/>';
   if(no)inner+='<circle class="noc" cx="'+S(R*.82)+'" cy="'+S(cy-R*.72)+'" r="9.5"/><text class="not" x="'+S(R*.82)+'" y="'+S(cy-R*.72+3.8)+'">'+no+'</text>';
@@ -751,7 +753,7 @@ function dotHTML(d){
   if(ph&&ph.url){const r=sel?14:11,cid="cp-"+d.id;
     return '<circle r="'+(r+3)+'" class="frame"/><clipPath id="'+cid+'"><circle r="'+r+'"/></clipPath><image href="'+esc(ph.url)+'" x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/><title>'+esc(d.name)+'</title>'}
   const ov=mapKey==="overview";
-  if(d.season){const r=sel?11:ov?6.5:8.5;return '<circle r="15" fill="transparent" stroke="none"/><path class="xstar" d="'+TM.star(0,0,r)+'" style="fill:var(--c-xmas);stroke:#fff;stroke-width:'+(ov?1.2:1.6)+'"/><title>'+esc(d.name)+'（期間限定）</title>'}
+  if(d.season){const r=sel?11:ov?6.5:8.5;return '<circle r="15" fill="transparent" stroke="none"/>'+(d.kind==="market"?'<path d="M0,'+(-r*1.25)+'L'+(-r)+','+(r*.85)+'H'+r+'Z" style="fill:#1E7A46;stroke:#fff;stroke-width:'+(ov?1.2:1.6)+';stroke-linejoin:round"/>':'<path class="xstar" d="'+TM.star(0,0,r)+'" style="fill:#FFC531;stroke:#B3122E;stroke-width:'+(ov?1.2:1.6)+'"/>')+'<title>'+esc(d.name)+'（期間限定）</title>'}
   return '<circle r="15" fill="transparent" stroke="none"/><circle class="dot" r="'+(sel?9.5:ov?4.4:6.5)+'" style="fill:'+col+(sel?";stroke-width:3":ov?";stroke-width:1.4":"")+'"/><title>'+esc(d.name)+'</title>';
 }
 const AVATAR='<circle class="halo" r="30"/><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgb(20 30 70 / .3)"/>'+
