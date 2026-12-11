@@ -1105,10 +1105,18 @@ $("#bkout").onclick=async()=>{
     items[k]=it}
   if(!Object.keys(items).length){st.textContent="まだ書き出す記録がありません。";return}
   const data={app:"tokyo-sanpo",version:1,exportedAt:new Date().toISOString(),items};
-  const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
   const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
-  a.href=u;a.download="tokyo-sanpo-backup-"+ymd+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  st.textContent="写真 "+n+" 枚と記録を書き出しました（"+(blob.size/1048576).toFixed(1)+" MB）。"+(fail?"読み込めなかった写真が "+fail+" 枚あります。":"")+"ファイルはダウンロードフォルダなどに保存されます。";
+  const fname="tokyo-sanpo-backup-"+ymd+".json",msg="写真 "+n+" 枚と記録を書き出しました（"+(blob.size/1048576).toFixed(1)+" MB）。"+(fail?"読み込めなかった写真が "+fail+" 枚あります。":"")+"ファイルはダウンロードフォルダなどに保存されます。";
+  // claude.ai のアプリ版では、ページから直接ダウンロードできないので downloads 機能を使う
+  const c=window.claude;
+  if(c&&typeof c.use==="function"){
+    const dl=await c.use("downloads").catch(()=>null);
+    if(dl){try{await dl.save({filename:fname,data:blob});st.textContent=msg}catch(e){st.textContent=e&&e.code==="declined"?"書き出しを取りやめました。":"この画面ではファイルを保存できませんでした。"}return}
+  }
+  const u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  st.textContent=msg;
 };
 $("#bkin").onclick=()=>{$("#bkfile").value="";$("#bkfile").click()};
 $("#bkfile").addEventListener("change",async e=>{
