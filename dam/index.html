@@ -168,7 +168,7 @@ function popup(d){const [at,low]=accTxt(d);
     '<a class="g" href="https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lon+'" target="_blank" rel="noopener">Googleマップ</a></div>'}
 const layer=L.layerGroup().addTo(map);
 D.forEach(d=>{d.m=L.circleMarker([d.lat,d.lon],{radius:rad(d,5),color:"#27335C",weight:1,fillOpacity:.9,dashArray:null})
-  .bindPopup(()=>popup(d),{maxWidth:300}).on("popupopen",()=>history.replaceState(null,"","#dam="+d.code))});
+  .bindPopup(()=>popup(d),{maxWidth:300}).on("popupopen",()=>history.replaceState(null,"","#dam-"+d.code))});
 function restyle(){const z=map.getZoom();D.forEach(d=>d.m.setStyle(d.low&&!d.moved?{fillColor:color(d),fillOpacity:.25,color:"#27335C",weight:1.3,dashArray:"3 2",radius:rad(d,z)}:{fillColor:color(d),fillOpacity:.9,color:"#27335C",weight:.8,dashArray:null,radius:rad(d,z)}))}
 map.on("zoomend",restyle);
 // 絞り込み
@@ -196,7 +196,7 @@ let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(apply
 $("toggle").onclick=()=>{const o=$("panel").classList.toggle("open");$("toggle").setAttribute("aria-pressed",o)};
 map.fitBounds([[26,127.5],[45.5,145.8]]);
 legend();restyle();apply();
-const h=location.hash.match(/dam=(\d+)/);if(h)openDam(+h[1]);
+const h=location.hash.match(/dam[-=](\d+)/);if(h)openDam(+h[1]);
 </script>
 </body>
 </html>
