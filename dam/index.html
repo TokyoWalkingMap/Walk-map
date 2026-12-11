@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>全国ダムマップ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{--bg:#F6F7F4;--ink:#1C2630;--muted:#5F6B72;--rule:#D5DAD5;--chip:#fff;--accent:#E8641E;--panel:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151A1E;--ink:#E3E7E4;--muted:#97A3A8;--rule:#2F3940;--chip:#1E262C;--accent:#FF9548;--panel:#1B2227;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 14px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:10px 14px 8px;display:grid;gap:7px;border-bottom:1px solid var(--rule)}
+.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:700;margin:0}
+#sum{color:var(--muted);font-size:12.5px}
+.top a{margin-left:auto;color:var(--accent);font-size:13px;text-decoration:none}
+.bar{display:flex;gap:6px;align-items:center}
+#q{flex:1;min-width:0;border:1.5px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button,.btn{flex:none;border:1.5px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+.chips button[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips>span:not(.lab){display:inline-flex;gap:6px;flex:none}
+.lab{font-size:12px;color:var(--muted);align-self:center;flex:none}
+main{flex:1;min-height:0;display:flex;position:relative}
+#map{flex:1;min-height:0;background:#C9DDEA}
+aside{width:340px;flex:none;border-right:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:12px 14px 30px}
+aside h2{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:700}
+aside h2:first-child{margin-top:0}
+.ck{display:flex;flex-wrap:wrap;gap:5px}
+.ck label{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--rule);border-radius:8px;padding:3px 8px;font-size:12.5px;cursor:pointer;user-select:none}
+.ck input{margin:0;accent-color:var(--accent)}
+.ck i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #27335C}
+.row{display:flex;gap:6px;align-items:center;font-size:13px;flex-wrap:wrap}
+.row select,.row input[type=number]{font:inherit;border:1.5px solid var(--rule);border-radius:8px;padding:3px 6px;background:var(--chip);color:var(--ink);width:88px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.6}
+details{margin-top:6px;font-size:12.5px}
+details summary{cursor:pointer;color:var(--accent);font-weight:700}
+details dl{margin:6px 0 0}details dt{font-weight:700;margin-top:6px}details dd{margin:0;color:var(--muted)}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+#list li:hover{background:rgba(232,100,30,.07)}
+#list li b{flex:1;min-width:0}
+#list li span{font-size:12px;color:var(--muted);white-space:nowrap}
+#list li em{font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
+.legend{position:absolute;right:10px;bottom:22px;z-index:500;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:7px 10px;font-size:11.5px;display:grid;gap:2px;max-width:230px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #27335C}
+.legend .hollow{background:transparent!important;border:1.5px dashed #27335C}
+#toggle{display:none}
+.leaflet-popup-content{font:500 13px/1.55 "Zen Kaku Gothic New",sans-serif;margin:10px 12px;min-width:230px}
+.pp b.t{font-size:16px;display:block}
+.pp .s{color:#5F6B72;font-size:12px}
+.pp table{border-collapse:collapse;margin:6px 0;width:100%}
+.pp td{padding:1px 0;vertical-align:top}
+.pp td:first-child{color:#5F6B72;white-space:nowrap;padding-right:10px;font-size:12px}
+.pp .acc{font-size:11.5px;padding:4px 7px;border-radius:6px;background:#F1F3EF;color:#3D4A52}
+.pp .acc.low{background:#FFF1E6;color:#9A4510}
+.pp a{display:inline-block;margin:6px 6px 0 0;background:#E8641E;color:#fff;border-radius:999px;padding:3px 11px;text-decoration:none;font-weight:700;font-size:12px}
+.pp a.g{background:#27335C}
+@media (max-width:760px){
+  aside{position:absolute;left:0;right:0;bottom:0;width:auto;height:58%;z-index:800;border-right:none;border-top:2px solid var(--rule);border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .2s;box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+  aside.open{transform:none}
+  #toggle{display:inline-block}
+  .legend{bottom:12px;right:8px;font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>全国ダムマップ</h1><span id="sum"></span><a href="../">トップへ</a></div>
+  <div class="bar"><input id="q" type="search" placeholder="ダム名・川・水系・市町村で探す"><button class="btn" id="toggle" aria-pressed="false">絞り込み・一覧</button></div>
+  <div class="chips"><span class="lab">色分け</span><span id="modes"></span><span class="lab">地図</span><span id="bases"></span></div>
+</header>
+<main>
+<aside id="panel">
+  <h2>型式</h2><div class="ck" id="f-type"></div>
+  <details><summary>型式のちがい</summary><dl>
+    <dt>重力式コンクリートダム</dt><dd>コンクリートの重さそのもので水の力に耐える。日本でいちばん多い形。</dd>
+    <dt>アーチダム</dt><dd>上流側へ弓なりに曲げ、水の力を両岸の岩盤へ流す。硬い岩の深い谷向き。黒部ダムが代表。</dd>
+    <dt>ロックフィルダム</dt><dd>岩を積み上げ、中心の粘土（コア）などで水を止める。基礎が弱めの場所や大きな谷向き。</dd>
+    <dt>アースダム</dt><dd>土を盛って造る。ため池など農業用の小さめのダムに多い。</dd>
+    <dt>台形CSGダム</dt><dd>現地の砂れきにセメントを混ぜ、台形に固める新しい形。</dd>
+  </dl></details>
+  <h2>目的（どれかを含む）</h2><div class="ck" id="f-purp"></div>
+  <h2>事業者</h2><div class="ck" id="f-op"></div>
+  <h2>大きさと年代</h2>
+  <div class="row">堤高 <select id="f-h"><option value="0">すべて</option><option value="15">15m以上</option><option value="30">30m以上</option><option value="50">50m以上</option><option value="100">100m以上</option></select></div>
+  <div class="row" style="margin-top:6px">完成 <input type="number" id="f-y0" placeholder="1600" min="600" max="2030"> 年〜 <input type="number" id="f-y1" placeholder="2014" min="600" max="2030"> 年</div>
+  <div class="ck" style="margin-top:8px">
+    <label><input type="checkbox" id="f-uc" checked>建設中・計画中（2014年時点）も表示</label>
+    <label><input type="checkbox" id="f-low" checked>位置が推定のダムも表示</label>
+  </div>
+  <h2 id="lh">一覧</h2>
+  <div class="row" style="margin-bottom:4px"><span class="note">並べ順</span><select id="f-sort" style="width:auto"><option value="h">堤高の高い順</option><option value="s">総貯水量の多い順</option><option value="y">古い順</option><option value="n">新しい順</option></select></div>
+  <ul id="list"></ul>
+  <p class="note" id="more"></p>
+  <h2>データについて</h2>
+  <p class="note">出典：国土交通省「国土数値情報（ダムデータ）」2014年度版（日本ダム協会『ダム年鑑2015』の水系別ダム一覧表をもとに作成）を加工（このデータは非商用利用に限る条件で公開されています）。収録は2014年時点のもので、その後に完成したダムは「建設中・計画中」のまま、完成年が書かれていても予定の年です。<br>
+  位置は、国土地理院の地形図で確認されたもの（約8割）はダムの堤体のほぼ真上（地理院地図の「〇〇ダム」の注記と比べて中央値57m）。地形図に載っていなかった約500基は所在地からの推定で、点を点線の輪で描いています。推定のうち、現在の地理院地図に注記があった19基は注記の位置に直しました。<br>
+  背景地図：国土地理院 地理院タイル。</p>
+</aside>
+<div id="map"></div>
+<div class="legend" id="legend"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js?v=20261212a"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 型式（国土数値情報 ダム形式コード）
+const TYPE={1:"アーチ",2:"バットレス",3:"アース",4:"アスファルトフェイシング",5:"アスファルトコア",6:"可動堰（フローティングゲート）",7:"重力式コンクリート",8:"重力式アーチ",9:"重力式・フィル複合",10:"中空重力式",11:"マルティプルアーチ",12:"ロックフィル",13:"台形CSG",0:"不明"};
+const TG=[["g","重力式コンクリート",[7,10],"#2F8CFF"],["a","アーチ・重力式アーチ",[1,8,11],"#FF5C7A"],["r","ロックフィル",[12],"#B07A2A"],["e","アース",[3],"#5DAA2B"],["o","その他",[2,4,5,6,9,13,0],"#9A5CF0"]];
+const TGOF={};TG.forEach(g=>g[2].forEach(c=>TGOF[c]=g));
+const PURP={1:"洪水調節・農地防災",2:"河川の流量維持",3:"農業用水",4:"水道",5:"工業用水",6:"発電",7:"消流雪",8:"レクリエーション"};
+const OP={1:"国土交通省",2:"沖縄開発庁",3:"農林水産省",4:"都道府県",5:"市区町村",6:"水資源機構",7:"その他の公共企業体",8:"土地改良区",9:"利水組合・用水組合",10:"電力会社・電源開発",11:"その他の企業",12:"個人",13:"その他"};
+const OG=[["k","国",[1,2,3]],["w","水資源機構",[6]],["p","都道府県",[4]],["m","市区町村",[5]],["n","土地改良区・用水組合",[8,9]],["d","電力会社",[10]],["x","その他",[7,11,12,13]]];
+const OGOF={};OG.forEach(g=>g[2].forEach(c=>OGOF[c]=g[0]));
+// データの読み込み
+const D=DAMS.map(a=>{const [name,lat,lon,type,purp,h,len,vol,sto,op,yr,addr,river,sys,acc,code]=a;
+  const y=typeof yr==="number"?yr:null;
+  return {name,lat,lon,type,purp:purp?purp.split(",").map(Number):[],h,len,vol,sto,op:op?op.split(",").map(Number):[],yr,y,addr,river,sys,acc,code,
+    uc:y===null||y>2014, low:(acc%10)>=3, moved:acc>10}});
+function title(d){let n=d.name,tag="";const m=n.match(/^(.*?)（(.+)）$/);if(m){n=m[1];tag=m[2]}
+  const t=/(ダム|堰|堰堤|池|湖|沼|調整池|貯水池|堤)$/.test(n)?n:n+"ダム";
+  const TAG={"再":"再開発","元":"旧","嵩上":"かさ上げ"};return tag?t+"（"+(TAG[tag]||tag)+"）":t}
+D.forEach(d=>{d.title=title(d);d.key=(d.title+d.name+d.river+d.sys+d.addr).toLowerCase()});
+const fmt=n=>n.toLocaleString("ja-JP");
+function stoTxt(k){if(!k)return"—";const m3=k*1000;if(m3>=1e8)return(m3/1e8).toFixed(m3>=1e9?1:2).replace(/\.?0+$/,"")+"億m³";if(m3>=1e4)return fmt(Math.round(m3/1e4))+"万m³";return fmt(m3)+"m³"}
+function yrTxt(d){if(d.y===null)return d.yr?String(d.yr)+"（年代のみ）":"建設中・計画中（2014年時点）";return d.y>2014?d.y+"年（予定、2014年時点）":d.y+"年"}
+function accTxt(d){const a=d.acc%10;if(d.moved)return["地形図に載っておらず推定だったものを、地理院地図の注記の位置に直しました。",false];
+  if(a===1)return["地形図で名前と場所を確認済み。",false];if(a===2)return["地形図のダムと所在地から特定。",false];
+  if(a===3)return["地形図に候補が複数あり、所在地から推定。少しずれている可能性があります。",true];
+  return["地形図に載っておらず（当時建設中など）、所在地からの推定。ずれている可能性があります。",true]}
+// 色分け
+const YB=[[0,1900,"1900年より前","#6B4E2E"],[1900,1950,"1900〜1949年","#B07A2A"],[1950,1970,"1950〜1969年","#E89A00"],[1970,1990,"1970〜1989年","#2F8CFF"],[1990,2015,"1990〜2014年","#10B3AE"],[2015,9999,"建設中・予定","#FF5C7A"]];
+const HB=[[0,30,"30m未満","#BFD6EA"],[30,50,"30〜50m","#7FB2E0"],[50,100,"50〜100m","#2F8CFF"],[100,150,"100〜150m","#1F4FA8"],[150,999,"150m以上","#E8641E"]];
+let mode="type";
+function color(d){if(mode==="type")return(TGOF[d.type]||TG[4])[3];
+  if(mode==="year"){if(d.y===null&&!d.yr)return YB[5][3];const y=d.y??parseInt(String(d.yr).replace(/X/g,"5"));return(YB.find(b=>y>=b[0]&&y<b[1])||YB[5])[3]}
+  return(HB.find(b=>d.h>=b[0]&&d.h<b[1])||HB[0])[3]}
+function legend(){const L=mode==="type"?TG.map(g=>[g[1],g[3]]):mode==="year"?YB.map(b=>[b[2],b[3]]):HB.map(b=>[b[2],b[3]]);
+  $("legend").innerHTML=L.map(([t,c])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join("")+'<span><i class="hollow"></i>位置が推定</span><span style="color:var(--muted)">点の大きさ＝堤高</span>'}
+// 地図
+const map=L.map("map",{preferCanvas:true,minZoom:4,maxZoom:18,zoomControl:true}).setView([37.5,137.5],5);
+const ATTR='<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>｜ダム：国土数値情報';
+const BASES={pale:["淡色",L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:ATTR})],
+  std:["標準",L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{maxZoom:18,attribution:ATTR})],
+  photo:["写真",L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:18,attribution:ATTR})]};
+let base="pale";BASES.pale[1].addTo(map);
+$("bases").innerHTML=Object.entries(BASES).map(([k,v])=>'<button data-b="'+k+'" aria-pressed="'+(k===base)+'">'+v[0]+'</button>').join(" ");
+$("bases").onclick=e=>{const b=e.target.closest("button");if(!b)return;map.removeLayer(BASES[base][1]);base=b.dataset.b;BASES[base][1].addTo(map);
+  $("bases").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===base))};
+const MODES={type:"型式",height:"堤高",year:"完成年"};
+$("modes").innerHTML=Object.entries(MODES).map(([k,v])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'">'+v+'</button>').join(" ");
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+  $("modes").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));legend();restyle()};
+const rad=(d,z)=>{const s=Math.max(.55,Math.min(1.8,(z-4)*.22+.5));return(2.2+Math.sqrt(Math.max(d.h,5))*.55)*s};
+function popup(d){const [at,low]=accTxt(d);
+  const rows=[["型式",(TYPE[d.type]||"不明")+(d.type&&d.type!==6?"ダム":"")],["目的",d.purp.map(p=>PURP[p]).join("、")||"—"],
+    ["堤高",d.h?d.h+" m":"—"],["堤頂長",d.len?fmt(d.len)+" m":"—"],["堤体積",d.vol?fmt(d.vol)+" 千m³":"—"],["総貯水量",stoTxt(d.sto)],
+    ["完成",yrTxt(d)],["事業者",d.op.map(o=>OP[o]).join("、")||"—"],["川",(d.sys?d.sys+"水系 ":"")+(d.river||"")],["所在地",d.addr]];
+  return '<div class="pp"><b class="t">'+esc(d.title)+'</b><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+
+    '<div class="acc'+(low?' low':'')+'">位置：'+at+'</div>'+
+    '<a href="https://maps.gsi.go.jp/#16/'+d.lat+'/'+d.lon+'/&base=std&ls=seamlessphoto&disp=1" target="_blank" rel="noopener">地理院地図（写真）</a>'+
+    '<a class="g" href="https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lon+'" target="_blank" rel="noopener">Googleマップ</a></div>'}
+const layer=L.layerGroup().addTo(map);
+D.forEach(d=>{d.m=L.circleMarker([d.lat,d.lon],{radius:rad(d,5),color:"#27335C",weight:1,fillOpacity:.9,dashArray:null})
+  .bindPopup(()=>popup(d),{maxWidth:300}).on("popupopen",()=>history.replaceState(null,"","#dam-"+d.code))});
+function restyle(){const z=map.getZoom();D.forEach(d=>d.m.setStyle(d.low&&!d.moved?{fillColor:color(d),fillOpacity:.25,color:"#27335C",weight:1.3,dashArray:"3 2",radius:rad(d,z)}:{fillColor:color(d),fillOpacity:.9,color:"#27335C",weight:.8,dashArray:null,radius:rad(d,z)}))}
+map.on("zoomend",restyle);
+// 絞り込み
+function cks(el,items){$(el).innerHTML=items.map(([k,t,c])=>'<label><input type="checkbox" value="'+k+'" checked>'+(c?'<i style="background:'+c+'"></i>':'')+esc(t)+'</label>').join("")}
+cks("f-type",TG.map(g=>[g[0],g[1],g[3]]));cks("f-purp",Object.entries(PURP));cks("f-op",OG.map(g=>[g[0],g[1]]));
+const on=el=>new Set([...$(el).querySelectorAll("input:checked")].map(i=>i.value));
+let shown=[];
+function apply(){const T=on("f-type"),P=on("f-purp"),O=on("f-op"),hmin=+$("f-h").value,y0=+$("f-y0").value||0,y1=+$("f-y1").value||9999,
+    uc=$("f-uc").checked,low=$("f-low").checked,q=$("q").value.trim().toLowerCase(),allP=P.size===8,allO=O.size===OG.length;
+  shown=D.filter(d=>T.has((TGOF[d.type]||TG[4])[0])&&(allP||d.purp.some(p=>P.has(String(p))))&&(allO||d.op.some(o=>O.has(OGOF[o])))&&
+    d.h>=hmin&&(uc||!d.uc)&&(low||!d.low||d.moved)&&(!(y0||y1<9999)||(d.y!==null&&d.y>=y0&&d.y<=y1))&&(!q||d.key.includes(q)));
+  layer.clearLayers();shown.forEach(d=>layer.addLayer(d.m));
+  $("sum").textContent=shown.length===D.length?"全国 "+fmt(D.length)+"基":fmt(shown.length)+" / "+fmt(D.length)+"基";
+  list()}
+function list(){const s=$("f-sort").value,a=shown.slice();
+  a.sort(s==="h"?(x,y)=>y.h-x.h:s==="s"?(x,y)=>y.sto-x.sto:s==="y"?(x,y)=>(x.y??9999)-(y.y??9999):(x,y)=>(y.y??(y.uc?9999:0))-(x.y??(x.uc?9999:0)));
+  const N=150;$("lh").textContent="一覧（"+fmt(shown.length)+"基）";
+  $("list").innerHTML=a.slice(0,N).map(d=>'<li data-c="'+d.code+'"><b>'+esc(d.title)+'</b><span>'+esc((d.addr.match(/^(.+?[都道府県])/)||[,""])[1])+'</span><em>'+(s==="s"?stoTxt(d.sto):s==="h"?(d.h?d.h+"m":"—"):(d.y?d.y+"年":"—"))+'</em></li>').join("");
+  $("more").textContent=a.length>N?"ほか "+fmt(a.length-N)+" 基。地図の点か、検索・絞り込みで探せます。":""}
+$("list").onclick=e=>{const li=e.target.closest("li");if(li)openDam(+li.dataset.c)};
+function openDam(code){const d=D.find(x=>x.code===code);if(!d)return;if(innerWidth<=760)$("panel").classList.remove("open");
+  if(!layer.hasLayer(d.m))layer.addLayer(d.m);map.setView([d.lat,d.lon],Math.max(map.getZoom(),13));setTimeout(()=>d.m.openPopup(),250)}
+$("panel").addEventListener("change",apply);$("f-sort").onchange=list;
+let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(apply,200)});
+$("toggle").onclick=()=>{const o=$("panel").classList.toggle("open");$("toggle").setAttribute("aria-pressed",o)};
+map.fitBounds([[26,127.5],[45.5,145.8]]);
+legend();restyle();apply();
+const h=location.hash.match(/dam[-=](\d+)/);if(h)openDam(+h[1]);
+</script>
+</body>
+</html>
