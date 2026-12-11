@@ -588,7 +588,7 @@ const TM=window.TokyoMap, KEYS=["overview"].concat(TM.AREA_KEYS);
 const byId={};D.forEach(d=>byId[d.id]=d);
 // 検索用：全角半角・カタカナひらがな・大文字小文字・空白と「・」の違いを無視する
 const norm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･\-‐－―ー〜~（）()「」『』、。,.]/g,"");
-D.forEach(d=>{d._n=norm(d.name);d._a=norm(d.area+" "+d.by+" "+CATS[d.cat].l+" "+d.yl+" "+d.spec);d._t=norm(d.note)});
+D.forEach(d=>{d._n=norm(d.name);d._a=norm(d.area+" "+d.by+" "+CATS[d.cat].l+" "+d.yl+" "+d.spec+(d.season?(d.kind==="market"?" クリスマスマーケット ツリー 屋台":" イルミネーション イルミ ライトアップ 電飾")+" クリスマス 期間限定":""));d._t=norm(d.note)});
 // 0=合わない。数字が大きいほど上に出す（名前の先頭一致 > 名前 > 地域・設計者 > 解説）
 function hit(d,words){let sc=0;for(const w of words){const s=d._n===w?120:d._n.startsWith(w)?40:d._n.indexOf(w)>=0?30:d._a.indexOf(w)>=0?12:d._t.indexOf(w)>=0?3:0;if(!s)return 0;sc+=s}return sc}
 const qwords=q=>String(q||"").split(/[\s　]+/).map(norm).filter(Boolean);
@@ -938,6 +938,7 @@ function renderSide(){
 $("#siderows").addEventListener("click",e=>{const b=e.target.closest(".rowb");if(!b)return;if(b.dataset.area)showMap(b.dataset.area);else openSpot(b.dataset.id)});
 
 /* ============ 地図：場所の検索・絞り込み ============ */
+D.forEach(d=>{if(areaOf[d.id])d._a+=norm(TOKYO_MAPS[areaOf[d.id]].title)});
 let mcats=new Set(JSON.parse(ls.get("sanpo-mcats")||"[]").filter(k=>CATS[k])),mf=ls.get("sanpo-mf")||"all";if(["all","todo","got"].indexOf(mf)<0)mf="all";
 function mfiltered(){return mcats.size>0||mf!=="all"}
 function mshow(d){return(!mcats.size||mcats.has(d.cat))&&(mf==="all"||(mf==="got")===hasPhoto(d.id))}
