@@ -434,6 +434,39 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 .xm-head small{display:block;color:#E6F2E9;font:500 11px/1.5 var(--f-body)}
 .mk .xstar{fill:#FFD34D;stroke:#7A5A00;stroke-width:1.2}
 .mk .snow{fill:#fff;opacity:.95}
+
+/* 場所の検索・絞り込み（地図） */
+.msearch{position:relative;margin-bottom:10px}
+.msbar{display:flex;gap:8px;align-items:center}
+.msin{flex:1;min-width:0;position:relative}
+.msin svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--ink2);stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+.msin input{width:100%;height:44px;border:2.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:16px;padding:0 14px 0 40px;box-shadow:0 3px 0 var(--line)}
+.msin input::placeholder{color:var(--ink3);font-weight:700}
+.mfbtn{flex:none;height:44px;border:2.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 var(--line);display:inline-flex;align-items:center;gap:6px}
+.mfbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mfbtn.on{background:var(--accent);color:#fff}
+.mfbtn em{font-style:normal;background:var(--gold);color:#27335C;border:2px solid var(--line);border-radius:999px;font-size:11.5px;min-width:22px;padding:0 5px;line-height:18px;text-align:center}
+.mfbtn:active{transform:translateY(3px);box-shadow:none}
+.msres{position:absolute;left:0;right:0;top:52px;z-index:30;list-style:none;margin:0;padding:6px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);max-height:min(56dvh,420px);overflow:auto}
+.msres li button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:9px 10px;border-radius:12px;cursor:pointer}
+.msres li button:hover,.msres li button.cur{background:var(--bg2)}
+.msres .mi{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.msres .mi svg{width:22px;height:22px}
+.msres .mi .ic{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.msres .mi .ic.f{fill:#fff}
+.msres .mi.ar{background:var(--accent)}.msres .mi.ar svg{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+.msres b{display:block;font-weight:700;font-size:14.5px;line-height:1.35}
+.msres small{display:block;color:var(--ink2);font-size:12px;line-height:1.4}
+.msres mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;border-radius:3px}
+.msres .got{margin-left:auto}
+.msres .none{padding:12px;color:var(--ink2);font-size:13.5px}
+.mfil{margin-top:10px;padding:10px 12px 4px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.mfil h3{font-size:12.5px;margin:0 0 6px;color:var(--ink2)}
+.mfil .chips{flex-wrap:wrap;margin:0;padding:0 0 8px;overflow:visible}
+.mfil .chip{font-size:13px;padding:5px 12px}
+.mfil .mfr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0 8px;font-size:13px;font-weight:700}
+.mfil .clr{border:0;background:none;color:var(--accent2);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.mapbox .fbadge{position:absolute;left:12px;bottom:10px;z-index:3;background:var(--accent);color:#fff;border:2.5px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.tools .clr{border:0;background:none;color:var(--accent2);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:0 4px}
 </style>
 </head>
 <body>
@@ -453,6 +486,23 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <main class="wrap">
   <!-- 地図 -->
   <section class="view" id="v-map" aria-label="地図">
+    <div class="msearch" id="msearch">
+      <div class="msbar">
+        <div class="msin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <input id="mq" type="search" placeholder="場所を探す（名前・地域・設計者）" aria-label="場所を探す" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="msres" aria-autocomplete="list"></div>
+        <button class="mfbtn" id="mfbtn" aria-expanded="false" aria-controls="mfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>絞り込み<em id="mfn" hidden></em></button>
+      </div>
+      <ul class="msres" id="msres" role="listbox" aria-label="検索結果" hidden></ul>
+      <div class="mfil" id="mfil" hidden>
+        <h3>分類（押した分類だけ地図に出します）</h3>
+        <div class="chips" id="mcats" role="group" aria-label="地図に出す分類"></div>
+        <h3>発見</h3>
+        <div class="chips" id="mstate" role="group" aria-label="発見の有無">
+          <button class="chip" data-f="all" aria-pressed="true">すべて</button><button class="chip" data-f="todo" aria-pressed="false">未発見だけ</button><button class="chip" data-f="got" aria-pressed="false">発見済みだけ</button>
+        </div>
+        <div class="mfr"><span id="mfcount"></span><button class="clr" id="mfclr">条件をクリア</button></div>
+      </div>
+    </div>
     <div class="chips" id="mapchips" role="toolbar" aria-label="地図の切り替え"></div>
     <div class="maplay">
       <div class="mapbox" id="mapbox">
@@ -464,6 +514,7 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
           <button class="ctrl" id="locate" aria-label="現在地"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
         </div>
         <button class="nearby" id="nearby" hidden><span class="nb-ic" aria-hidden="true">!</span><span class="nb-t"><em>近くに名所があります</em><b></b><small></small></span><span class="nb-go">撮影する</span></button>
+        <div class="fbadge" id="fbadge" hidden></div>
         <div class="credit" id="credit">© OpenStreetMap contributors</div>
       </div>
       <div class="panel side">
@@ -477,10 +528,11 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
   <section class="view" id="v-list" aria-label="名所一覧">
     <h2>名所 <span id="ltot"></span></h2>
     <div class="tools">
-      <input class="search" id="q" type="search" placeholder="名前・設計者・地域で探す" aria-label="名所を探す">
+      <input class="search" id="q" type="search" placeholder="名前・地域・設計者・解説で探す" aria-label="名所を探す">
       <div class="seg" id="fseg" role="group" aria-label="写真の有無">
         <button data-f="all" aria-pressed="true">すべて</button><button data-f="todo" aria-pressed="false">未発見</button><button data-f="got" aria-pressed="false">発見済み</button>
       </div>
+      <select class="sort" id="larea" aria-label="エリア"></select>
       <select class="sort" id="sort" aria-label="並び順">
         <option value="north">北から順</option><option value="year">年代順</option><option value="near">近い順</option>
       </select>
@@ -523,10 +575,10 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261210b" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261210b" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261211a" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261211a" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261211a" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261211a" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -534,6 +586,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TM=window.TokyoMap, KEYS=["overview"].concat(TM.AREA_KEYS);
 const byId={};D.forEach(d=>byId[d.id]=d);
+// 検索用：全角半角・カタカナひらがな・大文字小文字・空白と「・」の違いを無視する
+const norm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･\-‐－―ー〜~（）()「」『』、。,.]/g,"");
+D.forEach(d=>{d._n=norm(d.name);d._a=norm(d.area+" "+d.by+" "+CATS[d.cat].l+" "+d.yl+" "+d.spec);d._t=norm(d.note)});
+// 0=合わない。数字が大きいほど上に出す（名前の先頭一致 > 名前 > 地域・設計者 > 解説）
+function hit(d,words){let sc=0;for(const w of words){const s=d._n===w?120:d._n.startsWith(w)?40:d._n.indexOf(w)>=0?30:d._a.indexOf(w)>=0?12:d._t.indexOf(w)>=0?3:0;if(!s)return 0;sc+=s}return sc}
+const qwords=q=>String(q||"").split(/[\s　]+/).map(norm).filter(Boolean);
 const SPOTS={};TM.AREA_KEYS.forEach(k=>{SPOTS[k]=TM.spots(k)});
 const noOf={},areaOf={};TM.AREA_KEYS.forEach(k=>SPOTS[k].forEach(s=>{noOf[s.d.id]=s.no;areaOf[s.d.id]=k}));
 // 期間限定（クリスマス・イルミ）はエリアの番号・制覇の数に入れず、地図に重ねて表示する
@@ -649,7 +707,7 @@ function locate(){
   return new Promise(res=>{
     if(!navigator.geolocation){toast("この画面では現在地を使えません");return res(null)}
     navigator.geolocation.getCurrentPosition(p=>{setHere(p);res(here)},
-      e=>{toast(e.code===1?"現在地の利用が許可されていません":"現在地を取得できませんでした");res(null)},
+      e=>{toast(e.code===1?"位置情報が許可されていません。ブラウザの設定で位置情報を許可して、再読み込みしてください":"現在地を取得できませんでした");res(null)},
       {enableHighAccuracy:true,timeout:12000,maximumAge:30000});
   });
 }
@@ -769,16 +827,16 @@ function drawMarks(){
   if(mapKey==="overview"){
     TM.AREA_KEYS.forEach(k=>{const a=TOKYO_MAPS[k],p1=proj(a.bbox[2],a.bbox[1]),p2=proj(a.bbox[0],a.bbox[3]);
       h.push('<g class="area" data-area="'+k+'" tabindex="0" role="button" aria-label="'+esc(a.title)+'の地図を開く"><rect x="'+S(p1[0])+'" y="'+S(p1[1])+'" width="'+S(p2[0]-p1[0])+'" height="'+S(p2[1]-p1[1])+'" vector-effect="non-scaling-stroke" stroke-width="2"/><g class="albl" data-x="'+p1[0]+'" data-y="'+p1[1]+'">'+'<rect class="apill" rx="9"/><text class="atx">'+esc(a.title.replace(/（.*）/,""))+'</text><text class="acnt">'+(SPOTS[k]||[]).length+'</text>'+'</g></g>')});
-    D.forEach(d=>{if(!TM.inside(M,d.ll))return;const p=proj(d.ll[0],d.ll[1]);
+    D.forEach(d=>{if(!TM.inside(M,d.ll)||!mshow(d))return;const p=proj(d.ll[0],d.ll[1]);
       h.push('<g class="mk'+(selId===d.id?" sel":"")+'" data-id="'+d.id+'" data-x="'+p[0]+'" data-y="'+p[1]+'" tabindex="0" role="button" aria-label="'+esc(d.name)+'">'+dotHTML(d)+'</g>')});
   }else{
-    SPOTS[mapKey].slice().reverse().forEach(s=>{const p=proj(s.d.ll[0],s.d.ll[1]);
+    SPOTS[mapKey].slice().reverse().forEach(s=>{if(!mshow(s.d))return;const p=proj(s.d.ll[0],s.d.ll[1]);
       h.push('<g class="mk'+(selId===s.d.id?" sel":"")+'" data-id="'+s.d.id+'" data-x="'+p[0]+'" data-y="'+p[1]+'" tabindex="0" role="button" aria-label="'+s.no+' '+esc(s.d.name)+'">'+markerHTML(s.d,s.no)+'</g>')});
-    SEASON[mapKey].forEach(d=>{const p=proj(d.ll[0],d.ll[1]);
+    SEASON[mapKey].forEach(d=>{if(!mshow(d))return;const p=proj(d.ll[0],d.ll[1]);
       h.push('<g class="mk'+(selId===d.id?" sel":"")+'" data-id="'+d.id+'" data-x="'+p[0]+'" data-y="'+p[1]+'" tabindex="0" role="button" aria-label="期間限定 '+esc(d.name)+'">'+markerHTML(d,null)+'</g>')});
   }
   if(here&&TM.inside(M,here)){const p=proj(here[0],here[1]);h.push('<g class="me" data-x="'+p[0]+'" data-y="'+p[1]+'">'+AVATAR+'</g>')}
-  g.innerHTML=h.join("");svg.appendChild(g);
+  g.innerHTML=h.join("");svg.appendChild(g);renderMapFilter();
   g.querySelectorAll(".albl").forEach(l=>{const tx=l.querySelector(".atx"),cn=l.querySelector(".acnt"),r=l.querySelector(".apill");if(!tx||!r)return;
     const w1=tx.getComputedTextLength(),w2=cn.getComputedTextLength();tx.setAttribute("x",9);tx.setAttribute("y",-10);cn.setAttribute("x",9+w1+6);cn.setAttribute("y",-10);
     r.setAttribute("x",3);r.setAttribute("y",-26);r.setAttribute("width",w1+w2+24);r.setAttribute("height",22);
@@ -873,33 +931,118 @@ function renderSide(){
   }
   const s=SPOTS[mapKey],n=s.filter(x=>hasPhoto(x.d.id)).length;
   $("#sideh").innerHTML='<b>'+esc(M.title)+"</b>　<span class=\"muted small\">"+n+" / "+s.length+" か所</span>"+(n===s.length?'<span class="done">制覇</span>':"")+"<p>"+esc(M.lede||"")+"</p>";
-  const xs=SEASON[mapKey]||[];
-  $("#siderows").innerHTML=s.map(x=>rowHTML(x.d,x.no,here?'<span class="dist">'+fmtDist(distM(here,x.d.ll))+"</span>":"")).join("")+
-    (xs.length?'<li class="xm-head">クリスマス・イルミネーション（期間限定）<small>2026年冬の会場。エリアの制覇には数えません</small></li>'+xs.map(d=>rowHTML(d,null,here?'<span class="dist">'+fmtDist(distM(here,d.ll))+"</span>":"")).join(""):"");
+  const fs=s.filter(x=>mshow(x.d)),fx=(SEASON[mapKey]||[]).filter(mshow);
+  $("#siderows").innerHTML=(mfiltered()&&!fs.length&&!fx.length?'<li class="empty" style="margin:0;border:0">絞り込みの条件に合う名所はありません</li>':"")+fs.map(x=>rowHTML(x.d,x.no,here?'<span class="dist">'+fmtDist(distM(here,x.d.ll))+"</span>":"")).join("")+
+    (fx.length?'<li class="xm-head">クリスマス・イルミネーション（期間限定）<small>2026年冬の会場。エリアの制覇には数えません</small></li>'+fx.map(d=>rowHTML(d,null,here?'<span class="dist">'+fmtDist(distM(here,d.ll))+"</span>":"")).join(""):"");
 }
 $("#siderows").addEventListener("click",e=>{const b=e.target.closest(".rowb");if(!b)return;if(b.dataset.area)showMap(b.dataset.area);else openSpot(b.dataset.id)});
 
+/* ============ 地図：場所の検索・絞り込み ============ */
+let mcats=new Set(JSON.parse(ls.get("sanpo-mcats")||"[]").filter(k=>CATS[k])),mf=ls.get("sanpo-mf")||"all";if(["all","todo","got"].indexOf(mf)<0)mf="all";
+function mfiltered(){return mcats.size>0||mf!=="all"}
+function mshow(d){return(!mcats.size||mcats.has(d.cat))&&(mf==="all"||(mf==="got")===hasPhoto(d.id))}
+function saveMF(){ls.set("sanpo-mcats",JSON.stringify([...mcats]));ls.set("sanpo-mf",mf)}
+function renderMapFilter(){
+  $("#mcats").innerHTML=Object.keys(CATS).map(k=>'<button class="chip" data-c="'+k+'" aria-pressed="'+mcats.has(k)+'"><i style="background:var('+CATS[k].v+')"></i>'+esc(CATS[k].l)+'<span class="cnt">'+D.filter(d=>d.cat===k).length+"</span></button>").join("");
+  $("#mstate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===mf));
+  const n=mcats.size+(mf!=="all"?1:0),shown=D.filter(mshow).length;
+  $("#mfn").hidden=!n;$("#mfn").textContent=n;$("#mfbtn").classList.toggle("on",n>0);
+  $("#mfcount").textContent=n?"地図に出ている名所 "+shown+" / "+D.length+" 件":"すべての名所を表示中（"+D.length+" 件）";
+  const fb=$("#fbadge");fb.hidden=!n;
+  if(n){const inMap=mapKey==="overview"?D.filter(d=>d.ll&&TM.inside(M,d.ll)&&mshow(d)).length:SPOTS[mapKey].filter(x=>mshow(x.d)).length+(SEASON[mapKey]||[]).filter(mshow).length;
+    fb.textContent="絞り込み中："+(mcats.size?[...mcats].map(k=>CATS[k].l.replace(/（.*）/,"")).join("・"):"")+(mcats.size&&mf!=="all"?"／":"")+(mf==="todo"?"未発見":mf==="got"?"発見済み":"")+"　"+inMap+" 件"}
+}
+$("#mfbtn").onclick=()=>{const p=$("#mfil"),o=p.hidden;p.hidden=!o;$("#mfbtn").setAttribute("aria-expanded",o);closeRes()};
+$("#mcats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.c;mcats.has(k)?mcats.delete(k):mcats.add(k);saveMF();drawMarks();renderSide()});
+$("#mstate").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mf=b.dataset.f;saveMF();drawMarks();renderSide()});
+$("#mfclr").onclick=()=>{mcats.clear();mf="all";saveMF();drawMarks();renderSide()};
+
+const mq=$("#mq"),mres=$("#msres");let mhits=[],mcur=-1;
+const AREA_ICON='<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>';
+function markHit(text,words){let t=esc(text);for(const w of words){const raw=String(text);let i=-1;
+    // 表記ゆれがない語だけ印を付ける（見た目のため。合っていなくても検索結果は変わらない）
+    const j=raw.toLowerCase().indexOf(w);if(j>=0){i=j;const seg=esc(raw.substr(i,w.length));t=t.replace(seg,"<mark>"+seg+"</mark>")}}return t}
+function searchAll(q){
+  const words=qwords(q);if(!words.length)return[];
+  const out=[];
+  KEYS.forEach(k=>{if(k==="overview")return;const t=norm(TOKYO_MAPS[k].title+" "+(TOKYO_MAPS[k].en||""));if(words.every(w=>t.indexOf(w)>=0))out.push({area:k,sc:100})});
+  D.forEach(d=>{const sc=hit(d,words);if(sc)out.push({d,sc})});
+  out.sort((a,b)=>b.sc-a.sc||(a.d&&b.d?(b.d.ll?b.d.ll[0]:0)-(a.d.ll?a.d.ll[0]:0):0));
+  return out.slice(0,30);
+}
+function renderRes(){
+  const q=mq.value.trim();
+  if(!q){closeRes();return}
+  const words=q.split(/[\s　]+/).filter(Boolean).map(w=>w.toLowerCase());
+  mhits=searchAll(q);mcur=mhits.length?0:-1;
+  mres.innerHTML=mhits.length?mhits.map((h,i)=>{
+    if(h.area){const a=TOKYO_MAPS[h.area];return '<li role="option"><button data-i="'+i+'"'+(i===mcur?' class="cur"':"")+'><span class="mi ar">'+AREA_ICON+'</span><span><b>'+markHit(a.title,words)+'</b><small>エリアの地図を開く　名所 '+SPOTS[h.area].length+' か所</small></span></button></li>'}
+    const d=h.d,c=CATS[d.cat],ak=areaOf[d.id];
+    return '<li role="option"><button data-i="'+i+'"'+(i===mcur?' class="cur"':"")+'><span class="mi" style="background:var('+c.v+')"><svg viewBox="-12 -12 24 24">'+ICONS[d.season?d.kind:d.cat]+'</svg></span><span><b>'+markHit(d.name,words)+'</b><small>'+esc(c.l.replace(/（.*）/,""))+" · "+markHit(d.area,words)+" · "+(ak?esc(TOKYO_MAPS[ak].title.replace(/（.*）/,"")):d.ll?"エリア外":"位置なし")+(mshow(d)?"":" · 絞り込みで非表示")+'</small></span>'+(hasPhoto(d.id)?'<span class="got">発見</span>':"")+'</button></li>'}).join("")+
+    (mhits.length===30?'<li class="none">上位30件を表示しています。言葉を足すと絞れます</li>':""):
+    '<li class="none">「'+esc(q)+'」に合う場所は見つかりませんでした。名前の一部や地域名（例：日本橋、隅田川、辰野金吾）でも探せます</li>';
+  mres.hidden=false;mq.setAttribute("aria-expanded","true");
+}
+function closeRes(){mres.hidden=true;mq.setAttribute("aria-expanded","false");mcur=-1}
+function pickRes(i){
+  const h=mhits[i];if(!h)return;closeRes();mq.blur();
+  if(h.area){go("map");showMap(h.area);return}
+  jumpTo(h.d.id);
+}
+// 名所を地図の真ん中に出して選ぶ（絞り込みで隠れていたら条件を外す）
+function jumpTo(id){
+  const d=byId[id];if(!d)return;
+  if(!mshow(d)){mcats.clear();mf="all";saveMF();toast("絞り込みを外して表示しました")}
+  go("map");
+  if(!d.ll){openSpot(id);return}
+  const k=areaOf[id]||(TM.inside(TOKYO_MAPS.overview,d.ll)?"overview":null);
+  if(!k){openSpot(id);return}
+  selId=id;
+  if(k!==mapKey)showMap(k);else{drawMarks();renderSide()}
+  centerOn(d.ll,Math.min(vb.w,M.w/(k==="overview"?6:2.2)));
+  const r=$("#siderows .rowb.sel");if(r&&window.matchMedia("(min-width:900px)").matches)r.scrollIntoView({block:"nearest"});
+  $("#mapbox").scrollIntoView({block:"nearest",behavior:"smooth"});
+  toast(d.name+"（ピンを押すと詳しく見られます）");
+}
+mq.addEventListener("input",renderRes);
+mq.addEventListener("focus",()=>{if(mq.value.trim())renderRes();$("#mfil").hidden=true;$("#mfbtn").setAttribute("aria-expanded","false")});
+mq.addEventListener("keydown",e=>{
+  if(mres.hidden&&e.key!=="Enter")return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!mhits.length)return;mcur=(mcur+(e.key==="ArrowDown"?1:-1)+mhits.length)%mhits.length;mres.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("cur",i===mcur));const c=mres.querySelector("button.cur");c&&c.scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();if(mres.hidden)renderRes();if(mcur>=0)pickRes(mcur)}
+  else if(e.key==="Escape"){closeRes()}
+});
+mres.addEventListener("pointerdown",e=>e.preventDefault());
+mres.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pickRes(+b.dataset.i)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#msearch"))closeRes()});
+
 /* ============ 名所一覧 ============ */
-let lf="all",lcats=new Set(),lq="";
+let lf="all",lcats=new Set(),lq="",la="all";
+$("#larea").innerHTML='<option value="all">すべてのエリア</option>'+TM.AREA_KEYS.map(k=>'<option value="'+k+'">'+esc(TOKYO_MAPS[k].title.replace(/（.*）/,""))+"</option>").join("")+'<option value="other">エリア外</option>'+(D.some(d=>d.season)?'<option value="season">クリスマス・イルミ（期間限定）</option>':"");
+$("#larea").addEventListener("change",e=>{la=e.target.value;renderList()});
+function inArea(d){return la==="all"||(la==="season"?d.season:la==="other"?!areaOf[d.id]&&!d.season:areaOf[d.id]===la)}
 function renderCatChips(){
   $("#catchips").innerHTML=Object.keys(CATS).map(k=>{const n=D.filter(d=>d.cat===k).length,g=D.filter(d=>d.cat===k&&hasPhoto(d.id)).length;
     return '<button class="chip" data-c="'+k+'" aria-pressed="'+lcats.has(k)+'"><i style="background:var('+CATS[k].v+')"></i>'+esc(CATS[k].l)+'<span class="cnt">'+g+"/"+n+"</span></button>"}).join("");
 }
 $("#catchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.c;lcats.has(k)?lcats.delete(k):lcats.add(k);renderList()});
 $("#fseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lf=b.dataset.f;$("#fseg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList()});
-$("#q").addEventListener("input",e=>{lq=e.target.value.trim().toLowerCase();renderList()});
+$("#q").addEventListener("input",e=>{lq=e.target.value.trim();renderList()});
 $("#sort").addEventListener("change",async e=>{if(e.target.value==="near"&&!here){const ll=await locate();if(!ll){e.target.value="north"}}renderList()});
 function renderList(){
   renderCatChips();$("#ltot").textContent=D.length;
   const sort=$("#sort").value;
-  let arr=D.filter(d=>(!lcats.size||lcats.has(d.cat))&&(lf==="all"||(lf==="got")===hasPhoto(d.id))&&
-    (!lq||(d.name+d.by+d.area+d.spec+d.yl).toLowerCase().indexOf(lq)>=0));
+  const words=qwords(lq);
+  let arr=D.filter(d=>(!lcats.size||lcats.has(d.cat))&&(lf==="all"||(lf==="got")===hasPhoto(d.id))&&inArea(d)&&
+    (!words.length||hit(d,words)>0));
   if(sort==="year")arr.sort((a,b)=>a.year-b.year);
   else if(sort==="near"&&here)arr.sort((a,b)=>(a.ll?distM(here,a.ll):1e9)-(b.ll?distM(here,b.ll):1e9));
   else arr.sort((a,b)=>(b.ll?b.ll[0]:0)-(a.ll?a.ll[0]:0));
-  $("#lcount").textContent=arr.length+" 件"+(sort==="near"&&here?"（現在地から近い順）":"");
+  const fil=lcats.size||lf!=="all"||la!=="all"||words.length;
+  $("#lcount").innerHTML=arr.length+" 件"+(sort==="near"&&here?"（現在地から近い順）":"")+(fil?'　<span class="tools" style="display:inline"><button class="clr" id="lclr">条件をクリア</button></span>':"");
   $("#lrows").innerHTML=arr.length?arr.map(d=>rowHTML(d,null,here&&d.ll?'<span class="dist">'+fmtDist(distM(here,d.ll))+"</span>":"")).join(""):'<li class="empty" style="margin:0;border:0">条件に合う名所はありません</li>';
 }
+$("#lcount").addEventListener("click",e=>{if(!e.target.closest("#lclr"))return;lcats.clear();lf="all";la="all";lq="";$("#q").value="";$("#larea").value="all";$("#fseg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="all"));renderList()});
 $("#lrows").addEventListener("click",e=>{const b=e.target.closest(".rowb");if(b)openSpot(b.dataset.id)});
 
 /* ============ アルバム ============ */
