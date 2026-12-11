@@ -201,6 +201,8 @@ dl.meta dt{color:var(--ink3)}dl.meta dd{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe-b) + 14px);transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .backup{margin-top:22px;padding:14px 16px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.fixlink{margin:14px 0 0;font-size:12px;text-align:right}.fixlink a{color:var(--ink2)}
+.reqbox a.btn{text-decoration:none}
 .backup h3{margin:0 0 4px;font:400 16px/1.3 var(--f-disp)}
 .backup p{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.6}
 .bkbtns{display:flex;flex-wrap:wrap;gap:8px}
@@ -545,6 +547,11 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
     <div class="chips" id="catchips" role="group" aria-label="分類"></div>
     <div class="count" id="lcount"></div>
     <div class="panel"><ul class="rows" id="lrows"></ul></div>
+    <div class="backup reqbox">
+      <h3>載せてほしい場所はありますか？</h3>
+      <p>好きな橋や建物、公園など、地図に足してほしい場所を教えてください。見て確かめてから追加します（送るには GitHub のアカウントが必要です）。</p>
+      <div class="bkbtns"><a class="btn" id="reqbtn" target="_blank" rel="noopener" href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml">場所の追加をリクエスト</a></div>
+    </div>
   </section>
 
   <!-- アルバム -->
@@ -587,11 +594,11 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261211f" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261211f" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261211f" charset="utf-8"></script>
-<script src="tokyo-missions.js?v=20261211f" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261211f" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261211g" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261211g" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261211g" charset="utf-8"></script>
+<script src="tokyo-missions.js?v=20261211g" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261211g" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -999,7 +1006,7 @@ function renderRes(){
     const d=h.d,c=CATS[d.cat],ak=areaOf[d.id];
     return '<li role="option"><button data-i="'+i+'"'+(i===mcur?' class="cur"':"")+'><span class="mi" style="background:var('+c.v+')"><svg viewBox="-12 -12 24 24">'+ICONS[d.season?d.kind:d.cat]+'</svg></span><span><b>'+markHit(d.name,words)+'</b><small>'+esc(c.l.replace(/（.*）/,""))+" · "+markHit(d.area,words)+" · "+(ak?esc(TOKYO_MAPS[ak].title.replace(/（.*）/,"")):d.ll?"エリア外":"位置なし")+(mshow(d)?"":" · 絞り込みで非表示")+'</small></span>'+(hasPhoto(d.id)?'<span class="got">発見</span>':"")+'</button></li>'}).join("")+
     (mhits.length===30?'<li class="none">上位30件を表示しています。言葉を足すと絞れます</li>':""):
-    '<li class="none">「'+esc(q)+'」に合う場所は見つかりませんでした。名前の一部や地域名（例：日本橋、隅田川、辰野金吾）でも探せます</li>';
+    '<li class="none">「'+esc(q)+'」に合う場所は見つかりませんでした。名前の一部や地域名（例：日本橋、隅田川、辰野金吾）でも探せます。載っていない場所は<a target="_blank" rel="noopener" href="'+REQ_URL+'">追加をリクエスト</a>できます</li>';
   mres.hidden=false;mq.setAttribute("aria-expanded","true");
 }
 function closeRes(){mres.hidden=true;mq.setAttribute("aria-expanded","false");mcur=-1}
@@ -1164,6 +1171,9 @@ function missionsHTML(d,t){
   }
   return h;
 }
+const REPO_ISSUE="https://github.com/TokyoWalkingMap/Walk-map/issues/new";
+const REQ_URL=REPO_ISSUE+"?template=spot-request.yml";
+function fixURL(d){return REPO_ISSUE+"?template=spot-fix.yml&title="+encodeURIComponent("修正: "+d.name)+"&name="+encodeURIComponent(d.name)}
 function sheetHTML(d){
   const ph=photo(d.id),c=CATS[d.cat],no=noOf[d.id],ak=areaOf[d.id],t=tier(d.id);
   const inOverview=d.ll&&TM.inside(TOKYO_MAPS.overview,d.ll);
@@ -1183,7 +1193,8 @@ function sheetHTML(d){
   (function(){const T=titles().cats[d.cat];if(!T.star)return '<p class="khint">'+esc(c.l)+'の名所を発見していくと、この種類の知識が読めるようになります。</p>';
     const kc=KNOW[d.cat][T.star-1];return '<div class="kcard in"><em>'+"★".repeat(T.star)+' '+esc(c.l)+'の知識</em><b>'+esc(kc[0])+'</b><p>'+esc(kc[1])+'</p></div>'})()+
   (xm?'<p class="xm-foot">Merry Christmas! 光の下の構造物も探してみよう</p>':"")+
-  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div></div>'+
+  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div>'+
+  (xm?"":'<p class="fixlink"><a target="_blank" rel="noopener" href="'+fixURL(d)+'">位置や内容のまちがいを知らせる</a></p>')+'</div>'+
   '<div class="acts">'+((ak||inOverview)?'<button class="btn" data-act="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>地図で見る</button>':"")+
   (d.ll?'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+d.ll[0]+","+d.ll[1]+'"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>経路を調べる</a>':"")+"</div>";
 }

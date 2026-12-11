@@ -1,0 +1,42 @@
+name: 場所の追加リクエスト
+description: 東京ドボクマップに載せてほしい構造物・建築・公園を教えてください
+title: "場所の追加: "
+labels: ["場所の追加"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        載せてほしい場所を教えてください。わかる範囲で大丈夫です。
+  - type: input
+    id: name
+    attributes:
+      label: 場所の名前
+      placeholder: 例）聖橋、自由学園明日館
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: 場所（住所・最寄り駅・地図のURLなど）
+      placeholder: 例）千代田区神田駿河台、御茶ノ水駅の東すぐ
+    validations:
+      required: true
+  - type: dropdown
+    id: cat
+    attributes:
+      label: 分類
+      options:
+        - 橋梁
+        - 鉄道・道路・地下
+        - 治水・利水
+        - 港湾・空港・城郭
+        - 塔
+        - 近代建築（〜1945）
+        - 戦後・現代建築
+        - 公園・庭園
+        - わからない
+  - type: textarea
+    id: why
+    attributes:
+      label: おすすめの理由・見どころ
+      placeholder: 例）アーチの形がきれい、震災復興で架けられた、など

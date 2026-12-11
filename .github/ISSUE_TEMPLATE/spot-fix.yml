@@ -1,0 +1,18 @@
+name: 位置や内容の修正
+description: ピンの位置のずれや、解説のまちがいを教えてください
+title: "修正: "
+labels: ["修正"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 場所の名前
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: どこがちがうか
+      placeholder: 例）ピンが道路の反対側にある、竣工年がちがう、など
+    validations:
+      required: true
