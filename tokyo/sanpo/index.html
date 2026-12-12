@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#DDF2FF;--bg2:#F3FBFF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--accent:#FF7A2F;--accent2:#E85F12;--ok:#17B26A;--me:#2F8CFF;--gold:#FFC531;--gold2:#E8A200;--line:#27335C;--win:#27335C;--winink:#FFFFFF;
-  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;--c-xmas:#D7263D;
+  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;--c-park:#1F9E5A;--c-xmas:#D7263D;
   --m-land:#C4ECA0;--m-water:#5FBDF6;--m-water2:#3E9FE0;--m-park:#8FD86E;--m-park2:#6FBF52;--m-road:#FFFDF2;--m-road2:#FFE08A;--m-rail:#7C86A8;--m-star:#FF7A2F;--m-label:#3D6A39;--m-navy:#FF7A2F;
   --shadow:0 4px 0 var(--line);--pin:#FFFFFF;
   --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
@@ -20,13 +20,13 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--ok:#4BD592;--me:#63AEFF;--gold:#FFD25A;--gold2:#C99412;--line:#070B20;--win:#0B1130;--winink:#EEF2FF;
-  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-xmas:#FF5A6E;
+  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-park:#5FD08F;--c-xmas:#FF5A6E;
   --m-land:#27495A;--m-water:#1A3C8C;--m-water2:#122C6C;--m-park:#2F6E4C;--m-park2:#24573B;--m-road:#51648F;--m-road2:#7C7FB4;--m-rail:#A6B0D8;--m-star:#FF9548;--m-label:#CFE0F5;--m-navy:#FFB06E;
   --shadow:0 4px 0 var(--line);--pin:#F4F6FF;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--ok:#4BD592;--me:#63AEFF;--gold:#FFD25A;--gold2:#C99412;--line:#070B20;--win:#0B1130;--winink:#EEF2FF;
-  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-xmas:#FF5A6E;
+  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-park:#5FD08F;--c-xmas:#FF5A6E;
   --m-land:#27495A;--m-water:#1A3C8C;--m-water2:#122C6C;--m-park:#2F6E4C;--m-park2:#24573B;--m-road:#51648F;--m-road2:#7C7FB4;--m-rail:#A6B0D8;--m-star:#FF9548;--m-label:#CFE0F5;--m-navy:#FFB06E;
   --shadow:0 4px 0 var(--line);--pin:#F4F6FF;
   color-scheme:dark}
@@ -201,6 +201,8 @@ dl.meta dt{color:var(--ink3)}dl.meta dd{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe-b) + 14px);transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .backup{margin-top:22px;padding:14px 16px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.fixlink{margin:14px 0 0;font-size:12px;text-align:right}.fixlink a{color:var(--ink2)}
+.reqbox a.btn{text-decoration:none}
 .backup h3{margin:0 0 4px;font:400 16px/1.3 var(--f-disp)}
 .backup p{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.6}
 .bkbtns{display:flex;flex-wrap:wrap;gap:8px}
@@ -433,6 +435,8 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 :root[data-theme="dark"] .sheet.xmas dl.meta dt{color:#FF8A98}
 :root[data-theme="dark"] .sheet.xmas .kcard.mission{background:#3A1A26}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.xmas{background:linear-gradient(#2A1420,#1C2552 260px)}:root:not([data-theme="light"]) .sheet.xmas h3{color:#FF8A98}:root:not([data-theme="light"]) .sheet.xmas dl.meta{background:#3A1A26}:root:not([data-theme="light"]) .sheet.xmas dl.meta dt{color:#FF8A98}:root:not([data-theme="light"]) .sheet.xmas .kcard.mission{background:#3A1A26}}
+.chip.grp{font-size:14.5px;padding:7px 18px}
+#lgroup{margin-bottom:2px}
 .chip[data-c="xmas"]{background:linear-gradient(#fff,#FFF1EF);border-color:#9E1028;color:#9E1028}
 .chip[data-c="xmas"][aria-pressed="true"]{background:#D7263D;color:#fff}
 .xm-head{list-style:none;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:linear-gradient(#0F4D2E,#1E7A46);color:#FFE28A;font:400 13px/1.4 var(--f-disp)}
@@ -499,6 +503,8 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
       </div>
       <ul class="msres" id="msres" role="listbox" aria-label="検索結果" hidden></ul>
       <div class="mfil" id="mfil" hidden>
+        <h3>土木・建築・公園</h3>
+        <div class="chips" id="mgroup" role="group" aria-label="大きな分類"></div>
         <h3>分類（押した分類だけ地図に出します）</h3>
         <div class="chips" id="mcats" role="group" aria-label="地図に出す分類"></div>
         <h3>発見</h3>
@@ -542,9 +548,15 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
         <option value="north">北から順</option><option value="year">年代順</option><option value="near">近い順</option>
       </select>
     </div>
+    <div class="chips" id="lgroup" role="group" aria-label="大きな分類"></div>
     <div class="chips" id="catchips" role="group" aria-label="分類"></div>
     <div class="count" id="lcount"></div>
     <div class="panel"><ul class="rows" id="lrows"></ul></div>
+    <div class="backup reqbox">
+      <h3>載せてほしい場所はありますか？</h3>
+      <p>好きな橋や建物、公園など、地図に足してほしい場所を教えてください。見て確かめてから追加します（送るには GitHub のアカウントが必要です）。</p>
+      <div class="bkbtns"><a class="btn" id="reqbtn" target="_blank" rel="noopener" href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml">場所の追加をリクエスト</a></div>
+    </div>
   </section>
 
   <!-- アルバム -->
@@ -587,11 +599,11 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
-<script src="tokyo-data.js?v=20261211c" charset="utf-8"></script>
-<script src="tokyo-maps.js?v=20261211c" charset="utf-8"></script>
-<script src="tokyo-maps-gsi.js?v=20261211c" charset="utf-8"></script>
-<script src="tokyo-missions.js?v=20261211c" charset="utf-8"></script>
-<script src="tokyo-mapdraw.js?v=20261211c" charset="utf-8"></script>
+<script src="tokyo-data.js?v=20261212b" charset="utf-8"></script>
+<script src="tokyo-maps.js?v=20261212b" charset="utf-8"></script>
+<script src="tokyo-maps-gsi.js?v=20261212b" charset="utf-8"></script>
+<script src="tokyo-missions.js?v=20261212b" charset="utf-8"></script>
+<script src="tokyo-mapdraw.js?v=20261212b" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -799,6 +811,7 @@ const ICONS={
   tower:'<path class="ic" d="M0,-9L-5,8.5M0,-9L5,8.5M-2.6,0H2.6M-4,5H4"/>',
   modern:'<path class="ic" d="M-8,-3L0,-9L8,-3ZM-5.5,-0.5V5.5M-1.8,-0.5V5.5M1.8,-0.5V5.5M5.5,-0.5V5.5M-8,8H8"/>',
   post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>',
+  park:'<circle class="ic f" cx="-3" cy="-2" r="4.6"/><circle class="ic f" cx="3.2" cy="-3.2" r="4.2"/><path class="ic" d="M0,1V8.5M-7.5,8.5H7.5"/>',
   xmas:'<path class="ic f" d="M0,-9L-4.5,-2.5H-2.5L-6.5,3H-3.5L-7.5,7.5H7.5L3.5,3H6.5L2.5,-2.5H4.5Z"/><path class="ic" d="M0,7.5V9.5"/>',
   // クリスマスマーケット＝飾り玉付きのツリー、イルミネーション＝電球が下がる電飾
   market:'<path class="ic f" d="M0,-7.5L-4.5,-1.5H-2.5L-6.5,3.5H-3.5L-7.5,7.5H7.5L3.5,3.5H6.5L2.5,-1.5H4.5Z"/><path d="M0,-11.2l1,2.1l2.3,.3l-1.7,1.6l.4,2.3l-2,-1.1l-2,1.1l.4,-2.3l-1.7,-1.6l2.3,-.3Z" fill="#FFD34D"/><circle cx="-2.2" cy="1.3" r="1.25" fill="#D7263D"/><circle cx="2.4" cy="4.6" r="1.25" fill="#FFD34D"/><circle cx="1" cy="-2.6" r="1.1" fill="#3B9BE8"/><circle cx="-3.6" cy="5.6" r="1.1" fill="#FFD34D"/><path class="ic" d="M0,7.5V9.8"/>',
@@ -960,7 +973,13 @@ let mcats=new Set(JSON.parse(ls.get("sanpo-mcats")||"[]").filter(k=>CATS[k])),mf
 function mfiltered(){return mcats.size>0||mf!=="all"}
 function mshow(d){return(!mcats.size||mcats.has(d.cat))&&(mf==="all"||(mf==="got")===hasPhoto(d.id))}
 function saveMF(){ls.set("sanpo-mcats",JSON.stringify([...mcats]));ls.set("sanpo-mf",mf)}
+// 大きな分類（土木・建築・公園）＝細かい分類のまとまり
+const GROUPS=[["doboku","土木",["bridge","rail","water","port","tower"]],["kenchiku","建築",["modern","post"]],["park","公園・庭園",["park"]]];
+const sameSet=(set,arr)=>set.size===arr.length&&arr.every(k=>set.has(k));
+function groupChips(set,cntFn){return GROUPS.map(([g,l,ks])=>'<button class="chip grp" data-g="'+g+'" aria-pressed="'+sameSet(set,ks)+'">'+l+'<span class="cnt">'+cntFn(ks)+"</span></button>").join("")}
+function pickGroup(set,g){const ks=GROUPS.find(x=>x[0]===g)[2];const on=sameSet(set,ks);set.clear();if(!on)ks.forEach(k=>set.add(k))}
 function renderMapFilter(){
+  $("#mgroup").innerHTML=groupChips(mcats,ks=>D.filter(d=>ks.includes(d.cat)).length);
   $("#mcats").innerHTML=Object.keys(CATS).map(k=>'<button class="chip" data-c="'+k+'" aria-pressed="'+mcats.has(k)+'"><i style="background:var('+CATS[k].v+')"></i>'+esc(CATS[k].l)+'<span class="cnt">'+D.filter(d=>d.cat===k).length+"</span></button>").join("");
   $("#mstate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===mf));
   const n=mcats.size+(mf!=="all"?1:0),shown=D.filter(mshow).length;
@@ -968,11 +987,12 @@ function renderMapFilter(){
   $("#mfcount").textContent=n?"地図に出ている名所 "+shown+" / "+D.length+" 件":"すべての名所を表示中（"+D.length+" 件）";
   const fb=$("#fbadge");fb.hidden=!n;
   if(n){const inMap=mapKey==="overview"?D.filter(d=>d.ll&&TM.inside(M,d.ll)&&mshow(d)).length:SPOTS[mapKey].filter(x=>mshow(x.d)).length+(SEASON[mapKey]||[]).filter(mshow).length;
-    fb.textContent="絞り込み中："+(mcats.size?[...mcats].map(k=>CATS[k].l.replace(/（.*）/,"")).join("・"):"")+(mcats.size&&mf!=="all"?"／":"")+(mf==="todo"?"未発見":mf==="got"?"発見済み":"")+"　"+inMap+" 件"}
+    fb.textContent="絞り込み中："+(mcats.size?((GROUPS.find(g=>sameSet(mcats,g[2]))||[])[1]||[...mcats].map(k=>CATS[k].l.replace(/（.*）/,"")).join("・")):"")+(mcats.size&&mf!=="all"?"／":"")+(mf==="todo"?"未発見":mf==="got"?"発見済み":"")+"　"+inMap+" 件"}
 }
 $("#mfbtn").onclick=()=>{const p=$("#mfil"),o=p.hidden;p.hidden=!o;$("#mfbtn").setAttribute("aria-expanded",o);closeRes()};
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.c;mcats.has(k)?mcats.delete(k):mcats.add(k);saveMF();drawMarks();renderSide()});
 $("#mstate").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mf=b.dataset.f;saveMF();drawMarks();renderSide()});
+$("#mgroup").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;pickGroup(mcats,b.dataset.g);saveMF();drawMarks();renderSide()});
 $("#mfclr").onclick=()=>{mcats.clear();mf="all";saveMF();drawMarks();renderSide()};
 
 const mq=$("#mq"),mres=$("#msres");let mhits=[],mcur=-1;
@@ -998,7 +1018,7 @@ function renderRes(){
     const d=h.d,c=CATS[d.cat],ak=areaOf[d.id];
     return '<li role="option"><button data-i="'+i+'"'+(i===mcur?' class="cur"':"")+'><span class="mi" style="background:var('+c.v+')"><svg viewBox="-12 -12 24 24">'+ICONS[d.season?d.kind:d.cat]+'</svg></span><span><b>'+markHit(d.name,words)+'</b><small>'+esc(c.l.replace(/（.*）/,""))+" · "+markHit(d.area,words)+" · "+(ak?esc(TOKYO_MAPS[ak].title.replace(/（.*）/,"")):d.ll?"エリア外":"位置なし")+(mshow(d)?"":" · 絞り込みで非表示")+'</small></span>'+(hasPhoto(d.id)?'<span class="got">発見</span>':"")+'</button></li>'}).join("")+
     (mhits.length===30?'<li class="none">上位30件を表示しています。言葉を足すと絞れます</li>':""):
-    '<li class="none">「'+esc(q)+'」に合う場所は見つかりませんでした。名前の一部や地域名（例：日本橋、隅田川、辰野金吾）でも探せます</li>';
+    '<li class="none">「'+esc(q)+'」に合う場所は見つかりませんでした。名前の一部や地域名（例：日本橋、隅田川、辰野金吾）でも探せます。載っていない場所は<a target="_blank" rel="noopener" href="'+REQ_URL+'">追加をリクエスト</a>できます</li>';
   mres.hidden=false;mq.setAttribute("aria-expanded","true");
 }
 function closeRes(){mres.hidden=true;mq.setAttribute("aria-expanded","false");mcur=-1}
@@ -1040,9 +1060,11 @@ $("#larea").innerHTML='<option value="all">すべてのエリア</option>'+TM.AR
 $("#larea").addEventListener("change",e=>{la=e.target.value;renderList()});
 function inArea(d){return la==="all"||(la==="season"?d.season:la==="other"?!areaOf[d.id]&&!d.season:areaOf[d.id]===la)}
 function renderCatChips(){
+  $("#lgroup").innerHTML=groupChips(lcats,ks=>{const a=D.filter(d=>ks.includes(d.cat));return a.filter(d=>hasPhoto(d.id)).length+"/"+a.length});
   $("#catchips").innerHTML=Object.keys(CATS).map(k=>{const n=D.filter(d=>d.cat===k).length,g=D.filter(d=>d.cat===k&&hasPhoto(d.id)).length;
     return '<button class="chip" data-c="'+k+'" aria-pressed="'+lcats.has(k)+'"><i style="background:var('+CATS[k].v+')"></i>'+esc(CATS[k].l)+'<span class="cnt">'+g+"/"+n+"</span></button>"}).join("");
 }
+$("#lgroup").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;pickGroup(lcats,b.dataset.g);renderList()});
 $("#catchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.c;lcats.has(k)?lcats.delete(k):lcats.add(k);renderList()});
 $("#fseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lf=b.dataset.f;$("#fseg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList()});
 $("#q").addEventListener("input",e=>{lq=e.target.value.trim();renderList()});
@@ -1053,7 +1075,7 @@ function renderList(){
   const words=qwords(lq);
   let arr=D.filter(d=>(!lcats.size||lcats.has(d.cat))&&(lf==="all"||(lf==="got")===hasPhoto(d.id))&&inArea(d)&&
     (!words.length||hit(d,words)>0));
-  if(sort==="year")arr.sort((a,b)=>a.year-b.year);
+  if(sort==="year")arr.sort((a,b)=>(a.year||9999)-(b.year||9999));
   else if(sort==="near"&&here)arr.sort((a,b)=>(a.ll?distM(here,a.ll):1e9)-(b.ll?distM(here,b.ll):1e9));
   else arr.sort((a,b)=>(b.ll?b.ll[0]:0)-(a.ll?a.ll[0]:0));
   const fil=lcats.size||lf!=="all"||la!=="all"||words.length;
@@ -1078,7 +1100,7 @@ function renderAlbum(){
   if(xm.length)rows.push('<div class="arow" style="cursor:default"><span>クリスマス・イルミ（期間限定）</span><em>'+xn+" / "+xm.length+'</em><span class="bar"><i style="width:'+(xn/xm.length*100)+'%;background:#D7263D"></i></span></div>');
   $("#aareas").innerHTML=rows.join("");
   const T=titles();
-  $("#atitles").innerHTML='<div class="master'+(T.master?" on":"")+'"><span class="crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span><b>'+(T.grand?"土木建築グランドマスター":"構造物マスター")+'</b><small>'+(T.grand?"すべての分類の称号を集めました":T.master?"分類の称号を "+T.have+" 種類集めました。全 7 種類でグランドマスター":"分類の称号を "+MASTER_N+" 種類集めると「構造物マスター」（いま "+T.have+" 種類）")+'</small></span></div>'+
+  $("#atitles").innerHTML='<div class="master'+(T.master?" on":"")+'"><span class="crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span><b>'+(T.grand?"土木建築グランドマスター":"構造物マスター")+'</b><small>'+(T.grand?"すべての分類の称号を集めました":T.master?"分類の称号を "+T.have+" 種類集めました。全 "+Object.keys(CATS).filter(k=>!CATS[k].season).length+" 種類でグランドマスター":"分類の称号を "+MASTER_N+" 種類集めると「構造物マスター」（いま "+T.have+" 種類）")+'</small></span></div>'+
     '<div class="tgrid">'+Object.keys(CATS).map(k=>{const c=T.cats[k];
       return '<button class="tbadge'+(c.star?" on":"")+(knowCat===k?" cur":"")+'" data-know="'+k+'" aria-expanded="'+(knowCat===k)+'"><span class="tic" style="background:var('+CATS[k].v+')"><svg viewBox="-12 -12 24 24">'+ICONS[k]+'</svg></span><b>'+esc(c.name)+'</b><span class="stars">'+[1,2,3].map(i=>'<i class="'+(c.star>=i?"y":"")+'">★</i>').join("")+'</span><small>'+c.n+" / "+c.tot+(c.next?"　次の★まで "+(c.next-c.n):"　すべて発見")+'</small><span class="kbtn">知識を読む</span></button>'}).join("")+'</div>'+(knowCat?knowHTML(knowCat):"")+
     '<h3 class="subh">エリアの称号</h3><div class="tgrid">'+TM.AREA_KEYS.map(k=>{const c=T.areas[k];
@@ -1163,6 +1185,9 @@ function missionsHTML(d,t){
   }
   return h;
 }
+const REPO_ISSUE="https://github.com/TokyoWalkingMap/Walk-map/issues/new";
+const REQ_URL=REPO_ISSUE+"?template=spot-request.yml";
+function fixURL(d){return REPO_ISSUE+"?template=spot-fix.yml&title="+encodeURIComponent("修正: "+d.name)+"&name="+encodeURIComponent(d.name)}
 function sheetHTML(d){
   const ph=photo(d.id),c=CATS[d.cat],no=noOf[d.id],ak=areaOf[d.id],t=tier(d.id);
   const inOverview=d.ll&&TM.inside(TOKYO_MAPS.overview,d.ll);
@@ -1182,7 +1207,8 @@ function sheetHTML(d){
   (function(){const T=titles().cats[d.cat];if(!T.star)return '<p class="khint">'+esc(c.l)+'の名所を発見していくと、この種類の知識が読めるようになります。</p>';
     const kc=KNOW[d.cat][T.star-1];return '<div class="kcard in"><em>'+"★".repeat(T.star)+' '+esc(c.l)+'の知識</em><b>'+esc(kc[0])+'</b><p>'+esc(kc[1])+'</p></div>'})()+
   (xm?'<p class="xm-foot">Merry Christmas! 光の下の構造物も探してみよう</p>':"")+
-  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div></div>'+
+  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div>'+
+  (xm?"":'<p class="fixlink"><a target="_blank" rel="noopener" href="'+fixURL(d)+'">位置や内容のまちがいを知らせる</a></p>')+'</div>'+
   '<div class="acts">'+((ak||inOverview)?'<button class="btn" data-act="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>地図で見る</button>':"")+
   (d.ll?'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+d.ll[0]+","+d.ll[1]+'"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>経路を調べる</a>':"")+"</div>";
 }
@@ -1259,9 +1285,12 @@ sheet.addEventListener("input",e=>{if(e.target.id!=="memo")return;const s=sheet.
 sheet.addEventListener("focusout",e=>{if(e.target.id==="memo")flushMemo()});
 
 /* ============ 全体 ============ */
-const TITLES={bridge:"橋梁マスター",rail:"鉄道・道路マスター",water:"治水マスター",port:"港湾・城郭マスター",tower:"塔マスター",modern:"近代建築マスター",post:"現代建築マスター",xmas:"光の街の点灯係"};
+const TITLES={bridge:"橋梁マスター",rail:"鉄道・道路マスター",water:"治水マスター",port:"港湾・城郭マスター",tower:"塔マスター",modern:"近代建築マスター",post:"現代建築マスター",park:"公園・庭園マスター",xmas:"光の街の点灯係"};
 const AREA_TITLES={marunouchi:"日本橋・丸の内の案内人",sumida:"隅田川の橋番",ueno:"上野の山の学芸員",wangan:"東京湾岸の港湾長",ochanomizu:"神田川の谷の名主",aoyama:"青山・六本木の建築通",shinagawa:"鉄道発祥の地の駅長",ikebukuro:"池袋の都電の車掌"};
 const KNOW={
+park:[["公園は避難場所","関東大震災の後、焼け止まりや避難の場として隅田公園・浜町公園・錦糸公園の三大復興公園と、小学校の隣の小公園が造られた。今も多くの公園が広域避難場所に指定されている。"],
+ ["大名庭園と潮入の池","江戸の大名屋敷には池を巡る回遊式の庭園が造られた。浜離宮や旧芝離宮のように海水を引いた「潮入の池」は、潮の満ち引きで水位と景色が変わる。"],
+ ["公園の地下と屋上","土地の限られた都心では、公園の地下に変電所・調節池・駐車場を入れたり（南池袋公園）、建物の屋上に公園を載せたり（MIYASHITA PARK）して、一つの土地を何層にも使う。"]],
 bridge:[["橋の形の見分け方","桁橋は、桁を渡しただけの基本の形。アーチ橋は弓形で、重さを両岸へ押す力に変える。トラス橋は三角形を組み合わせた骨組み。吊橋はケーブルで桁を吊る。まず「どこで重さを支えているか」を見ると形が分かる。"],
  ["隅田川が「橋の博物館」と呼ばれる理由","関東大震災の復興で隅田川に橋を架け直したとき、場所ごとに違う形式を選んだ。永代橋は力強いアーチ、清洲橋は優美な吊橋。地盤や船の通り道、景色に合わせて形を変えたので、歩くだけで橋の形式を見比べられる。"],
  ["リベットで橋の年代を読む","古い鉄の橋には、丸い頭の鋲（リベット）がびっしり並ぶ。赤く熱した鋲を差し込み、たたいてつぶして部材をつないだ跡だ。戦後は高力ボルトと溶接に変わった。継ぎ目を見れば、その橋がいつ頃の技術で造られたかが分かる。"]],
@@ -1299,6 +1328,7 @@ const XM_TOP='<div class="xm-top" aria-hidden="true"><svg viewBox="0 0 400 74" p
   .map((b,i)=>{const y=[17,25,22,12,17,25,20,12,18,24,20,12,18,22][i];return '<rect x="'+(b[0]-2)+'" y="'+(y-5)+'" width="4" height="4" fill="#C9A227"/><ellipse cx="'+b[0]+'" cy="'+(y+3)+'" rx="4" ry="6" fill="'+b[1]+'"/>'}).join("")+
   '<path d="M20,60l3,-7l3,7l-7,-4.5h8z M372,60l3,-7l3,7l-7,-4.5h8z" fill="#FFE28A"/></svg><b>CHRISTMAS 2026</b></div>';
 const SEE={
+park:"公園や庭園は、①土地の成り立ち（大名屋敷・練兵場・埋立地など、前は何だったか）、②水の流れ（池・流れ・排水）、③災害への備え（広場・防災トイレ・かまどベンチ）、を見る。歴史と防災の両方が隠れている。",
 bridge:"橋を見るときは、①どこで重さを支えているか（桁・アーチ・ケーブル）、②橋のたもとの親柱、③橋の下の橋脚、の順に見ていく。架けた年は、親柱や欄干の銘板に刻まれていることが多い。",
 rail:"高架橋やトンネルは、①壁やアーチの材料（れんが・石・コンクリート・鋼）、②継ぎ目や換気口、③入口の板（トンネルの名前や年）、を見る。材料から、造られた時代が読める。",
 water:"水の施設は、①水の流れる向き、②水位を調整するゲートや堰、③水をためる・逃がす仕組み、を見る。普段は見えない場所で働く施設が多いので、水が増えたときの姿を想像するのがコツ。",
@@ -1309,6 +1339,8 @@ xmas:"イルミネーションの会場は、①光をどこに取り付けて�
 post:"戦後の建築は、①構造の形（柱・壁・屋根の組み方）、②外壁の材料（コンクリート・ガラス・金属）、③地面との関係（入口や広場）、を見る。構造そのものを外に見せる建物が多い。"
 };
 const MIS={
+park:[{ask:"園内の案内板や、公園の由来を書いた碑を撮る",t:"前は何だった土地か",x:"東京の大きな公園の多くは、大名屋敷・寺の境内・軍の練兵場・埋立地の跡にできている。由来を読むと、その土地の地形や歴史がわかる。"},
+ {ask:"防災の設備（かまどベンチ、マンホールトイレ、防災倉庫、避難場所の看板）を探して撮る",t:"公園の防災設備",x:"ベンチの座面を外すとかまどになる「かまどベンチ」や、下水管の上に便座を置く「マンホールトイレ」など、災害時に使う設備が公園には隠れている。"}],
 bridge:[{ask:"橋の端にある柱（親柱）や欄干の文字を撮る",t:"親柱と銘板",x:"親柱には、橋の名前や架けた年、設計・施工者が刻まれていることが多い。橋名の由来をたどると、昔の渡し場や地名にたどり着くことが多い。"},
  {ask:"桁の端にある金属の部品（支承）や、路面の継ぎ目を撮る",t:"支承と伸縮装置",x:"橋は温度で伸び縮みし、重い車が通るとわずかにたわむ。支承は、桁を橋脚に載せたまま、その動きと回転を逃がす部品。路面の櫛のような金属の継ぎ目が伸縮装置で、通るとガタンと鳴る。地震では支承が弱点になりやすく、近年は交換や補強が進んでいる。"}],
 rail:[{ask:"壁や柱の材料の表面を撮る",t:"表面の材料を読む",x:"れんが造なら、長い面（長手）と短い面（小口）の並べ方に注目。長手だけの段と小口だけの段を交互に積むのがイギリス積み、同じ段に交互に並べるのがフランス積み。日本では明治の初めにフランス積み、のちにイギリス積みが主流になった。コンクリートなら型枠の木目や継ぎ目、鋼なら鋲やボルトが手がかり。"},
