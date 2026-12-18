@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>全国 石組みマップ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{--paper:#F4F3EF;--ink:#1C3A7E;--navy:#12286B;--blue:#3286BE;--half:#93BCD6;--red:#C62422;--muted:#5D6A8A;--rule:#D6D9E0;--panel:#FBFAF7;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:500 14px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;display:flex;flex-direction:column}
+.cbar{height:6px;display:flex;flex:none}.cbar i{display:block}
+.cbar i:nth-child(1){flex:3;background:#122A6B}.cbar i:nth-child(2){flex:2;background:#3286BE}.cbar i:nth-child(3){flex:1;background:#93BCD6}.cbar i:nth-child(4){flex:1;background:#C62422}
+header{padding:9px 14px 8px;display:grid;gap:7px;border-bottom:1.5px solid var(--navy)}
+.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:900;margin:0;letter-spacing:.04em;color:var(--navy);text-shadow:1.5px 1px 0 rgba(198,36,34,.55)}
+h1 small{font-size:12px;font-weight:700;color:var(--red);text-shadow:none;margin-left:6px;letter-spacing:0}
+#sum{color:var(--muted);font-size:12.5px}
+.top a{margin-left:auto;color:var(--red);font-size:13px;text-decoration:none;font-weight:700}
+.bar{display:flex;gap:6px;align-items:center}
+#q{flex:1;min-width:0;border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chip,.btn{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;padding:4px 11px 4px 5px;font:inherit;font-weight:700;cursor:pointer;font-size:13px}
+.btn{padding:5px 12px}
+.chip[aria-pressed="false"]{opacity:.42}
+.chip b{font-size:11px;color:var(--muted);font-weight:700}
+.btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.g{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:900;line-height:1;border:2px solid;flex:none}
+main{flex:1;min-height:0;display:flex;position:relative}
+#map{flex:1;min-height:0;background:#DCE7EE}
+aside{width:350px;flex:none;border-right:1.5px solid var(--navy);background:var(--panel);overflow-y:auto;padding:12px 14px 40px}
+aside h2{font-size:13px;margin:16px 0 6px;color:var(--red);font-weight:900;letter-spacing:.05em}
+aside h2:first-child{margin-top:0}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:6px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+.ck{display:flex;flex-wrap:wrap;gap:5px}
+.ck label{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--rule);border-radius:8px;padding:3px 8px;font-size:12.5px;cursor:pointer;user-select:none;background:#fff}
+.ck input{margin:0;accent-color:var(--red)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.65}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+#list li:hover{background:rgba(50,134,190,.08)}
+#list li .t{flex:1;min-width:0;font-weight:700}
+#list li .t span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+#zukan .card{background:#fff;border:1.5px solid var(--rule);border-radius:10px;padding:10px 12px;margin:0 0 10px;scroll-margin-top:10px}
+#zukan .card.hl{border-color:var(--red);box-shadow:0 0 0 2px rgba(198,36,34,.18)}
+#zukan h3{margin:0 0 4px;font-size:15px;color:var(--navy)}
+#zukan h3 span{font-size:11.5px;color:var(--red);margin-left:6px}
+#zukan svg{width:100%;height:auto;display:block;margin:4px 0 6px;background:var(--paper);border-radius:6px}
+#zukan p{margin:0;font-size:12.5px;line-height:1.7}
+#zukan .see{margin-top:6px;font-size:12px}
+#zukan .see a{color:var(--red);cursor:pointer;text-decoration:underline;margin-right:8px}
+.legend{position:absolute;right:10px;bottom:22px;z-index:500;background:rgba(251,250,247,.95);border:1.5px solid var(--navy);border-radius:10px;padding:7px 10px;font-size:11.5px;display:grid;gap:3px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .g{width:16px;height:16px;font-size:9px;border-width:1.5px}
+.legend .dash{width:16px;height:16px;border-radius:50%;border:1.5px dashed var(--navy);display:inline-block}
+#toggle{display:none}
+.mk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:900 13px/1 "Zen Kaku Gothic New",sans-serif;border:2px solid;box-shadow:2px 2px 0 rgba(198,36,34,.45)}
+.zlow .mk{transform:scale(.72)}
+.mk.lo{border-style:dashed;box-shadow:none;opacity:.85}
+.mk.on{outline:3px solid var(--red);outline-offset:2px}
+.leaflet-popup-content{font:500 13px/1.6 "Zen Kaku Gothic New",sans-serif;margin:11px 13px;min-width:240px;color:#1C3A7E}
+.leaflet-popup-content-wrapper{border-radius:10px;border:1.5px solid #12286B}
+.pp b.t{font-size:17px;display:block;color:#12286B;font-weight:900}
+.pp .s{color:#5D6A8A;font-size:12px}
+.pp table{border-collapse:collapse;margin:6px 0;width:100%}
+.pp td{padding:1px 0;vertical-align:top}
+.pp td:first-child{color:#5D6A8A;white-space:nowrap;padding-right:10px;font-size:12px}
+.pp p{margin:6px 0}
+.pp .acc{font-size:11.5px;padding:4px 7px;border-radius:6px;background:#EEF3F7;color:#3D4A6A}
+.pp .acc.low{background:#FBECEB;color:#8E1A18}
+.pp a{display:inline-block;margin:6px 6px 0 0;background:#C62422;color:#fff;border-radius:999px;padding:3px 11px;text-decoration:none;font-weight:700;font-size:12px;cursor:pointer}
+.pp a.n{background:#12286B}
+.pp .zk{color:#C62422;cursor:pointer;text-decoration:underline;font-weight:700}
+@media (max-width:760px){
+  aside{position:absolute;left:0;right:0;bottom:0;width:auto;height:60%;z-index:800;border-right:none;border-top:2px solid var(--navy);border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .2s;box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+  aside.open{transform:none}
+  #toggle{display:inline-block}
+  .legend{bottom:12px;right:8px;font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div class="cbar"><i></i><i></i><i></i><i></i></div>
+<header>
+  <div class="top"><h1>全国 石組みマップ<small>石垣・石橋・石の堰</small></h1><span id="sum"></span><a id="home" href="../">トップへ</a></div>
+  <div class="bar"><input id="q" type="search" placeholder="名前・都道府県・積み方で探す"><button class="btn" id="toggle" aria-pressed="false">一覧・図鑑</button></div>
+  <div class="chips" id="cats"></div>
+</header>
+<main>
+<aside id="panel">
+  <div class="tabs" role="tablist"><button role="tab" id="t-list" aria-selected="true">一覧・絞り込み</button><button role="tab" id="t-zukan" aria-selected="false">積み方図鑑</button></div>
+  <div id="p-list">
+    <h2>主な積み方</h2><div class="ck" id="f-meth"></div>
+    <h2>文化財などの指定</h2><div class="ck" id="f-des"></div>
+    <h2>一覧 <span id="cnt" class="note"></span></h2>
+    <ul id="list"></ul>
+    <h2>このマップについて</h2>
+    <p class="note">城の石垣、石のアーチ橋、石で造った堰や水路、港、棚田や集落の石垣など、石を組んで造った構造物を全国から選びました（第1版・<span id="n2"></span>か所）。「主な積み方」は、その場所でいちばん目立つものです。城は時代ごとに違う積み方がまじることが多いので、現地で探してみてください。<br>位置は国土交通省の全国道路施設点検データベース（橋）と国土地理院の地図注記で確かめました。点線の丸は近くの地名などから置いた概算の位置で、数百m〜数kmずれることがあります。背景地図: 国土地理院。</p>
+  </div>
+  <div id="zukan" hidden></div>
+</aside>
+<div id="map"></div>
+<div class="legend" id="legend"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const CAT={
+ shiro:{l:"城の石垣",g:"城",bg:"#12286B",fg:"#fff",bd:"#12286B"},
+ hashi:{l:"石橋",g:"橋",bg:"#C62422",fg:"#fff",bd:"#C62422"},
+ mizu:{l:"堰・ダム・水路",g:"水",bg:"#3286BE",fg:"#fff",bd:"#3286BE"},
+ minato:{l:"港・台場・灯台",g:"港",bg:"#93BCD6",fg:"#12286B",bd:"#12286B"},
+ sato:{l:"棚田・集落の石垣",g:"里",bg:"#F4F3EF",fg:"#12286B",bd:"#12286B"},
+ sabo:{l:"砂防の石積み",g:"砂",bg:"#fff",fg:"#C62422",bd:"#C62422"},
+ michi:{l:"石畳・石切場",g:"道",bg:"#F4F3EF",fg:"#3286BE",bd:"#3286BE"}
+};
+// 積み方 → 図鑑の項目
+const ZK={"野面積み":"nozura","打込接ぎ":"uchikomi","切込接ぎ":"kirikomi","石造アーチ":"arch","布積み・相方積み":"ryukyu","布積み":"ryukyu"};
+const METH=["野面積み","打込接ぎ","切込接ぎ","石造アーチ","琉球の石積み","そのほか"];
+const methGroup=m=>m in ZK?(ZK[m]==="ryukyu"?"琉球の石積み":m):"そのほか";
+const DES=[["世界遺産",d=>d.includes("世界遺産")],["国宝",d=>d.includes("国宝")],["重要文化財",d=>d.includes("重文")],["特別史跡",d=>d.includes("特別史跡")],["史跡",d=>/(^|・|（)史跡/.test(d)&&!d.includes("特別史跡")],["町並み・景観",d=>/伝統的建造物|文化的景観/.test(d)],["土木遺産など",d=>/土木遺産|かんがい|県指定|町指定/.test(d)],["指定なし",d=>!d]];
+const D=ISHI.map((r,i)=>({i,name:r[0],cat:r[1],lat:r[2],lon:r[3],pref:r[4],yr:r[5],meth:r[6],des:r[7],desc:r[8],acc:r[9],mg:methGroup(r[6])}));
+$("n2").textContent=D.length;
+const on={cat:new Set(Object.keys(CAT)),meth:new Set(METH),des:new Set(DES.map(d=>d[0]))};
+// chips
+$("cats").innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="chip" data-k="${k}" aria-pressed="true"><span class="g" style="background:${c.bg};color:${c.fg};border-color:${c.bd}">${c.g}</span>${c.l}<b>${D.filter(d=>d.cat===k).length}</b></button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;
+  if(on.cat.size===Object.keys(CAT).length){on.cat=new Set([k])}else if(on.cat.has(k)){on.cat.delete(k);if(!on.cat.size)on.cat=new Set(Object.keys(CAT))}else on.cat.add(k);
+  [...$("cats").children].forEach(x=>x.setAttribute("aria-pressed",on.cat.has(x.dataset.k)));draw()};
+function ck(id,items,set){$(id).innerHTML=items.map(t=>`<label><input type="checkbox" checked value="${t}">${t}</label>`).join("");
+  $(id).onchange=e=>{e.target.checked?set.add(e.target.value):set.delete(e.target.value);draw()}}
+ck("f-meth",METH,on.meth);ck("f-des",DES.map(d=>d[0]),on.des);
+$("legend").innerHTML=Object.values(CAT).map(c=>`<span><i class="g" style="background:${c.bg};color:${c.fg};border-color:${c.bd}">${c.g}</i>${c.l}</span>`).join("")+'<span><i class="dash"></i>位置は概算</span>';
+// map
+const map=L.map("map",{minZoom:4,maxZoom:18,zoomControl:true}).setView([35.0,135.0],innerWidth>760?6:5);
+const zc=()=>$("map").classList.toggle("zlow",map.getZoom()<8);map.on("zoomend",zc);zc();
+const ONLINE=/github\.io$|^localhost$|^127\./.test(location.hostname)||location.protocol==="file:";
+if(ONLINE){
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'}).addTo(map);
+}else{
+  $("home").hidden=true;
+  fetch("basemap.json").then(r=>r.json()).then(B=>{
+    const gj=(t,c)=>({type:"Feature",geometry:{type:t,coordinates:c}});const rd=L.canvas({padding:.5});
+    L.geoJSON({type:"FeatureCollection",features:B.land.map(r=>gj("Polygon",[r]))},{renderer:rd,interactive:false,style:{stroke:false,fillColor:"#F4F3EF",fillOpacity:1}}).addTo(map).bringToBack();
+    L.geoJSON({type:"FeatureCollection",features:B.lake.map(r=>gj("Polygon",[r]))},{renderer:rd,interactive:false,style:{stroke:false,fillColor:"#C9DDEA",fillOpacity:1}}).addTo(map);
+    L.geoJSON({type:"FeatureCollection",features:B.river.map(r=>gj("LineString",r))},{renderer:rd,interactive:false,style:{color:"#93BCD6",weight:1,opacity:.9}}).addTo(map);
+    L.geoJSON({type:"FeatureCollection",features:B.pref.map(r=>gj("LineString",r))},{renderer:rd,interactive:false,style:{color:"#9AA6BF",weight:1,dashArray:"4 3"}}).addTo(map);
+    map.attributionControl.addAttribution("背景: 地球地図日本（国土地理院）");
+  }).catch(()=>{});
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ACC={1:["位置は国の橋データ・地理院の地図注記で確かめました。",""],2:["位置は近くの橋や地図注記から置いたもので、少しずれることがあります。",""],3:["位置は概算です。数百m〜数kmずれることがあります。","low"]};
+function popup(d){const c=CAT[d.cat];const z=ZK[d.meth];
+  return `<div class="pp"><b class="t">${esc(d.name)}</b><span class="s">${c.l}・${esc(d.pref)}</span>
+  <table>${d.yr?`<tr><td>できた年</td><td>${esc(d.yr)}</td></tr>`:""}${d.meth?`<tr><td>主な積み方</td><td>${z?`<span class="zk" data-z="${z}">${esc(d.meth)}</span>`:esc(d.meth)}</td></tr>`:""}${d.des?`<tr><td>指定</td><td>${esc(d.des)}</td></tr>`:""}</table>
+  <p>${esc(d.desc)}</p><div class="acc ${ACC[d.acc][1]}">${ACC[d.acc][0]}</div>
+  <a href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lon}" target="_blank" rel="noopener">Googleマップ</a><a class="n" href="https://maps.gsi.go.jp/#16/${d.lat}/${d.lon}/" target="_blank" rel="noopener">地理院地図</a></div>`}
+const mk=D.map(d=>{const c=CAT[d.cat];
+  const m=L.marker([d.lat,d.lon],{icon:L.divIcon({className:"",iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12],html:`<div class="mk${d.acc===3?" lo":""}" style="background:${c.bg};color:${c.fg};border-color:${c.bd}">${c.g}</div>`}),title:d.name,riseOnHover:true});
+  m.bindPopup(()=>popup(d),{maxWidth:300});m.on("popupopen",()=>{history.replaceState(null,"","#"+d.i)});return m});
+const layer=L.layerGroup().addTo(map);
+function vis(d){const q=$("q").value.trim();
+  if(!on.cat.has(d.cat)||!on.meth.has(d.mg))return false;
+  if(!DES.some(([n,f])=>on.des.has(n)&&f(d.des)))return false;
+  if(q&&![d.name,d.pref,d.meth,d.des,d.desc,CAT[d.cat].l].join(" ").includes(q))return false;return true}
+function draw(){layer.clearLayers();const V=D.filter(vis);V.forEach(d=>layer.addLayer(mk[d.i]));
+  $("sum").textContent=`${V.length} / ${D.length} か所`;$("cnt").textContent=`${V.length}件`;
+  const order=Object.keys(CAT);
+  $("list").innerHTML=V.slice().sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat)||b.lat-a.lat).map(d=>{const c=CAT[d.cat];return `<li data-i="${d.i}"><span class="g" style="background:${c.bg};color:${c.fg};border-color:${c.bd}">${c.g}</span><span class="t">${esc(d.name)}<span>${esc(d.pref)}${d.yr?"・"+esc(d.yr):""}${d.meth?"・"+esc(d.meth):""}</span></span></li>`}).join("")}
+$("q").oninput=draw;
+$("list").onclick=e=>{const li=e.target.closest("li");if(!li)return;go(+li.dataset.i)};
+function go(i){const d=D[i];if(!layer.hasLayer(mk[i]))layer.addLayer(mk[i]);map.setView([d.lat,d.lon],Math.max(map.getZoom(),14));mk[i].openPopup();if(innerWidth<=760)$("panel").classList.remove("open")}
+$("toggle").onclick=()=>{const o=$("panel").classList.toggle("open");$("toggle").setAttribute("aria-pressed",o)};
+// tabs
+function tab(z){$("t-list").setAttribute("aria-selected",!z);$("t-zukan").setAttribute("aria-selected",z);$("p-list").hidden=z;$("zukan").hidden=!z}
+$("t-list").onclick=()=>tab(false);$("t-zukan").onclick=()=>tab(true);
+document.addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(!z)return;openZ(z.dataset.z)});
+function openZ(k){tab(true);$("panel").classList.add("open");document.querySelectorAll("#zukan .card").forEach(c=>c.classList.toggle("hl",c.id==="z-"+k));const el=$("z-"+k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+// 積み方図鑑
+const P="#93BCD6",N="#12286B",R="#C62422",B="#3286BE",W="#F4F3EF";
+const st=(f,s=N)=>`fill="${f}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"`;
+function nozura(){let s="";const rows=[[8,18],[40,22],[74,20],[110,26],[150,22],[186,24],[222,20],[256,26]];
+  const blobs=[[12,12,30,22],[48,8,32,26],[86,14,30,20],[122,6,38,28],[166,12,30,22],[202,8,34,26],[242,12,34,22],[276,10,30,24],
+               [6,44,36,24],[46,40,30,28],[82,42,40,24],[126,44,30,24],[160,40,36,28],[200,42,30,24],[234,40,38,26],[276,44,30,22],
+               [12,76,32,26],[50,76,36,24],[92,72,32,28],[128,76,40,24],[172,74,30,26],[206,76,36,24],[246,72,30,28],[280,76,28,24]];
+  blobs.forEach(([x,y,w,h],i)=>{const r=Math.min(w,h)/2.2;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${st(i%3?P:B)} transform="rotate(${(i*37%13)-6} ${x+w/2} ${y+h/2})"/>`});
+  [[42,32],[118,36],[196,34],[272,38],[44,68],[158,70],[240,66],[120,100],[200,102]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="4" fill="${R}"/>`);
+  return s}
+function uchikomi(){let s="";const H=[34,32,34];let y=8;H.forEach((h,ri)=>{let x=6+(ri%2?14:0);const ws=[44,38,50,40,46,42,48,44];let k=ri;
+  while(x<304){const w=ws[k++%ws.length];s+=`<path d="M${x+2} ${y+3} L${x+w-3} ${y+1} L${x+w-1} ${y+h-3} L${x+3} ${y+h-1}Z" ${st(k%3?P:B)}/>`;x+=w+5}y+=h+5});
+  [[50,25],[93,58],[140,24],[186,60],[231,26],[276,94],[64,95],[160,96]].forEach(([x,y])=>s+=`<rect x="${x-3}" y="${y-5}" width="6" height="10" fill="${R}"/>`);return s}
+function kirikomi(){let s="";const H=[36,34,36];let y=8;H.forEach((h,ri)=>{let x=6-(ri%2?24:0);const ws=[52,46,58,50,48,56];let k=ri;
+  while(x<310){const w=ws[k++%ws.length];s+=`<rect x="${Math.max(6,x)}" y="${y}" width="${Math.min(w,310-x)-(x<6?6-x:0)}" height="${h}" ${st(k%2?P:B)}/>`;x+=w}y+=h});return s}
+function arch(){let s="";const cx=160,cy=118,r1=62,r2=88,n=13;
+  s+=`<rect x="4" y="30" width="312" height="90" ${st(P)}/>`;
+  for(let i=0;i<n;i++){const a0=Math.PI-(i/n)*Math.PI,a1=Math.PI-((i+1)/n)*Math.PI;const p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy-r*Math.sin(a)).toFixed(1)}`;
+    s+=`<path d="M${p(r1,a0)} L${p(r2,a0)} A${r2} ${r2} 0 0 1 ${p(r2,a1)} L${p(r1,a1)} A${r1} ${r1} 0 0 0 ${p(r1,a0)}Z" ${st(i===6?R:B)}/>`}
+  s+=`<path d="M${cx-r1} ${cy} A${r1} ${r1} 0 0 1 ${cx+r1} ${cy}Z" fill="${W}" stroke="${N}" stroke-width="1.6"/>`;
+  s+=`<path d="M4 120 H316" stroke="${N}" stroke-width="2"/>`;
+  s+=`<text x="${cx}" y="22" text-anchor="middle" font-size="12" fill="${R}" font-weight="700">要石（かなめいし）</text><text x="${cx}" y="138" text-anchor="middle" font-size="11" fill="${N}">輪石どうしが押し合って重さを支える</text>`;return s}
+function sangi(){let s="";let y=8;for(let i=0;i<6;i++){const long=i%2===0;const h=17;
+    s+=`<rect x="${long?70:120}" y="${y}" width="${long?110:60}" height="${h}" ${st(R)}/><rect x="${long?180:180}" y="${y}" width="${long?50:110}" height="${h}" ${st(R)} opacity=".55"/>`;
+    s+=`<rect x="${long?14:14}" y="${y}" width="${long?54:104}" height="${h}" ${st(P)}/>`;y+=h+2}
+  s+=`<text x="160" y="138" text-anchor="middle" font-size="11" fill="${N}">角の石（赤）を長・短交互に組む</text>`;return s}
+function ogi(){let s=`<path d="M40 120 Q 60 60 120 18 L300 18 L300 120Z" ${st(P)}/>`;
+  for(let i=1;i<6;i++){const y=120-i*17;s+=`<path d="M${(40+ (i*i)*2.2+ i*2).toFixed(0)} ${y} H300" stroke="${N}" stroke-width="1" opacity=".5"/>`}
+  s+=`<path d="M40 120 Q 60 60 120 18" fill="none" stroke="${R}" stroke-width="3"/><text x="132" y="70" font-size="12" fill="${R}" font-weight="700">下はゆるく、上ほど急に反る</text><text x="132" y="88" font-size="11" fill="${N}">登ろうとしても上で反り返る</text>`;return s}
+function ryukyu(){let s="";let y=8;[30,28].forEach((h,ri)=>{let x=6;const ws=[46,40,52,44,48];let k=ri;while(x<150){const w=ws[k++%5];s+=`<rect x="${x}" y="${y}" width="${Math.min(w,150-x)}" height="${h}" rx="3" ${st(k%2?P:B)}/>`;x+=w}y+=h});
+  const hx=(cx,cy,r)=>`M${[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return (cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1)}).join(" L")}Z`;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++){const cx=182+c*34+(r%2?17:0),cy=22+r*29;if(cx<310)s+=`<path d="${hx(cx,cy,18)}" ${st((r+c)%2?P:B)}/>`}
+  s+=`<text x="78" y="86" text-anchor="middle" font-size="11" fill="${N}">布積み（横に目地が通る）</text><text x="240" y="112" text-anchor="middle" font-size="11" fill="${N}">相方積み（亀甲積み）</text>`;return s}
+const Z=[
+ ["nozura","野面積み","のづらづみ",nozura,"ほとんど加工しない自然の石を組む、いちばん古い積み方。石の形がばらばらなので、すき間に小さな「間詰め石（赤）」を詰める。すき間から水が抜けやすく、見た目より崩れにくい。戦国時代〜江戸初め。"],
+ ["uchikomi","打込接ぎ","うちこみはぎ",uchikomi,"石の角や面をたたいて平らにし、石どうしがよく接するようにした積み方。すき間は少なくなるが、まだ間詰め石（赤）が入る。高く急な石垣が積めるようになった。関ヶ原の戦い（1600年）の後に広まった。"],
+ ["kirikomi","切込接ぎ","きりこみはぎ",kirikomi,"石を四角く切りそろえ、すき間なく積む。見た目は美しいが、加工に手間がかかり、水が抜ける道を別に考える必要がある。江戸時代の天守台や門のまわりなど「見せる」場所に多い。"],
+ ["sangi","算木積み","さんぎづみ",sangi,"石垣の角（隅）の積み方。細長い石の長い辺と短い辺を一段ごとに左右交互に組み、角が割れて崩れるのを防ぐ。慶長年間（1600年ごろ）に完成した技術で、城の年代を見分ける手がかりになる。"],
+ ["ogi","扇の勾配","おうぎのこうばい",ogi,"下はゆるく、上へいくほど急になる石垣の反り。熊本城の「武者返し」が有名。積んだ石の重さを下へうまく流し、登ってくる敵も防ぐ。"],
+ ["arch","石造アーチ","いしづくりアーチ",arch,"くさび形の石（輪石）を半円に並べ、てっぺんに要石をはめる。上からの重さは石どうしを押しつける力になり、接着剤なしで支え合う。組み上がるまでは木の型枠（支保工）で支える。九州に多い。"],
+ ["ryukyu","琉球の石積み","りゅうきゅうのいしづみ",ryukyu,"沖縄のグスク（城）では、琉球石灰岩を四角く切って横一列に並べる「布積み」と、六角形などの多角形に切ってかみ合わせる「相方積み（亀甲積み）」が使われた。城壁の角は丸く、曲線を描く。"]
+];
+$("zukan").innerHTML='<p class="note" style="margin:0 0 10px">地図の「主な積み方」を押すと、ここに飛びます。</p>'+Z.map(([k,n,y,f,t])=>{const ex=D.filter(d=>ZK[d.meth]===k).slice(0,4);
+  return `<div class="card" id="z-${k}"><h3>${n}<span>${y}</span></h3><svg viewBox="0 0 320 ${k==="arch"||k==="sangi"?144:k==="ogi"||k==="ryukyu"?124:120}"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="${R}"/></marker></defs>${f()}</svg><p>${t}</p>${ex.length?`<div class="see">見られる所: ${ex.map(d=>`<a data-go="${d.i}">${esc(d.name)}</a>`).join("")}</div>`:""}</div>`}).join("");
+// 算木積み・扇の勾配の例
+const extra={sangi:["姫路城","彦根城","大坂城"],ogi:["熊本城","丸亀城","伊賀上野城"]};
+Object.entries(extra).forEach(([k,ns])=>{const ex=ns.map(n=>D.find(d=>d.name===n)).filter(Boolean);$("z-"+k).insertAdjacentHTML("beforeend",`<div class="see">見られる所: ${ex.map(d=>`<a data-go="${d.i}">${esc(d.name)}</a>`).join("")}</div>`)});
+$("zukan").onclick=e=>{const a=e.target.closest("[data-go]");if(a){go(+a.dataset.go)}};
+draw();
+const h=parseInt(location.hash.slice(1));if(!isNaN(h)&&D[h])setTimeout(()=>go(h),300);
+</script>
+</body>
+</html>
