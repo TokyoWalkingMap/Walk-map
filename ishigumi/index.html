@@ -271,6 +271,22 @@ a.open{display:inline-block;text-decoration:none}
 }
 </style>
 <div class="wrap"><div class="sheet">
+<section class="hero" id="hero" aria-labelledby="hero-h">
+  <canvas id="herocv" aria-hidden="true"></canvas>
+  <div class="hero-in">
+   <p class="hk"><span>STONE WORKS IN RIVERS</span><i></i></p>
+   <h2 id="hero-h"><span class="hl">石組みを、</span><span class="hl">見に行こう。</span></h2>
+   <p class="hs">川を守り、生き物を育て、風景をつくる。全国の現場を、地図と写真と3Dでめぐります。</p>
+   <div class="hstat">
+    <div><b data-count="14">0</b><span>現場</span></div>
+    <div><b data-count="6">0</b><span>石組みの利点</span></div>
+    <div><b data-count="2">0</b><span>3Dモデル</span></div>
+   </div>
+   <div class="hbtn"><button class="hb main" id="h-tour">▶ 現場めぐりを始める</button><button class="hb" id="h-map">地図で探す ↓</button><button class="hb" id="h-rand">おまかせで1か所</button></div>
+  </div>
+  <p class="hcap" aria-hidden="true">石を組んだ坂を、魚が上っていく（イメージ）</p>
+ </section>
+
  <div class="titleblock blk"><div class="colorbar tb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="t"><h1>石組みを適用した現地マップ</h1><p>石組み構造物を紹介する現場の位置図と一覧。地図の番号を押すとその現場のカードへ移動します。カードを押すと、3Dモデルがある現場は3Dモデル、ほかの現場は紹介ボードが開きます。</p></div>
   <table><tbody>
@@ -392,8 +408,8 @@ function drawPins() {
   const inView = SITES.filter(s => { const [x, y] = P(s.lon, s.lat); return x > vb[0] && x < vb[0] + vb[2] && y > vb[1] && y < vb[1] + vb[3]; }).length, labels = inView <= 12;
   SITES.forEach(s => {
     const [x, y] = P(s.lon, s.lat), g = document.createElementNS(NS, 'g'), r = 8 * u;
-    g.setAttribute('class', 'pin' + (sel === s.id ? ' sel' : '') + (mfilter && !has(s, mfilter) ? ' dim' : '')); g.style.setProperty('--c', mc(s.main[0])); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', s.no + ' ' + s.name);
-    g.innerHTML = `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" style="fill:${mc(s.main[0])}"/><text class="n" x="${x}" y="${y + 4 * u}" font-size="${11 * u}" text-anchor="middle">${s.no}</text>${labels || sel === s.id ? `<text class="l" x="${x + r + 5 * u}" y="${y + 4.5 * u}" font-size="${12.5 * u}" stroke-width="${3 * u}">${s.name}</text>` : ''}`;
+    g.setAttribute('class', 'pin' + (sel === s.id ? ' sel' : '') + (window.hovId === s.id ? ' hov' : '') + (mfilter && !has(s, mfilter) ? ' dim' : '')); g.dataset.id = s.id; g.style.setProperty('--i', s.no); g.style.setProperty('--c', mc(s.main[0])); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', s.no + ' ' + s.name);
+    g.innerHTML = `${sel === s.id ? `<rect class="ring" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}"/>` : ''}<rect class="pb" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" style="fill:${mc(s.main[0])}"/><text class="n" x="${x}" y="${y + 4 * u}" font-size="${11 * u}" text-anchor="middle">${s.no}</text>${labels || sel === s.id ? `<text class="l" x="${x + r + 5 * u}" y="${y + 4.5 * u}" font-size="${12.5 * u}" stroke-width="${3 * u}">${s.name}</text>` : ''}`;
     g.addEventListener('click', e => { e.stopPropagation(); select(s.id, true); });
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s.id, true); } });
     pinsG.appendChild(g);
@@ -497,6 +513,276 @@ document.addEventListener('click', e => {
   e.preventDefault(); openViewer(a.dataset.id || a.dataset.page);
 });
 setZoom('japan', true);
+</script>
+
+<style>
+/* ===== 動きのレイヤー（2026-12-25 追加）===== */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--rule);min-height:340px;background:linear-gradient(180deg,#fbfaf6 0%,var(--paper) 100%)}
+#herocv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-in{position:relative;z-index:1;padding:28px 22px 26px;max-width:560px}
+.hk{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--red);font-weight:700}
+.hk i{display:block;height:1px;width:0;background:var(--red);animation:hkline 1s .2s ease-out forwards}
+@keyframes hkline{to{width:64px}}
+.hero h2{margin:8px 0 6px;font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;font-weight:800;font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.18;letter-spacing:.08em;color:var(--navy)}
+.hero .hl{display:block;opacity:0;transform:translateY(.5em);animation:hlin .8s cubic-bezier(.2,.8,.2,1) forwards}
+.hero .hl:nth-child(2){animation-delay:.25s}
+@keyframes hlin{to{opacity:1;transform:none}}
+.hs{margin:0 0 14px;font-size:.88rem;font-weight:700;max-width:30em;opacity:0;animation:hlin .8s .5s forwards}
+.hstat{display:flex;gap:0;margin-bottom:16px;opacity:0;animation:hlin .8s .7s forwards}
+.hstat div{padding:0 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;line-height:1.1}
+.hstat div:first-child{padding-left:0;border-left:0}
+.hstat b{font-family:"Shippori Mincho B1",Georgia,serif;font-size:2.4rem;color:var(--red);font-variant-numeric:tabular-nums}
+.hstat span{font-size:.72rem;font-weight:700;letter-spacing:.08em}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;opacity:0;animation:hlin .8s .9s forwards}
+.hb{font:inherit;font-size:.84rem;font-weight:700;padding:8px 14px;border:1.5px solid var(--navy);background:rgba(244,243,239,.9);color:var(--navy);cursor:pointer;transition:transform .15s,background .15s,color .15s}
+.hb:hover{transform:translateY(-2px);background:var(--navy);color:var(--paper)}
+.hb.main{background:var(--red);border-color:var(--red);color:#fff}
+.hb.main:hover{background:var(--navy);border-color:var(--navy)}
+.hcap{position:absolute;right:12px;bottom:6px;margin:0;font-size:.66rem;color:var(--sub);opacity:.75;z-index:1}
+@media (max-width:640px){.hero{min-height:460px}.hero-in{padding:20px 16px 150px}.hstat b{font-size:2rem}.hstat div{padding:0 12px}}
+/* 読み込み中のバー・上に戻る */
+.sprog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--navy),var(--red));z-index:50;pointer-events:none}
+.totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);font:700 1.1rem var(--ui);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+/* スクロールで出てくる */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.card.rvc{opacity:0;transform:translateY(18px) scale(.98)}
+.card.rvc.in{opacity:1;transform:none;transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
+/* カードの動き */
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card .cb{overflow:hidden}
+.card img{transition:transform .5s ease}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 8px 0 -2px var(--navy)}.card:hover img{transform:scale(1.07)}}
+.card.sel{box-shadow:0 0 0 3px var(--red)}
+/* ピン */
+.pin .pb{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.pin.hov .pb,.pin:hover .pb{transform:scale(1.35)}
+#pins.intro .pin{animation:pinpop .55s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i) * 70ms + .1s);transform-box:fill-box;transform-origin:center}
+@keyframes pinpop{from{opacity:0;transform:translateY(-14px) scale(.3)}}
+.pin rect.ring{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+.pin.sel rect.ring,.pin rect.ring{fill:none !important;stroke:var(--red) !important;stroke-width:2.5 !important}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+/* ピンの写真ふきだし */
+.ptip{position:absolute;z-index:5;width:180px;background:var(--paper);border:2px solid var(--navy);pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;transition:opacity .15s,transform .15s}
+.ptip.on{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
+.ptip img{display:block;width:100%;height:96px;object-fit:cover}
+.ptip b{display:block;padding:4px 8px;font-size:.78rem;line-height:1.35}
+.ptip small{display:block;padding:0 8px 5px;font-size:.68rem;color:var(--blue);font-weight:700}
+/* 現場めぐり */
+.tourbtn{font:inherit;font-size:.75rem;font-weight:700;letter-spacing:.06em;border:1px solid var(--red);background:var(--red);color:#fff;padding:3px 10px;cursor:pointer;margin-left:6px}
+.tourbtn[aria-pressed=true]{background:var(--paper);color:var(--red)}
+.tcap{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:grid;grid-template-columns:110px minmax(0,1fr);background:var(--paper);border:2px solid var(--navy);box-shadow:0 6px 0 -2px var(--navy);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s;pointer-events:none}
+.tcap.on{opacity:1;transform:none;pointer-events:auto}
+.tcap img{width:110px;height:100%;min-height:96px;object-fit:cover;display:block}
+.tcap .tx{padding:7px 10px 10px;min-width:0}
+.tcap .tn{font-family:var(--mono);font-size:.7rem;color:var(--red);font-weight:700}
+.tcap b{display:block;font-size:.92rem;line-height:1.35}
+.tcap p{margin:2px 0 0;font-size:.72rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tcap .tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--red);width:0}
+.tcap .tbar.run{transition:width linear}
+.tcap .tctl{position:absolute;right:4px;top:4px;display:flex;gap:4px}
+.tcap .tctl button{font:700 .72rem var(--ui);border:1px solid var(--navy);background:var(--paper);color:var(--navy);padding:1px 7px;cursor:pointer}
+.mapbox.touring svg{cursor:default}
+/* 利点が開くとき */
+.sg[open] .pi{animation:upin .6s cubic-bezier(.2,.8,.2,1) backwards}
+.sg[open] .pi:nth-child(2){animation-delay:.08s}.sg[open] .pi:nth-child(3){animation-delay:.16s}.sg[open] .pi:nth-child(4){animation-delay:.24s}.sg[open] .pi:nth-child(5){animation-delay:.32s}.sg[open] .pi:nth-child(6){animation-delay:.4s}
+.sg[open] .pi{opacity:1}
+@keyframes upin{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){.rv,.card.rvc{opacity:1!important;transform:none!important}.hero .hl,.hs,.hstat,.hbtn{animation:none;opacity:1;transform:none}#pins.intro .pin,.pin rect.ring{animation:none}}
+</style>
+
+<script>
+/* ===== 動きのレイヤー（2026-12-25 追加）：表紙のアニメーション・スクロール演出・ピンの写真ふきだし・現場めぐり ===== */
+(() => {
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- 表紙：石を組んだ坂を水が流れ、魚が上る ---------- */
+const cv = $('herocv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, stones = [], drops = [], fish = [], t0 = performance.now(), heroOn = true;
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function slopeY(x) { // 川底の線（右上が上流）
+  const x0 = W * (W < 640 ? 0.0 : 0.42), y0 = H - 34, x1 = W + 10, y1 = H * (W < 640 ? 0.62 : 0.3);
+  if (x <= x0) return y0; const k = (x - x0) / (x1 - x0);
+  const steps = 6, sk = Math.floor(k * steps) / steps, f = k * steps - Math.floor(k * steps);
+  return y0 + (y1 - y0) * (sk + Math.pow(f, 3) / steps); // 階段状（段々の淵）
+}
+function build() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  stones = []; const x0 = W * (W < 640 ? 0 : 0.36), size = W < 640 ? 13 : 16;
+  let i = 0;
+  for (let x = x0; x < W + 20; x += size * rnd(1.25, 1.6)) {
+    const by = slopeY(x);
+    for (let row = 0; row < 3; row++) {
+      const s = size * rnd(.8, 1.25) * (row ? .9 : 1), sx = x + (row % 2) * size * .6 + rnd(-3, 3), sy = by + 4 + row * size * 1.2 + rnd(-2, 2);
+      if (sy > H + 10) continue;
+      const n = 7, pts = [];
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, rr = s * rnd(.78, 1.08); pts.push([Math.cos(a) * rr * 1.25, Math.sin(a) * rr * .85]); }
+      stones.push({ x: sx, y: sy, pts, c: ['#8E867A', '#A39B8E', '#776F64', '#B3AA9C', '#6A645B'][Math.floor(Math.random() * 5)], d: (row === 0 ? 0 : 0.15) + (sx - x0) / (W - x0) * 1.3 + i * 0.004 + rnd(0, .12), rot: rnd(-.4, .4) });
+      i++;
+    }
+  }
+  stones.sort((a, b) => b.y - a.y);
+  drops = Array.from({ length: W < 640 ? 50 : 90 }, () => ({ x: rnd(0, W), o: rnd(0, 1), l: rnd(10, 30), v: rnd(.6, 1.2) }));
+  fish = [];
+}
+function stone(s, k) {
+  const e = REDUCE ? 1 : Math.min(1, Math.max(0, k)), b = e < 1 ? 1 - Math.pow(1 - e, 2) : 1;
+  const y = s.y - (1 - b) * (H * .9) + (e > .85 && e < 1 ? Math.sin((e - .85) / .15 * Math.PI) * -3 : 0);
+  if (e <= 0) return;
+  cx.save(); cx.translate(s.x, y); cx.rotate(s.rot * (1 - b) * 3 + s.rot * .3);
+  cx.beginPath(); s.pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath();
+  cx.fillStyle = s.c; cx.fill(); cx.lineWidth = 1.4; cx.strokeStyle = '#12286B'; cx.stroke();
+  cx.beginPath(); cx.moveTo(s.pts[4][0] * .4, s.pts[4][1] * .4); cx.lineTo(s.pts[5][0] * .5, s.pts[5][1] * .3); cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.stroke();
+  cx.restore();
+}
+function waterY(x) { return slopeY(x) - 6 - (W < 640 ? 6 : 9); }
+function frame(now) {
+  if (!heroOn) { requestAnimationFrame(frame); return; }
+  const t = (now - t0) / 1000;
+  cx.clearRect(0, 0, W, H);
+  const wa = REDUCE ? 1 : Math.min(1, Math.max(0, (t - 1.6) / 1.2)); // 石が組み終わってから水が来る
+  // 水（石の上を流れる帯）
+  if (wa > 0) {
+    cx.beginPath(); const xs = W * (W < 640 ? 0 : 0.3);
+    cx.moveTo(xs, H); for (let x = xs; x <= W + 10; x += 6) cx.lineTo(x, waterY(x) + Math.sin(x * .05 + t * 3) * 1.6);
+    cx.lineTo(W + 10, H); cx.closePath();
+    cx.fillStyle = `rgba(147,188,214,${.55 * wa})`; cx.fill();
+  }
+  // 石
+  stones.forEach(s => stone(s, (t - s.d * 1.1) / .55));
+  // 水面の上のさざ波（石の上にかぶる薄い層）
+  if (wa > 0) {
+    cx.beginPath(); const xs = W * (W < 640 ? 0 : 0.3);
+    for (let x = xs; x <= W + 10; x += 6) { const y = waterY(x) + Math.sin(x * .05 + t * 3) * 1.6; x === xs ? cx.moveTo(x, y) : cx.lineTo(x, y); }
+    cx.strokeStyle = `rgba(50,134,190,${.9 * wa})`; cx.lineWidth = 2; cx.stroke();
+    // 流れのすじ（上流→下流）
+    cx.lineWidth = 1.6; cx.lineCap = 'round';
+    drops.forEach(d => {
+      if (!REDUCE) { d.x -= d.v * 2.2 * (1 + (slopeY(d.x - 4) - slopeY(d.x + 4)) * .08); if (d.x < xs - 10) { d.x = W + rnd(0, 60); d.o = rnd(0, 1); } }
+      const y = waterY(d.x) + 3 + d.o * 9, y2 = waterY(d.x + d.l) + 3 + d.o * 9;
+      cx.strokeStyle = `rgba(255,255,255,${.75 * wa})`; cx.beginPath(); cx.moveTo(d.x, y); cx.lineTo(d.x + d.l, y2); cx.stroke();
+    });
+  }
+  // 魚（サクラマス）が段を上る
+  if (!REDUCE && wa >= 1 && Math.random() < 0.012 && fish.length < 3) fish.push({ x: W * (W < 640 ? .05 : .45), t: 0, hop: 0, sp: rnd(.9, 1.3) });
+  fish = fish.filter(f => f.x < W + 30);
+  fish.forEach(f => {
+    f.t += 0.016 * f.sp; const hopLen = W * .085, ph = (f.t * 1.6) % 1;
+    const bx = f.x + hopLen * (Math.floor(f.t * 1.6) + (ph < .55 ? ph / .55 : 1));
+    const by = waterY(bx) + 5 - (ph < .55 ? Math.sin(ph / .55 * Math.PI) * 26 : 0);
+    if (bx > W + 20) { f.x = W + 40; return; }
+    const ang = ph < .55 ? -Math.cos(ph / .55 * Math.PI) * .7 : 0;
+    cx.save(); cx.translate(bx, by); cx.rotate(ang - .15);
+    cx.fillStyle = '#C62422'; cx.beginPath(); cx.ellipse(0, 0, 11, 4.2, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.moveTo(-9, 0); cx.lineTo(-16, -5); cx.lineTo(-16, 5); cx.closePath(); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(6, -1, 1.2, 0, 7); cx.fill();
+    cx.restore();
+    if (ph > .5 && ph < .56) for (let k = 0; k < 3; k++) splash.push({ x: bx, y: waterY(bx), vx: rnd(-1, 1), vy: rnd(-2.2, -1), a: 1 });
+  });
+  splash = splash.filter(p => p.a > 0); splash.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .12; p.a -= .03; cx.fillStyle = `rgba(50,134,190,${p.a})`; cx.beginPath(); cx.arc(p.x, p.y, 1.8, 0, 7); cx.fill(); });
+  requestAnimationFrame(frame);
+}
+let splash = [];
+build(); requestAnimationFrame(frame);
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { build(); t0 = performance.now() - 4000; }, 150); });
+new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe($('hero'));
+
+/* 数字のカウントアップ */
+document.querySelectorAll('[data-count]').forEach((el, i) => {
+  const to = +el.dataset.count, st = performance.now() + 700 + i * 150;
+  (function step(n) { const k = REDUCE ? 1 : Math.min(1, Math.max(0, (n - st) / 900)); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(st);
+});
+
+/* ---------- スクロールの進み具合・上に戻る ---------- */
+const bar = document.createElement('div'); bar.className = 'sprog'; document.body.appendChild(bar);
+const top = document.createElement('button'); top.className = 'totop'; top.textContent = '↑'; top.setAttribute('aria-label', 'ページの先頭へ'); document.body.appendChild(top);
+top.addEventListener('click', () => scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }));
+function onScroll() { const m = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${m > 0 ? scrollY / m : 0})`; top.classList.toggle('on', scrollY > 500); }
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* ---------- スクロールで出てくる ---------- */
+if ('IntersectionObserver' in window && !REDUCE) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.titleblock, .sugoi, .mapcol > .blk, .detcol, .foot').forEach(el => { el.classList.add('rv'); io.observe(el); });
+  const cards = [...document.querySelectorAll('.card')], cio = new IntersectionObserver(es => { if (es[0].isIntersecting) { cards.forEach((c, i) => setTimeout(() => c.classList.add('in'), Math.min(i, 6) * 90 + 200)); cio.disconnect(); } }, { threshold: .15 });
+  cards.forEach(c => c.classList.add('rvc')); cio.observe($('cards'));
+  // 地図が見えたらピンを順番に落とす
+  const pins = $('pins'), mio = new IntersectionObserver(es => { if (es[0].isIntersecting) { pins.classList.add('intro'); drawPins(); setTimeout(() => pins.classList.remove('intro'), 2000); mio.disconnect(); } }, { threshold: .3 });
+  mio.observe($('mapbox'));
+}
+
+/* ---------- カードとピンを連動、ピンに写真のふきだし ---------- */
+window.hovId = null;
+const mapbox = $('mapbox'), tip = document.createElement('div'); tip.className = 'ptip'; tip.innerHTML = '<img alt=""><b></b><small></small>'; mapbox.appendChild(tip);
+function setHov(id) { if (window.hovId === id) return; window.hovId = id; drawPins(); }
+document.querySelectorAll('.card').forEach(c => { c.addEventListener('mouseenter', () => setHov(c.dataset.id)); c.addEventListener('mouseleave', () => setHov(null)); });
+document.querySelectorAll('#rows tr').forEach(r => { r.addEventListener('mouseenter', () => setHov(r.dataset.id)); r.addEventListener('mouseleave', () => setHov(null)); });
+$('pins').addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return; const g = e.target.closest('.pin'); if (!g) return;
+  const s = SITES.find(x => x.id === g.dataset.id), r = g.querySelector('.pb').getBoundingClientRect(), mb = mapbox.getBoundingClientRect();
+  tip.querySelector('img').src = s.img; tip.querySelector('b').textContent = `No.${s.no} ${s.name}`; tip.querySelector('small').textContent = s.kind + '｜' + s.place;
+  const x = Math.min(mb.width - 95, Math.max(95, r.left + r.width / 2 - mb.left)); tip.style.left = x + 'px'; tip.style.top = (r.top - mb.top) + 'px';
+  if (r.top - mb.top < 150) { tip.style.top = (r.bottom - mb.top + 150 + 20) + 'px'; }
+  tip.classList.add('on');
+});
+$('pins').addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.pin')) tip.classList.remove('on'); });
+
+/* ---------- 現場めぐり（自動で1か所ずつ飛んでいく） ---------- */
+const seg = document.querySelector('.maphead .seg'), tb = document.createElement('button');
+tb.className = 'tourbtn'; tb.textContent = '▶ 現場めぐり'; tb.setAttribute('aria-pressed', 'false'); seg.after(tb);
+const cap = document.createElement('div'); cap.className = 'tcap'; cap.setAttribute('aria-live', 'polite');
+cap.innerHTML = '<img alt=""><div class="tx"><span class="tn"></span><b></b><p></p></div><div class="tctl"><button data-a="prev" aria-label="前の現場">◀</button><button data-a="next" aria-label="次の現場">▶</button><button data-a="open">開く</button><button data-a="stop" aria-label="めぐりを止める">×</button></div><i class="tbar"></i>';
+mapbox.appendChild(cap);
+const STAY = 4200; let tour = null, tIdx = 0, tTimer = null, flyRaf = null;
+function flyTo(t, dur) {
+  cancelAnimationFrame(flyRaf);
+  const f = vb.slice(), fc = [f[0] + f[2] / 2, f[1] + f[3] / 2], tc = [t[0] + t[2] / 2, t[1] + t[3] / 2], d = Math.hypot(tc[0] - fc[0], tc[1] - fc[1]), st = performance.now();
+  const bump = Math.min(2.2, d / Math.max(f[2], t[2]));
+  return new Promise(res => (function step(n) {
+    const k = REDUCE ? 1 : Math.min(1, (n - st) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const s = (f[2] + (t[2] - f[2]) * e) * (1 + bump * Math.sin(Math.PI * e) * .8), c = [fc[0] + (tc[0] - fc[0]) * e, fc[1] + (tc[1] - fc[1]) * e];
+    vb = [c[0] - s / 2, c[1] - s / 2, s, s]; apply(); if (k < 1) flyRaf = requestAnimationFrame(step); else res();
+  })(st));
+}
+const siteBox = s => boxFor([s.lon - 1.5, s.lon + 1.5, s.lat - 1.7, s.lat + 0.7]);
+async function show(i, auto) {
+  const list = tour, s = list[(i + list.length) % list.length]; tIdx = (i + list.length) % list.length;
+  clearTimeout(tTimer); cap.classList.remove('on');
+  document.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  await flyTo(siteBox(s), 1400); if (tour !== list) return;
+  select(s.id, true);
+  cap.querySelector('img').src = s.img; cap.querySelector('.tn').textContent = `No.${s.no}　${tIdx + 1} / ${list.length}`;
+  cap.querySelector('b').textContent = s.name; cap.querySelector('p').textContent = s.reason; cap.dataset.id = s.id; cap.classList.add('on');
+  const b = cap.querySelector('.tbar'); b.classList.remove('run'); b.style.width = '0'; void b.offsetWidth;
+  if (auto) { b.classList.add('run'); b.style.transitionDuration = STAY + 'ms'; b.style.width = '100%';
+    tTimer = setTimeout(() => { if (tIdx + 1 < list.length) show(tIdx + 1, true); else stopTour(true); }, STAY); }
+}
+function startTour(only) {
+  tour = only ? [only] : SITES.filter(s => !mfilter || has(s, mfilter)); mapbox.classList.add('touring');
+  tb.setAttribute('aria-pressed', 'true'); tb.textContent = '■ 止める'; show(0, !only);
+}
+function stopTour(backToJapan) {
+  clearTimeout(tTimer); cancelAnimationFrame(flyRaf); tour = null; cap.classList.remove('on'); mapbox.classList.remove('touring');
+  tb.setAttribute('aria-pressed', 'false'); tb.textContent = '▶ 現場めぐり';
+  if (backToJapan) { document.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === 'japan'))); flyTo(boxFor(VIEWS.japan), 1200); }
+}
+tb.addEventListener('click', () => tour ? stopTour(true) : startTour());
+cap.addEventListener('click', e => { const a = e.target.closest('button'); if (!a || !tour) return; const auto = tour.length > 1;
+  if (a.dataset.a === 'prev') show(tIdx - 1, false); else if (a.dataset.a === 'next') show(tIdx + 1, false); else if (a.dataset.a === 'stop') stopTour(true);
+  else { clearTimeout(tTimer); cap.querySelector('.tbar').classList.remove('run'); openViewer(cap.dataset.id); } });
+$('map').addEventListener('pointerdown', () => { if (tour) { clearTimeout(tTimer); cap.querySelector('.tbar').classList.remove('run'); cancelAnimationFrame(flyRaf); } }, true);
+$('map').addEventListener('wheel', () => { if (tour) { clearTimeout(tTimer); cancelAnimationFrame(flyRaf); } }, { passive: true });
+document.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => { if (tour) stopTour(false); }, true));
+
+/* 表紙のボタン */
+const toMap = () => { const el = document.querySelector('.mapcol > .blk'); el.classList.add('in'); el.style.transition = 'none'; void el.offsetWidth; el.style.transition = ''; scrollTo({ top: el.getBoundingClientRect().top + scrollY - 8, behavior: REDUCE ? 'auto' : 'smooth' }); };
+$('h-map').addEventListener('click', toMap);
+$('h-tour').addEventListener('click', () => { toMap(); setTimeout(() => { if (tour) stopTour(false); startTour(); }, REDUCE ? 0 : 700); });
+$('h-rand').addEventListener('click', () => { const s = SITES[Math.floor(Math.random() * SITES.length)]; toMap(); setTimeout(() => { if (tour) stopTour(false); startTour(s); }, REDUCE ? 0 : 700); });
+})();
 </script>
 
 </body></html>
