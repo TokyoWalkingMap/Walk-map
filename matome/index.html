@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>土木建築散歩 全国まとめ</title>
+<title>全国まとめマップ｜ドボク散歩（仮）</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
 :root{--bg:#F6F7F4;--ink:#1C2630;--muted:#5F6B72;--rule:#D5DAD5;--chip:#fff;--accent:#E8641E;
-  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;color-scheme:light}
+  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;--c-park:#1F9E5A;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151A1E;--ink:#E3E7E4;--muted:#97A3A8;--rule:#2F3940;--chip:#1E262C;--accent:#FF9548;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -28,6 +28,14 @@ h1{font-size:19px;font-weight:700;margin:0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .hint{font-size:11.5px;color:var(--muted)}
+.sbox{position:relative}
+.sbox input{width:100%;height:40px;border:1.5px solid var(--rule);border-radius:999px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}
+.sbox ul{position:absolute;left:0;right:0;top:44px;z-index:1000;list-style:none;margin:0;padding:4px;background:var(--chip);border:1.5px solid var(--rule);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:50dvh;overflow:auto}
+.sbox li button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:7px 10px;border-radius:10px;cursor:pointer}
+.sbox li button:hover,.sbox li button.cur{background:var(--bg)}
+.sbox li small{display:block;color:var(--muted);font-size:12px}
+.sbox li i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.sbox .none{padding:10px;color:var(--muted);font-size:13px}
 .rg{background:none;border:none}
 .rg div{transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#FFD54A;color:#27335C;border:2.5px solid #27335C;border-radius:999px;padding:4px 12px;font:700 14px "Zen Kaku Gothic New",sans-serif;box-shadow:0 3px 0 #27335C;cursor:pointer}
 .rg div b{font-weight:500;font-size:12px;opacity:.75}
@@ -39,18 +47,19 @@ h1{font-size:19px;font-weight:700;margin:0}
 </head>
 <body>
 <header>
-  <div class="top"><h1>土木建築散歩 全国まとめ</h1><span id="sum"></span><a href="../">トップへ</a></div>
+  <div class="top"><h1>全国まとめマップ</h1><span id="sum"></span><a href="../sanpo/">ドボク散歩トップへ</a></div>
+  <div class="sbox"><input id="q" type="search" placeholder="名所を探す（名前・地域・設計者・分類）" aria-label="名所を探す" autocomplete="off" enterkeyhint="search"><ul id="res" hidden></ul></div>
   <div class="chips" id="chips"></div>
   <div class="legend" id="legend"></div>
 </header>
 <div id="map"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js?v=20261122a"></script>
+<script src="data.js?v=20261225a"></script>
 <script>
 const M=MATOME,CV=k=>getComputedStyle(document.documentElement).getPropertyValue("--c-"+k).trim();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RB=r=>L.latLngBounds([r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]);
-document.getElementById("sum").textContent="4地方・"+M.spots.length+"件";
+document.getElementById("sum").textContent=M.regions.length+"地方・"+M.spots.length+"件";
 // 凡例
 document.getElementById("legend").innerHTML=Object.keys(M.cats).map(k=>'<span><i style="background:'+CV(k)+'"></i>'+esc(M.cats[k])+'</span>').join("")+'<span class="hint">広く見ているときは地方ごとの件数、近づくと名所の点が出ます</span>';
 const map=L.map("map",{preferCanvas:true,zoomControl:true,minZoom:4,maxZoom:18}).setView([35.0,135.5],5);
@@ -62,12 +71,12 @@ M.regions.forEach(r=>{const b=RB(r);
   L.marker(b.getCenter(),{icon:L.divIcon({className:"rg",html:'<div>'+esc(r.title)+'<b>'+r.count+'件</b></div>',iconSize:[0,0]})}).on("click",()=>go(r.key)).addTo(far)});
 // 名所の点（近づいたときだけ）
 const R=z=>Math.max(3.5,Math.min(10,(z-6)*1.1+2.5));
-const dots=M.spots.map(s=>{const [rk,id,name,cat,yl,place,lat,lon,area]=s,r=M.regions.find(x=>x.key===rk);
-  return L.circleMarker([lat,lon],{radius:R(8),color:"#27335C",weight:1.2,fillColor:CV(cat),fillOpacity:1})
+const dots=M.spots.map(s=>{const [rk,id,name,cat,yl,place,lat,lon,area,minor]=s,r=M.regions.find(x=>x.key===rk);
+  return L.circleMarker([lat,lon],{radius:R(8),color:"#27335C",weight:minor?.8:1.2,fillColor:CV(cat),fillOpacity:minor?.75:1,minor:!!minor})
     .bindPopup('<div class="pp"><b>'+esc(name)+'</b><span class="m">'+esc(M.cats[cat]||"")+'・'+esc(yl)+'<br>'+esc(place)+'（'+esc(r.title)+(area?'・'+esc(area)+'エリア':'')+'）</span><br><a href="'+r.url+'?spot='+id+'">'+esc(r.title)+'版アプリで開く</a></div>',{maxWidth:260})
     .addTo(near)});
 function upd(){const z=map.getZoom();
-  if(z>=7){if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);const r=R(z);dots.forEach(d=>d.setRadius(r))}
+  if(z>=7){if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);const r=R(z);dots.forEach(d=>d.setRadius(d.options.minor?Math.max(2.5,r*.55):r))}
   else{if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far)}}
 map.on("zoomend",upd);upd();
 // 地方の切り替え
@@ -78,6 +87,21 @@ function go(k){chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-
   else{const r=M.regions.find(x=>x.key===k);map.fitBounds(RB(r),{padding:[6,6]});}}
 chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.k)});
 go("all");
+// 名所を探す
+const norm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･\-‐－―ー〜~（）()「」『』、。,.]/g,"");
+const IDX=M.spots.map((s,i)=>({i,n:norm(s[2]),a:norm(s[4]+" "+s[5]+" "+(s[8]||"")+" "+(M.cats[s[3]]||"")+" "+M.regions.find(r=>r.key===s[0]).title)}));
+const q=document.getElementById("q"),res=document.getElementById("res");let hits=[],cur=-1;
+function search(){const ws=q.value.split(/[\s　]+/).map(norm).filter(Boolean);if(!ws.length){res.hidden=true;return}
+  hits=IDX.map(x=>{let sc=0;for(const w of ws){const v=x.n===w?120:x.n.startsWith(w)?40:x.n.includes(w)?30:x.a.includes(w)?10:0;if(!v)return null;sc+=v}return{x,sc:sc-(M.spots[x.i][9]?5:0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,30).map(h=>h.x.i);
+  cur=hits.length?0:-1;
+  res.innerHTML=hits.length?hits.map((i,k)=>{const s=M.spots[i],r=M.regions.find(x=>x.key===s[0]);return '<li><button data-k="'+k+'"'+(k===cur?' class="cur"':'')+'><i style="background:'+CV(s[3])+'"></i><b>'+esc(s[2])+'</b><small>'+esc(r.title)+(s[8]?'・'+esc(s[8]):'')+'・'+esc(s[5])+'</small></button></li>'}).join(""):'<li class="none">見つかりませんでした。名前の一部や地名でも探せます。</li>';
+  res.hidden=false}
+function pick(k){const i=hits[k];if(i==null)return;res.hidden=true;q.blur();const s=M.spots[i];map.setView([s[6],s[7]],15);setTimeout(()=>dots[i].openPopup(),350)}
+q.addEventListener("input",search);
+q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;cur=(cur+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;res.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("cur",k===cur))}else if(e.key==="Enter"){e.preventDefault();if(cur>=0)pick(cur)}else if(e.key==="Escape")res.hidden=true});
+res.addEventListener("pointerdown",e=>e.preventDefault());
+res.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)pick(+b.dataset.k)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".sbox"))res.hidden=true});
 </script>
 </body>
 </html>
