@@ -208,6 +208,8 @@ dl.meta dt{color:var(--ink3)}dl.meta dd{margin:0}
 .backup p{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.6}
 .bkbtns{display:flex;flex-wrap:wrap;gap:8px}
 .backup small{display:block;margin-top:8px;font-size:12px;color:var(--ink2)}
+.vibsw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer}
+.vibsw input{width:22px;height:22px;accent-color:var(--ink)}
 .store{font-size:11.5px;color:var(--ink3);margin-top:16px;line-height:1.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -586,6 +588,12 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
     <h2 style="margin-top:22px">発見した名所</h2>
     <div id="agrid"></div>
     <div class="backup">
+      <h3>近づいたら知らせる</h3>
+      <p id="vibnote">まだ発見していない名所の150 m以内に入ると、スマホが振動します。重要な名所は「ブルッ・ブルッ」、身近な橋は短く「ブッ」。地図の「現在地」を押すと見守りが始まります。</p>
+      <label class="vibsw"><input type="checkbox" id="vibon"> <span>振動で知らせる</span></label>
+      <div class="bkbtns" style="margin-top:8px"><button class="btn sub" id="vibtest">試しに鳴らす</button></div>
+    </div>
+    <div class="backup">
       <h3>バックアップ</h3>
       <p>写真・メモ・発見の記録を1つのファイルに書き出します。機種変更のときや、別のブラウザ・端末に移すときに、そのファイルを読み込むと記録が戻ります。</p>
       <div class="bkbtns"><button class="btn" id="bkout">バックアップを書き出す</button><button class="btn sub" id="bkin">バックアップから読み込む</button></div>
@@ -795,8 +803,24 @@ function renderNear(){
   el.hidden=false;el.dataset.id=nb.d.id;
   el.querySelector("b").textContent=nb.d.name;
   el.querySelector("small").textContent="あと "+fmtDist(nb.m)+"・経験値 +"+EXP_NEAR;
-  if(nearShownId!==nb.d.id){nearShownId=nb.d.id;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+  if(nearShownId!==nb.d.id){nearShownId=nb.d.id;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");buzzFor(nb.d)}
 }
+/* 近づいたら振動（iPhone の Safari は振動に非対応なので短い音で代用） */
+const CAN_VIB=typeof navigator.vibrate==="function";
+let vibOn=ls.get("sanpo-vib")!=="0";
+const buzzed=new Set();let actx=null;
+function chime(short){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+    const t0=actx.currentTime;(short?[880]:[880,1320]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";
+      const t=t0+i*.18;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.17)})}catch(e){}
+}
+function buzz(minor){
+  if(CAN_VIB){try{navigator.vibrate(minor?120:[220,120,220])}catch(e){}}else chime(minor);
+}
+function buzzFor(d){
+  if(!vibOn||buzzed.has(d.id))return;buzzed.add(d.id);buzz(!!d.minor);
+}
+function unlockSound(){if(!CAN_VIB&&vibOn){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}}
 const fmtDist=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(m<10000?1:0)+" km";
 
 /* ============ 地図 ============ */
@@ -961,7 +985,7 @@ $("#zout").onclick=()=>{const c=ctr();zoomAt(c[0],c[1],1/.6)};
 $("#zfit").onclick=()=>{fit("contain");apply()};
 $("#nearby").onclick=e=>{const id=e.currentTarget.dataset.id;if(id)openSpot(id)};
 $("#locate").onclick=async()=>{
-  const b=$("#locate");b.classList.add("busy");const ll=await locate();b.classList.remove("busy");
+  unlockSound();const b=$("#locate");b.classList.add("busy");const ll=await locate();b.classList.remove("busy");
   if(!ll)return;startWatch();renderNear();
   let target=mapKey;
   if(!TM.inside(M,ll)){target=TM.AREA_KEYS.find(k=>TM.inside(TOKYO_MAPS[k],ll))||(TM.inside(TOKYO_MAPS.overview,ll)?"overview":null)}
@@ -1155,6 +1179,12 @@ $("#atitles").addEventListener("click",e=>{const b=e.target.closest("[data-know]
 $("#aareas").addEventListener("click",e=>{const b=e.target.closest(".arow[data-area]");if(b){showMap(b.dataset.area);go("map")}});
 $("#agrid").addEventListener("click",e=>{const t=e.target.closest(".tile");if(t)openSpot(t.dataset.id);const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
+/* ============ 近づいたら知らせる（設定） ============ */
+(()=>{const cb=$("#vibon");cb.checked=vibOn;
+  if(!CAN_VIB){$("#vibnote").textContent="まだ発見していない名所の150 m以内に入ると知らせます。この端末（iPhone など）は振動に対応していないため、代わりに短い音で知らせます（マナーモード中は鳴りません）。地図の「現在地」を押すと見守りが始まります。";cb.nextElementSibling.textContent="音で知らせる"}
+  cb.onchange=()=>{vibOn=cb.checked;ls.set("sanpo-vib",vibOn?"1":"0");if(vibOn){unlockSound();buzz(false)}};
+  $("#vibtest").onclick=()=>{unlockSound();buzz(false)};
+})();
 /* ============ バックアップ（書き出し・読み込み） ============ */
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 async function urlToBlob(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return await r.blob()}
