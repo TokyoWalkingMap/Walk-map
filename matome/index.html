@@ -39,6 +39,8 @@ h1{font-size:19px;font-weight:700;margin:0}
 .rg{background:none;border:none}
 .rg div{transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#FFD54A;color:#27335C;border:2.5px solid #27335C;border-radius:999px;padding:4px 12px;font:700 14px "Zen Kaku Gothic New",sans-serif;box-shadow:0 3px 0 #27335C;cursor:pointer}
 .rg div b{font-weight:500;font-size:12px;opacity:.75}
+.small .rg div{font-size:11px;padding:1px 7px;border-width:2px;box-shadow:0 2px 0 #27335C;gap:3px}
+.small .rg div b{display:none}
 .leaflet-popup-content{font:500 13px/1.5 "Zen Kaku Gothic New",sans-serif;margin:10px 12px}
 .pp b{font-size:15px;display:block}
 .pp .m{color:#5F6B72;font-size:12px}
@@ -54,7 +56,7 @@ h1{font-size:19px;font-weight:700;margin:0}
 </header>
 <div id="map"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js?v=20261225a"></script>
+<script src="data.js?v=20261225b"></script>
 <script>
 const M=MATOME,CV=k=>getComputedStyle(document.documentElement).getPropertyValue("--c-"+k).trim();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -65,20 +67,30 @@ document.getElementById("legend").innerHTML=Object.keys(M.cats).map(k=>'<span><i
 const map=L.map("map",{preferCanvas:true,zoomControl:true,minZoom:4,maxZoom:18}).setView([35.0,135.5],5);
 L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}).addTo(map);
 // 地方の枠と件数ラベル（広域表示用）
-const far=L.layerGroup().addTo(map),near=L.layerGroup();
+const far=L.layerGroup().addTo(map),near=L.layerGroup(),labels=[];
+// 広域表示のラベルの位置（重ならないように地方ごとに置く）
+const LBL={hokkaido:[43.5,142.6],tohoku:[39.6,140.9],tokyo:[35.15,140.35],kanto:[36.7,139.45],hokuriku:[37.25,137.1],tokai:[35.55,138.05],kansai:[34.35,135.35],chugoku:[35.15,132.85],shikoku:[33.45,133.35],kyushu:[32.5,130.75],okinawa:[26.5,127.95]};
+const SHORT={tokai:"東海・甲信"};
 M.regions.forEach(r=>{const b=RB(r);
   L.rectangle(b,{color:"#27335C",weight:1.5,dashArray:"6 5",fill:true,fillColor:"#FFD54A",fillOpacity:.12,interactive:false}).addTo(far);
-  L.marker(b.getCenter(),{icon:L.divIcon({className:"rg",html:'<div>'+esc(r.title)+'<b>'+r.count+'件</b></div>',iconSize:[0,0]})}).on("click",()=>go(r.key)).addTo(far)});
+  const at=LBL[r.key]||[b.getCenter().lat,b.getCenter().lng];
+  const mk=L.marker(at,{icon:L.divIcon({className:"rg",html:'<div>'+esc(SHORT[r.key]||r.title)+'<b>'+r.count+'件</b></div>',iconSize:[0,0]})}).on("click",()=>go(r.key)).addTo(far);
+  labels.push({mk,r,t:SHORT[r.key]||r.title})});
+// ラベルが重なるときは、件数の多い地方を優先して残りを隠す（地方のボタンからは選べる）
+function declutter(){const z=map.getZoom(),boxes=[];
+  labels.slice().sort((a,b)=>b.r.count-a.r.count).forEach(l=>{const p=map.latLngToContainerPoint(l.mk.getLatLng()),w=(z<6?11:14)*l.t.length+(z<6?16:60),h=z<6?18:26;
+    const bx=[p.x-w/2,p.y-h/2,p.x+w/2,p.y+h/2],hit=boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]);
+    const el=l.mk.getElement();if(el)el.style.visibility=hit?"hidden":"";if(!hit)boxes.push(bx)})}
 // 名所の点（近づいたときだけ）
 const R=z=>Math.max(3.5,Math.min(10,(z-6)*1.1+2.5));
 const dots=M.spots.map(s=>{const [rk,id,name,cat,yl,place,lat,lon,area,minor]=s,r=M.regions.find(x=>x.key===rk);
   return L.circleMarker([lat,lon],{radius:R(8),color:"#27335C",weight:minor?.8:1.2,fillColor:CV(cat),fillOpacity:minor?.75:1,minor:!!minor})
     .bindPopup('<div class="pp"><b>'+esc(name)+'</b><span class="m">'+esc(M.cats[cat]||"")+'・'+esc(yl)+'<br>'+esc(place)+'（'+esc(r.title)+(area?'・'+esc(area)+'エリア':'')+'）</span><br><a href="'+r.url+'?spot='+id+'">'+esc(r.title)+'版アプリで開く</a></div>',{maxWidth:260})
     .addTo(near)});
-function upd(){const z=map.getZoom();
+function upd(){const z=map.getZoom();document.getElementById("map").classList.toggle("small",z<6);
   if(z>=7){if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);const r=R(z);dots.forEach(d=>d.setRadius(d.options.minor?Math.max(2.5,r*.55):r))}
   else{if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far)}}
-map.on("zoomend",upd);upd();
+map.on("zoomend",upd);upd();map.on("zoomend moveend",declutter);
 // 地方の切り替え
 const chips=document.getElementById("chips");
 chips.innerHTML='<button data-k="all" aria-pressed="true">全国<b>'+M.spots.length+'</b></button>'+M.regions.map(r=>'<button data-k="'+r.key+'" aria-pressed="false">'+esc(r.title)+'<b>'+r.count+'</b></button>').join("");
@@ -86,7 +98,7 @@ function go(k){chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-
   if(k==="all")map.fitBounds(L.latLngBounds(M.regions.flatMap(r=>[[r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]])),{padding:[10,10]});
   else{const r=M.regions.find(x=>x.key===k);map.fitBounds(RB(r),{padding:[6,6]});}}
 chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.k)});
-go("all");
+go("all");declutter();
 // 名所を探す
 const norm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･\-‐－―ー〜~（）()「」『』、。,.]/g,"");
 const IDX=M.spots.map((s,i)=>({i,n:norm(s[2]),a:norm(s[4]+" "+s[5]+" "+(s[8]||"")+" "+(M.cats[s[3]]||"")+" "+M.regions.find(r=>r.key===s[0]).title)}));

@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ドボク散歩（仮）｜全国の土木と建築を歩いて集める</title>
-<meta name="description" content="橋、ダム、駅舎、城、近代建築。全国の土木と建築を歩いて写真で集める散歩プロジェクト。東京・関西・北陸・九州の地方版と全国マップ。">
+<meta name="description" content="橋、ダム、駅舎、城、近代建築。全国の土木と建築を歩いて写真で集める散歩プロジェクト。北海道から沖縄まで11の地方版と全国マップ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#DDF2FF;--bg2:#F3FBFF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--accent:#FF7A2F;--accent2:#E85F12;--gold:#FFC531;--line:#27335C;--ok:#17B26A;
-  --r-tokyo:#FF7A2F;--r-kansai:#9A5CF0;--r-hokuriku:#10B3AE;--r-kyushu:#2F8CFF;--r-soon:#97A1C2;
+  --r-hokkaido:#2F8CFF;--r-tohoku:#1F9E5A;--r-tokyo:#FF7A2F;--r-kanto:#E8A200;--r-hokuriku:#10B3AE;--r-tokai:#D94F8A;--r-kansai:#9A5CF0;--r-chugoku:#E2574C;--r-shikoku:#3FA34D;--r-kyushu:#1C7ED6;--r-okinawa:#0BB5C4;--r-soon:#97A1C2;
   --shadow:0 4px 0 var(--line);
   --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
   color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
   --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--gold:#FFD25A;--line:#070B20;
-  --r-tokyo:#FF9548;--r-kansai:#B58CFF;--r-hokuriku:#3FD0CB;--r-kyushu:#63AEFF;--r-soon:#8490BF;color-scheme:dark}}
+  --r-hokkaido:#63AEFF;--r-tohoku:#5FD08F;--r-tokyo:#FF9548;--r-kanto:#FFC04A;--r-hokuriku:#3FD0CB;--r-tokai:#F07BAE;--r-kansai:#B58CFF;--r-chugoku:#FF8077;--r-shikoku:#7BD487;--r-kyushu:#63AEFF;--r-okinawa:#4FD8E4;--r-soon:#8490BF;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -54,7 +54,7 @@ section{margin-top:30px}
 .big small{font:900 15px var(--f-body);color:var(--ink2);margin-left:6px}
 .me-msg{flex:1 1 220px;color:var(--ink2);font-weight:700;font-size:13.5px}
 .bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-weight:900;font-size:13.5px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-weight:900;font-size:13.5px}
 .bar .tr{height:14px;border:2px solid var(--line);border-radius:999px;background:var(--bg2);overflow:hidden}
 .bar .tr i{display:block;height:100%;min-width:0}
 .bar em{font-style:normal;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -109,7 +109,7 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
   <header class="hero">
     <div class="kicker"><em>名前は仮</em>土木と建築の散歩プロジェクト</div>
     <h1>ドボク散歩<small>全国の橋・ダム・駅舎・城・建築を、歩いて集める。</small></h1>
-    <p>地方ごとの散歩マップを開いて、名所の近くで写真を撮ると「発見」。撮るほど解説が深くなり、エリアを制覇すると称号がもらえます。今は東京・関西・北陸・九州の4地方、<b id="total">—</b>か所。</p>
+    <p>地方ごとの散歩マップを開いて、名所の近くで写真を撮ると「発見」。撮るほど解説が深くなり、エリアを制覇すると称号がもらえます。北海道から沖縄まで<b id="nreg">11</b>の地方、<b id="total">—</b>か所。</p>
     <div class="steps">
       <div class="step card"><b><i>1</i>地方を選ぶ</b><span>下の地方カードから。近くにない地方も地図で眺められます。</span></div>
       <div class="step card"><b><i>2</i>歩いて撮る</b><span>名所の150m以内で撮ると「現地で発見」。経験値が多めにたまります。</span></div>
@@ -134,18 +134,16 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
   <section aria-labelledby="h-map">
     <div class="sh"><h2 id="h-map">全国の地図で見る</h2></div>
     <div class="maps">
-      <a class="mapcard card" href="../matome/"><h3>全国まとめマップ</h3><p>4地方の名所をひとつの地図に。名前で探して、そのまま地方版のアプリで開けます。</p><span class="go">地図を開く</span></a>
-      <a class="mapcard card" href="../zenkoku-sanpo/"><h3>全国 土木散歩</h3><p>北海道から沖縄まで47都道府県の代表的な土木361か所。地方版がまだない地域はこちら。</p><span class="go">アプリを開く</span></a>
+      <a class="mapcard card" href="../matome/"><h3>全国まとめマップ</h3><p>全地方の名所をひとつの地図に。名前で探して、そのまま地方版のアプリで開けます。</p><span class="go">地図を開く</span></a>
+      <a class="mapcard card" href="../zenkoku-sanpo/"><h3>全国 土木散歩</h3><p>北海道から沖縄まで47都道府県の代表的な土木361か所を、一つのアプリで。</p><span class="go">アプリを開く</span></a>
       <a class="mapcard card" href="../dam/"><h3>全国ダムマップ</h3><p>2,749基のダムを型式・堤高・完成年で絞り込み。</p><span class="go">地図を開く</span></a>
     </div>
   </section>
 
-  <section aria-labelledby="h-soon">
-    <div class="sh"><h2 id="h-soon">これから増やす地方</h2></div>
+  <section aria-labelledby="h-req">
+    <div class="sh"><h2 id="h-req">載せてほしい場所</h2></div>
     <div class="soon card">
-      <p>地方版がまだない地域です。それまでは「全国 土木散歩」で代表的な名所を見られます（数はその掲載数）。</p>
-      <div class="soonlist" id="soon"></div>
-      <p>載せてほしい場所や地方があれば <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml" target="_blank" rel="noopener">追加をリクエスト</a>（GitHubのアカウントが必要です）。</p>
+      <p>地方版は北海道から沖縄までそろいました。まだ載っていない橋や建物、歩いてみたい街があれば <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml" target="_blank" rel="noopener">追加をリクエスト</a>（GitHubのアカウントが必要です）。位置は国土地理院の地図の注記などで確かめていますが、ずれている場所は <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-fix.yml" target="_blank" rel="noopener">修正をリクエスト</a> から教えてください。</p>
     </div>
   </section>
 
@@ -154,20 +152,25 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
     <span><a href="../">土木建築魅力マップのトップへ</a></span>
   </footer>
 </div>
-<script src="../matome/data.js?v=20261225a"></script>
+<script src="../matome/data.js?v=20261225b"></script>
 <script>
 const M=MATOME,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const INFO={
+  hokkaido:{db:"hokkaido-sanpo",lede:"札幌・小樽・函館から旭川、十勝、根室まで。開拓使の洋風建築と、寒さに負けない港や橋。"},
+  tohoku:{db:"tohoku-sanpo",lede:"仙台・弘前・盛岡・会津若松。城下町の洋館と前川建築、三陸の港と防潮堤、山あいのダム。"},
   tokyo:{db:"tokyo-sanpo",lede:"丸の内・隅田川・上野・湾岸など都心8エリア。橋は身近な道路橋まで、建築・公園も。"},
+  kanto:{db:"kanto-sanpo",lede:"横浜・鎌倉・川越・日光。開港の港、古都の寺社、富岡製糸場、首都圏を支えるダムと放水路。"},
+  hokuriku:{db:"hokuriku-sanpo",lede:"新潟・富山・石川・福井。黒部のダムや砂防、金沢の城と茶屋街、信濃川の橋など土木多め。"},
+  tokai:{db:"tokai-sanpo",lede:"名古屋・犬山・松本・高山。帝冠様式の庁舎、木曽三川の治水、宿場町と巨大ダム。"},
   kansai:{db:"kansai-sanpo",lede:"大阪・京都・神戸・奈良。水の都の橋、琵琶湖疏水、城と寺社、近代建築。"},
-  hokuriku:{db:"hokuriku-sanpo",lede:"新潟・富山・石川・福井。黒部のダムや砂防、金沢の街並みなど土木多め。"},
-  kyushu:{db:"kyushu-sanpo",lede:"門司港・小倉・八幡から福岡、長崎、熊本まで。港と鉄と石の土木。"}
+  chugoku:{db:"chugoku-sanpo",lede:"広島・岡山・倉敷・松江・萩。平和記念公園、白壁の町並み、城下町、瀬戸内の港と橋。"},
+  shikoku:{db:"shikoku-sanpo",lede:"松山・高知・高松。道後温泉と路面電車、沈下橋とかずら橋、瀬戸内のアートの島。"},
+  kyushu:{db:"kyushu-sanpo",lede:"門司港・小倉・八幡から福岡、長崎、熊本まで。港と鉄と石の土木。"},
+  okinawa:{db:"okinawa-sanpo",lede:"首里城とグスク、戦後復興の那覇、海を渡る橋、宮古・石垣の島々。"}
 };
-// 地方版のない地域（全国 土木散歩の掲載数）
-const SOON=[["北海道",20],["東北",39],["関東（東京の外）",42],["東海・甲信",43],["中国",38],["四国",28],["沖縄",9]];
 const total=M.spots.length;
-$("#total").textContent=total.toLocaleString();$("#metotal").textContent=total.toLocaleString();
+$("#total").textContent=total.toLocaleString();$("#nreg").textContent=M.regions.length;$("#metotal").textContent=total.toLocaleString();
 const cnt={},nameOf={};M.spots.forEach(s=>{cnt[s[0]]=(cnt[s[0]]||0)+1;nameOf[s[0]+"/"+s[1]]=s[2]});
 function renderRegions(found){
   $("#regions").innerHTML=M.regions.map(r=>{const n=cnt[r.key]||0,f=(found[r.key]||[]).length;
@@ -175,7 +178,6 @@ function renderRegions(found){
       '<div class="rh"><h3>'+esc(r.title)+'</h3><b>'+n+'<small>か所</small></b></div>'+
       '<div class="rb"><p>'+esc(INFO[r.key].lede)+'</p><div class="areas">'+r.areas.map(a=>'<span>'+esc(a.title)+'</span>').join("")+'</div></div>'+
       '<div class="rf"><span class="tr"><i style="width:'+(n?f/n*100:0)+'%"></i></span><em>'+f+' 発見</em><span class="go">ひらく</span></div></a>'}).join("");
-  $("#soon").innerHTML=SOON.map(([t,n])=>'<a href="../zenkoku-sanpo/">'+esc(t)+'<small>全国版に'+n+'か所</small></a>').join("");
 }
 // 各地方版の写真（同じサイトの IndexedDB）を読むだけ。無いデータベースは作らない
 async function readDB(name){
@@ -201,7 +203,7 @@ async function readDB(name){
   renderRegions(found);
   const f=Object.values(found).reduce((a,x)=>a+x.length,0),started=M.regions.filter(r=>found[r.key].length).length;
   $("#mefound").textContent=f;
-  if(f)$("#memsg").textContent=started+" 地方で発見。"+(started<M.regions.length?"まだ行っていない地方："+M.regions.filter(r=>!found[r.key].length).map(r=>r.title).join("・")+"。":"4地方すべてで発見しています。");
+  if(f)$("#memsg").textContent=started+" 地方で発見。"+(started<M.regions.length?"まだ発見のない地方は "+(M.regions.length-started)+" 地方。":"すべての地方で発見しています。");
   $("#mebars").innerHTML=M.regions.map(r=>{const n=cnt[r.key]||0,x=found[r.key].length;return '<div class="bar"><span>'+esc(r.title)+'</span><span class="tr"><i style="width:'+(n?x/n*100:0)+'%;background:var(--r-'+r.key+')"></i></span><em>'+x+' / '+n+'</em></div>'}).join("");
   pics.sort((a,b)=>b.at-a.at);
   if(pics.length){const el=$("#recent");el.hidden=false;
