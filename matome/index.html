@@ -69,7 +69,7 @@ L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom
 // 地方の枠と件数ラベル（広域表示用）
 const far=L.layerGroup().addTo(map),near=L.layerGroup(),labels=[];
 // 広域表示のラベルの位置（重ならないように地方ごとに置く）
-const LBL={hokkaido:[43.5,142.6],tohoku:[39.6,140.9],tokyo:[35.15,140.35],kanto:[36.7,139.45],hokuriku:[37.25,137.1],tokai:[35.55,138.05],kansai:[34.35,135.35],chugoku:[35.15,132.85],shikoku:[33.45,133.35],kyushu:[32.5,130.75],okinawa:[26.5,127.95]};
+const LBL={hokkaido:[43.5,142.6],tohoku:[39.6,140.9],tokyo:[35.15,140.35],kanto:[36.7,139.45],hokuriku:[37.25,137.1],tokai:[33.95,138.25],kansai:[34.35,135.35],chugoku:[35.15,132.85],shikoku:[33.45,133.35],kyushu:[32.5,130.75],okinawa:[26.5,127.95]};
 const SHORT={tokai:"東海・甲信"};
 M.regions.forEach(r=>{const b=RB(r);
   L.rectangle(b,{color:"#27335C",weight:1.5,dashArray:"6 5",fill:true,fillColor:"#FFD54A",fillOpacity:.12,interactive:false}).addTo(far);
