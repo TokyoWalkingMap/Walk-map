@@ -3,81 +3,525 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>土木建築散歩 全国まとめ</title>
+<title>全国まとめマップ｜ドボク散歩（仮）</title>
+<meta name="description" content="北海道から沖縄まで11地方の土木構造物・建築を1枚の地図で。名所を押すと、その地方の散歩アプリで開けます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F6F7F4;--ink:#1C2630;--muted:#5F6B72;--rule:#D5DAD5;--chip:#fff;--accent:#E8641E;
-  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151A1E;--ink:#E3E7E4;--muted:#97A3A8;--rule:#2F3940;--chip:#1E262C;--accent:#FF9548;color-scheme:dark}}
+/* 色・文字は地方版アプリ（kansai/sanpo など）と同じ */
+:root{
+  --bg:#DDF2FF;--bg2:#F3FBFF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--accent:#FF7A2F;--accent2:#E85F12;--ok:#17B26A;--me:#2F8CFF;--gold:#FFC531;--line:#27335C;
+  --c-bridge:#2F8CFF;--c-rail:#9A5CF0;--c-water:#10B3AE;--c-port:#5DAA2B;--c-tower:#FF5C7A;--c-modern:#E89A00;--c-post:#5B6787;--c-park:#1F9E5A;
+  --m-land:#C4ECA0;--m-water:#5FBDF6;
+  --shadow:0 4px 0 var(--line);
+  --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--ok:#4BD592;--me:#63AEFF;--gold:#FFD25A;--line:#070B20;
+  --c-bridge:#63AEFF;--c-rail:#B58CFF;--c-water:#3FD0CB;--c-port:#8FD05E;--c-tower:#FF8098;--c-modern:#FFC04A;--c-post:#A9B4D6;--c-park:#5FD08E;
+  --m-land:#27495A;--m-water:#1A3C8C;
+  color-scheme:dark}}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:500 14px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;display:flex;flex-direction:column}
-header{padding:10px 16px 8px;display:grid;gap:8px;border-bottom:1px solid var(--rule)}
-.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-h1{font-size:19px;font-weight:700;margin:0}
-.top span{color:var(--muted);font-size:12.5px}
-.top a{margin-left:auto;color:var(--accent);font-size:13px;text-decoration:none}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.6 var(--f-body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+/* 上のバー */
+.top{position:sticky;top:0;z-index:1100;background:var(--paper);border-bottom:3px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:66px}
+.logo{flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FFF3B8 0 22%,var(--gold) 23%);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;color:#27335C}
+.logo svg{width:26px;height:26px;fill:none;stroke:#27335C;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.logo:active{transform:translateY(3px);box-shadow:none}
+.hud{min-width:0;flex:1}
+.hud b{display:block;font:400 17px/1.25 var(--f-disp);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud small{display:block;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud small a{color:var(--accent2);text-decoration:none}
+.prog{flex:none;display:flex;align-items:center;gap:5px;border:2.5px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;background:var(--bg2);box-shadow:0 3px 0 var(--line);color:var(--ink);font-size:12px;font-weight:700;text-decoration:none}
+.prog svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prog strong{font:400 16px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.prog:active{transform:translateY(3px);box-shadow:none}
+
+.main{padding-top:12px;padding-bottom:calc(20px + var(--safe-b))}
+
+/* 検索・絞り込み */
+.msearch{position:relative;margin-bottom:10px}
+.msbar{display:flex;gap:8px;align-items:center}
+.msin{flex:1;min-width:0;position:relative}
+.msin svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--ink2);stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+.msin input{width:100%;height:44px;border:2.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:16px;padding:0 14px 0 40px;box-shadow:0 3px 0 var(--line);-webkit-appearance:none;appearance:none}
+.msin input::placeholder{color:var(--ink3);font-weight:700}
+.mfbtn{flex:none;height:44px;border:2.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 var(--line);display:inline-flex;align-items:center;gap:6px}
+.mfbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mfbtn.on{background:var(--accent);color:#fff}
+.mfbtn em{font-style:normal;background:var(--gold);color:#27335C;border:2px solid var(--line);border-radius:999px;font-size:11.5px;min-width:22px;padding:0 5px;line-height:18px;text-align:center}
+.mfbtn:active{transform:translateY(3px);box-shadow:none}
+.msres{position:absolute;left:0;right:0;top:52px;z-index:1050;list-style:none;margin:0;padding:6px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);max-height:min(56dvh,420px);overflow:auto}
+.msres li button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;background:none;color:var(--ink);padding:9px 10px;border-radius:12px;cursor:pointer}
+.msres li button:hover,.msres li button.cur{background:var(--bg2)}
+.mi{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.mi svg{width:22px;height:22px}
+.ic{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ic.f{fill:#fff;stroke:none}
+.msres b{display:block;font-weight:700;font-size:14.5px;line-height:1.35}
+.msres small{display:block;color:var(--ink2);font-size:12px;line-height:1.4}
+.msres mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;border-radius:3px}
+.msres .got{margin-left:auto;flex:none;font-size:11px;font-weight:700;background:var(--ok);color:#fff;border:2px solid var(--line);border-radius:999px;padding:0 7px}
+.msres .none{padding:12px;color:var(--ink2);font-size:13.5px}
+.mfil{margin-top:10px;padding:10px 12px 4px;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.mfil h3{font-size:12.5px;margin:0 0 6px;color:var(--ink2)}
+.mfil .chips{flex-wrap:wrap;margin:0;padding:0 0 8px;overflow:visible}
+.mfil .chip{font-size:13px;padding:5px 12px}
+.mfil .mfr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0 8px;font-size:13px;font-weight:700}
+.clr{border:0;background:none;color:var(--accent2);font-weight:700;cursor:pointer;text-decoration:underline}
+
+/* 地方のチップ */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 9px;margin:0 -2px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1.5px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
-.chips button b{font-weight:500;color:var(--muted);margin-left:4px;font-size:12px}
-.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.chips button[aria-pressed="true"] b{color:#fff}
-#map{flex:1;min-height:0;background:#C9DDEA}
-.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted)}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.hint{font-size:11.5px;color:var(--muted)}
-.rg{background:none;border:none}
-.rg div{transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#FFD54A;color:#27335C;border:2.5px solid #27335C;border-radius:999px;padding:4px 12px;font:700 14px "Zen Kaku Gothic New",sans-serif;box-shadow:0 3px 0 #27335C;cursor:pointer}
-.rg div b{font-weight:500;font-size:12px;opacity:.75}
-.leaflet-popup-content{font:500 13px/1.5 "Zen Kaku Gothic New",sans-serif;margin:10px 12px}
-.pp b{font-size:15px;display:block}
-.pp .m{color:#5F6B72;font-size:12px}
-.pp a{display:inline-block;margin-top:6px;background:#E8641E;color:#fff;border-radius:999px;padding:4px 12px;text-decoration:none;font-weight:700}
+.chip{flex:none;border:2.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 var(--line);margin-bottom:3px}
+.chip small{font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.chip[aria-pressed="true"] small{color:#fff;opacity:.9}
+.chip:active{transform:translateY(3px);box-shadow:none}
+.chip i{flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line)}
+
+/* 地図 */
+.stage{display:grid;gap:14px}
+.mapbox{position:relative;height:min(68dvh,640px);min-height:340px;border:3px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;background:var(--m-water);isolation:isolate}
+#map{position:absolute;inset:0;background:var(--m-water);font:inherit}
+.band{position:absolute;left:12px;top:12px;z-index:500;pointer-events:none;display:grid;justify-items:start;gap:6px;max-width:calc(100% - 80px)}
+.band b{background:var(--gold);color:#27335C;font:400 15px/1 var(--f-disp);letter-spacing:.06em;border:3px solid var(--line);border-radius:999px;padding:8px 16px;box-shadow:0 3px 0 var(--line);white-space:nowrap}
+.band span{font-size:11px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--paper) 82%,transparent);border-radius:999px;padding:1px 9px}
+.ctrls{position:absolute;right:12px;top:12px;z-index:500;display:grid;gap:9px}
+.ctrl{width:44px;height:44px;border:3px solid var(--line);border-radius:50%;background:var(--paper);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--line);padding:0}
+.ctrl svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ctrl.me{background:var(--me)}.ctrl.me svg{stroke:#fff}
+.ctrl:active{transform:translateY(3px);box-shadow:none}
+.ctrl.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fbadge{position:absolute;left:12px;bottom:12px;z-index:500;background:var(--accent);color:#fff;border:2.5px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.leaflet-container{font:inherit;background:var(--m-water)}
+.leaflet-control-attribution{font-size:10px;background:color-mix(in srgb,var(--paper) 80%,transparent)!important;color:var(--ink2);border-radius:8px 0 0 0}
+.leaflet-control-attribution a{color:var(--ink2)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:600;background:var(--line);color:#fff;border:2.5px solid var(--gold);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* 広く見たときの地方ラベル */
+.rg{background:none;border:0}
+.rg div{transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--gold);color:#27335C;border:3px solid var(--line);border-radius:999px;padding:5px 13px;font:400 14px/1.1 var(--f-disp);letter-spacing:.04em;box-shadow:0 3px 0 var(--line);cursor:pointer}
+.rg div b{font:700 11.5px/1 var(--f-body);letter-spacing:0;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:2px 6px;color:var(--ink)}
+.rg div:hover{transform:translate(-50%,calc(-50% - 2px))}
+.small .rg div{font-size:11px;padding:2px 8px;border-width:2.5px;box-shadow:0 2px 0 var(--line);gap:3px}
+.small .rg div b{display:none}
+
+/* 名所のピン（地方版と同じ形） */
+.pinx{background:none;border:0}
+.pinx svg{position:absolute;left:-30px;top:-52px;width:60px;height:60px;overflow:visible;cursor:pointer}
+.pinx .shd{fill:rgb(20 30 70 / .28)}
+.pinx .pin{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+.pinx .shine{fill:#fff;opacity:.35}
+.pinx .frame{fill:var(--gold);stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+.pinx .ph{fill:none;stroke:var(--line);stroke-width:2}
+.pinx .chk{fill:var(--ok);stroke:var(--line);stroke-width:2}
+.pinx .chk.off{fill:#fff}
+.pinx .chkm{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pinx .chk.off+.chkm{stroke:var(--line)}
+.pinx:hover .in{transform:translateY(-3px)}
+.phdot svg{position:absolute;left:-16px;top:-16px;width:32px;height:32px;overflow:visible;cursor:pointer}
+.me-mk svg{position:absolute;left:-32px;top:-40px;width:64px;height:64px;overflow:visible}
+.me-mk .halo{fill:color-mix(in srgb,var(--me) 26%,transparent);stroke:var(--me);stroke-width:2;animation:ping 2s ease-out infinite;transform-origin:0 0}
+@keyframes ping{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.me-mk .o{stroke:#27335C;stroke-width:2.2;stroke-linejoin:round}
+
+/* 吹き出し */
+.gp .leaflet-popup-content-wrapper{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:0;overflow:hidden}
+.gp .leaflet-popup-content{margin:0;width:256px!important;font:500 13px/1.55 var(--f-body)}
+.gp .leaflet-popup-tip-container{margin-top:-3px}
+.gp .leaflet-popup-tip{background:var(--paper);border:3px solid var(--line);box-shadow:none}
+.gp a.leaflet-popup-close-button{top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--paper);border:2.5px solid var(--line);box-shadow:0 2px 0 var(--line);color:var(--ink);font:700 18px/24px var(--f-body);z-index:2}
+.pp{padding:12px 14px 14px}
+.pph{position:relative;margin:-12px -14px 10px;height:132px;background:var(--bg2);border-bottom:3px solid var(--line)}
+.pph img{width:100%;height:100%;object-fit:cover;display:block}
+.stamp{position:absolute;left:10px;bottom:10px;background:var(--gold);color:#27335C;border:2.5px solid var(--line);border-radius:999px;padding:1px 10px;font:400 12px/1.6 var(--f-disp);transform:rotate(-3deg);box-shadow:0 2px 0 var(--line)}
+.stamp.off{background:var(--paper);color:var(--ink2)}
+.ptag{display:flex;align-items:center;gap:7px;padding-right:30px;font-size:12px;font-weight:700;color:var(--ink2)}
+.ptag .mi{width:26px;height:26px}.ptag .mi svg{width:19px;height:19px}
+.badge{background:var(--gold);color:#27335C;border:2px solid var(--line);border-radius:999px;font:400 10.5px/1.5 var(--f-disp);padding:0 7px;white-space:nowrap}
+.pn{display:block;font-weight:900;font-size:17px;line-height:1.35;margin:6px 0 4px}
+.pm{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;background:var(--bg2);border:2.5px solid var(--line);border-radius:14px;padding:6px 10px;margin:6px 0 8px;font-size:12px}
+.pm dt{color:var(--ink2);font-weight:700}.pm dd{margin:0;font-weight:700}
+.pl{margin:0 0 10px;font-size:12.5px;line-height:1.6}
+.pgo{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff!important;border:3px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);padding:7px 12px;font:400 13.5px/1.3 var(--f-disp);text-decoration:none;letter-spacing:.02em}
+.pgo svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.pgo:active{transform:translateY(3px);box-shadow:none}
+.psub{display:block;text-align:center;margin-top:7px;font-size:11px;font-weight:700;color:var(--ink2)}
+
+/* 地方のパネル */
+.panel{background:var(--paper);border:3px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;align-self:start}
+.panel-h{padding:12px 14px 10px;border-bottom:2.5px dashed var(--rule)}
+.panel-h b{display:block;font:400 16px/1.3 var(--f-disp)}
+.panel-h p{margin:4px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.6}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px dashed var(--rule);text-decoration:none;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--ink)}
+.rrow:last-child{border-bottom:0}
+.rrow:hover{background:var(--bg2)}
+.rrow .rt{flex:1;min-width:0}
+.rrow .rt b{display:block;font-weight:900;font-size:14.5px;line-height:1.3}
+.rrow .rt small{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{display:block;height:9px;border:2px solid var(--line);border-radius:999px;background:var(--bg2);overflow:hidden;margin-top:4px}
+.tr i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.rrow em{flex:none;min-width:4.4em;text-align:right;font-style:normal;font:400 12px/1 var(--f-disp);color:var(--ink2);font-variant-numeric:tabular-nums}
+.rb{padding:12px 14px 14px}
+.rb .stat{display:flex;align-items:baseline;gap:6px;font-weight:700;color:var(--ink2);font-size:12.5px}
+.rb .stat strong{font:400 30px/1 var(--f-disp);color:var(--ink)}
+.rb h3{font-size:12.5px;color:var(--ink2);margin:12px 0 6px}
+.areas{display:flex;flex-wrap:wrap;gap:6px}
+.areas button{border:2px solid var(--line);background:var(--bg2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.areas button:hover{background:var(--gold);color:#27335C}
+.rb .pgo{margin-top:14px;font-size:14.5px;padding:10px 14px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumbs a{display:block;aspect-ratio:1;border:2.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.back{border:0;background:none;color:var(--accent2);font-weight:700;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
+.foot{margin:16px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.7}
+.foot a{color:var(--accent2)}
+
+@media (min-width:900px){
+  #chips{flex-wrap:wrap;overflow:visible;gap:6px}
+  #chips .chip{padding:5px 11px;font-size:13px}
+  .stage{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .mapbox{height:calc(100dvh - 66px - 200px);min-height:460px;max-height:none}
+  .panel{max-height:calc(100dvh - 66px - 200px);overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><h1>土木建築散歩 全国まとめ</h1><span id="sum"></span><a href="../">トップへ</a></div>
-  <div class="chips" id="chips"></div>
-  <div class="legend" id="legend"></div>
-</header>
-<div id="map"></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../sanpo/" aria-label="ドボク散歩（仮）の入口へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5l-5.5 2.5-7-2.5-5.5 2.5z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg></a>
+  <div class="hud"><b>全国まとめマップ</b><small><a href="../sanpo/">ドボク散歩（仮）</a>・<span id="sum"></span></small></div>
+  <a class="prog" href="../sanpo/#h-me" aria-label="この端末で発見した名所の数"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><strong id="pf">0</strong><span id="pt"></span></a>
+</div></header>
+
+<main class="wrap main">
+  <div class="msearch" id="msearch">
+    <div class="msbar">
+      <div class="msin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="名所や地名で探す" aria-label="名所を探す" autocomplete="off" enterkeyhint="search"></div>
+      <button class="mfbtn" id="mfbtn" aria-expanded="false" aria-controls="mfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h17l-6.5 8v6l-4-2v-4z"/></svg>絞り込み<em id="mfcount" hidden></em></button>
+    </div>
+    <ul class="msres" id="res" hidden></ul>
+    <div class="mfil" id="mfil" hidden>
+      <h3>大きな分類</h3><div class="chips" id="fgroups"></div>
+      <h3>分類</h3><div class="chips" id="fcats"></div>
+      <h3>発見</h3><div class="chips" id="ffound"></div>
+      <div class="mfr"><span id="fsum"></span><button class="clr" id="fclr">すべて表示に戻す</button></div>
+    </div>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="地方を選ぶ"></div>
+
+  <div class="stage">
+    <div class="mapbox">
+      <div id="map" aria-label="全国の名所の地図"></div>
+      <div class="band"><b id="bandT">全国</b><span id="bandS">地方を押すと近づきます</span></div>
+      <div class="ctrls">
+        <button class="ctrl" id="zin" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ctrl" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="ctrl" id="zall" aria-label="全国を表示"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ctrl me" id="loc" aria-label="現在地"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/></svg></button>
+      </div>
+      <div class="fbadge" id="fbadge" hidden></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="foot">地図は<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院の淡色地図</a>を色付けして表示しています。発見の数と写真は、この端末で各地方の散歩アプリに保存したものを読んでいます（外には送りません）。</p>
+</main>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js?v=20261122a"></script>
+<script src="data.js?v=20261225c"></script>
 <script>
-const M=MATOME,CV=k=>getComputedStyle(document.documentElement).getPropertyValue("--c-"+k).trim();
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const M=MATOME,$=s=>document.querySelector(s);
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const CV=k=>css("--c-"+k);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RB=r=>L.latLngBounds([r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]);
-document.getElementById("sum").textContent="4地方・"+M.spots.length+"件";
-// 凡例
-document.getElementById("legend").innerHTML=Object.keys(M.cats).map(k=>'<span><i style="background:'+CV(k)+'"></i>'+esc(M.cats[k])+'</span>').join("")+'<span class="hint">広く見ているときは地方ごとの件数、近づくと名所の点が出ます</span>';
-const map=L.map("map",{preferCanvas:true,zoomControl:true,minZoom:4,maxZoom:18}).setView([35.0,135.5],5);
-L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}).addTo(map);
-// 地方の枠と件数ラベル（広域表示用）
-const far=L.layerGroup().addTo(map),near=L.layerGroup();
-M.regions.forEach(r=>{const b=RB(r);
-  L.rectangle(b,{color:"#27335C",weight:1.5,dashArray:"6 5",fill:true,fillColor:"#FFD54A",fillOpacity:.12,interactive:false}).addTo(far);
-  L.marker(b.getCenter(),{icon:L.divIcon({className:"rg",html:'<div>'+esc(r.title)+'<b>'+r.count+'件</b></div>',iconSize:[0,0]})}).on("click",()=>go(r.key)).addTo(far)});
-// 名所の点（近づいたときだけ）
-const R=z=>Math.max(3.5,Math.min(10,(z-6)*1.1+2.5));
-const dots=M.spots.map(s=>{const [rk,id,name,cat,yl,place,lat,lon,area]=s,r=M.regions.find(x=>x.key===rk);
-  return L.circleMarker([lat,lon],{radius:R(8),color:"#27335C",weight:1.2,fillColor:CV(cat),fillOpacity:1})
-    .bindPopup('<div class="pp"><b>'+esc(name)+'</b><span class="m">'+esc(M.cats[cat]||"")+'・'+esc(yl)+'<br>'+esc(place)+'（'+esc(r.title)+(area?'・'+esc(area)+'エリア':'')+'）</span><br><a href="'+r.url+'?spot='+id+'">'+esc(r.title)+'版アプリで開く</a></div>',{maxWidth:260})
-    .addTo(near)});
-function upd(){const z=map.getZoom();
-  if(z>=7){if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);const r=R(z);dots.forEach(d=>d.setRadius(r))}
-  else{if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far)}}
-map.on("zoomend",upd);upd();
-// 地方の切り替え
-const chips=document.getElementById("chips");
-chips.innerHTML='<button data-k="all" aria-pressed="true">全国<b>'+M.spots.length+'</b></button>'+M.regions.map(r=>'<button data-k="'+r.key+'" aria-pressed="false">'+esc(r.title)+'<b>'+r.count+'</b></button>').join("");
-function go(k){chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
-  if(k==="all")map.fitBounds(L.latLngBounds(M.regions.flatMap(r=>[[r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]])),{padding:[10,10]});
-  else{const r=M.regions.find(x=>x.key===k);map.fitBounds(RB(r),{padding:[6,6]});}}
-chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.k)});
-go("all");
+const REG={};M.regions.forEach(r=>REG[r.key]=r);
+const SHORT={tokai:"東海・甲信"};
+const fmt=n=>n.toLocaleString("ja-JP");
+$("#sum").textContent=M.regions.length+"地方 "+fmt(M.spots.length)+"か所";
+$("#pt").textContent="/ "+fmt(M.spots.length);
+
+// 分類のアイコン（地方版と同じ）
+const ICONS={
+  bridge:'<path class="ic" d="M-8,4H8M-7,4Q0,-9 7,4M-3.5,4V-1.2M0,4V-2.5M3.5,4V-1.2"/>',
+  rail:'<path class="ic" d="M-5.5,-7h11v11h-11zM-5.5,-1.5h11M-3,7.5l-2,2.5M3,7.5l2,2.5"/>',
+  water:'<path class="ic f" d="M0,-8.5C4,-3 6.5,0 6.5,3A6.5,6.5 0 0 1 -6.5,3C-6.5,0 -4,-3 0,-8.5Z"/>',
+  port:'<path class="ic" d="M0,-4.5V7.5M-6.5,2Q-6,7.5 0,7.5Q6,7.5 6.5,2M-3.2,-1.5H3.2"/><circle class="ic" cx="0" cy="-6.5" r="2"/>',
+  tower:'<path class="ic" d="M0,-9L-5,8.5M0,-9L5,8.5M-2.6,0H2.6M-4,5H4"/>',
+  modern:'<path class="ic" d="M-8,-3L0,-9L8,-3ZM-5.5,-0.5V5.5M-1.8,-0.5V5.5M1.8,-0.5V5.5M5.5,-0.5V5.5M-8,8H8"/>',
+  post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>',
+  park:'<circle class="ic f" cx="-3" cy="-2" r="4.6"/><circle class="ic f" cx="3.2" cy="-3.2" r="4.2"/><path class="ic" d="M0,1V8.5M-7.5,8.5H7.5"/>'
+};
+const miHTML=c=>'<span class="mi" style="background:var(--c-'+c+')"><svg viewBox="-12 -12 24 24" aria-hidden="true">'+(ICONS[c]||"")+'</svg></span>';
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+
+// ---- 地図（国土地理院の淡色地図を、地方版アプリの地図の色に塗り替える） ----
+const hex=h=>{h=h.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+let PAL=null,CACHE=new Map();
+function palette(){
+  const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+  // 明るさ（淡色地図の灰色）→ 地図の色。255=陸、240=市街地、200前後=建物・道路の縁、140以下=文字
+  const ramp=dark?[[0,[238,242,255]],[90,[190,204,232]],[138,[150,168,200]],[170,[96,122,150]],[205,[62,96,114]],[230,[48,84,102]],[244,[42,78,96]],[255,hex("#27495A")]]
+                 :[[0,[39,51,92]],[90,[52,84,62]],[138,[84,122,78]],[170,[120,160,104]],[205,[156,198,128]],[230,[174,216,144]],[244,[186,228,152]],[255,hex("#C4ECA0")]];
+  const R=new Array(256);
+  for(let v=0;v<256;v++){let i=0;while(i<ramp.length-2&&v>ramp[i+1][0])i++;const [a,ca]=ramp[i],[b,cb]=ramp[i+1],t=Math.min(1,Math.max(0,(v-a)/(b-a)));R[v]=[0,1,2].map(k=>ca[k]+(cb[k]-ca[k])*t)}
+  PAL={R,water:dark?[26,60,140]:[95,189,246],park:dark?[36,87,59]:[143,216,110],road:dark?[124,127,180]:[255,224,138],dark};CACHE=new Map();
+}
+palette();
+function mapColor(r,g,b){
+  const key=(r<<16)|(g<<8)|b;let o=CACHE.get(key);if(o)return o;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let a=0,tgt=null,ln=(r+g+b)/3;
+  if(mx-mn>10){
+    if(b>=g&&b>=r&&b-r>10){a=Math.min(1,(b-r)/65);ln=Math.min(255,r+65*a);tgt=PAL.water}            // 水面
+    else if(g>=r&&g>=b&&g-(r+b)/2>8){a=Math.min(1,(g-(r+b)/2)/59.5);ln=Math.min(255,r+132*a);tgt=PAL.park} // 植生
+    else if(r>=g&&r-b>15){a=Math.min(1,(r-b)/105);ln=Math.min(255,b+105*a);tgt=PAL.road}             // 道路
+  }
+  const base=PAL.R[Math.round(ln)];
+  if(tgt){const w=a*Math.pow(ln/255,2);o=[0,1,2].map(k=>base[k]+(tgt[k]-base[k])*w)}else o=base;
+  o=o.map(Math.round);CACHE.set(key,o);return o;
+}
+const ArtTiles=L.GridLayer.extend({
+  createTile(c,done){
+    const cv=document.createElement("canvas");cv.width=cv.height=256;
+    const img=new Image();img.crossOrigin="anonymous";
+    img.onload=()=>{const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);
+      try{const d=x.getImageData(0,0,256,256),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const o=mapColor(p[i],p[i+1],p[i+2]);p[i]=o[0];p[i+1]=o[1];p[i+2]=o[2]}x.putImageData(d,0,0)}catch(e){}
+      done(null,cv)};
+    img.onerror=()=>done(null,cv);
+    img.src="https://cyberjapandata.gsi.go.jp/xyz/pale/"+c.z+"/"+c.x+"/"+c.y+".png";
+    return cv}
+});
+const map=L.map("map",{preferCanvas:true,zoomControl:false,minZoom:4,maxZoom:18,zoomSnap:.5,worldCopyJump:false}).setView([36.5,137.5],5);
+const tiles=new ArtTiles({maxNativeZoom:18,maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>（淡色地図を加工）'}).addTo(map);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{palette();tiles.redraw();buildDots();buildFar();refresh()});
+
+// ---- この端末の発見（各地方版の IndexedDB を読むだけ。無いデータベースは作らない） ----
+const FOUND={}; // "地方/ID" → {b:Blob|null,near,at}
+let PHURL={};
+async function readDB(name){
+  try{
+    if(!indexedDB.databases)return {};
+    const l=await indexedDB.databases();if(!l.some(d=>d.name===name))return {};
+    const db=await new Promise(res=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);setTimeout(()=>res(null),3000)});
+    if(!db||!db.objectStoreNames.contains("photos")){db&&db.close();return {}}
+    const out=await new Promise(res=>{const o={};try{const rq=db.transaction("photos").objectStore("photos").openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};rq.onerror=()=>res(o)}catch(e){res(o)}});
+    db.close();return out;
+  }catch(e){return {}}
+}
+const SK=new Set(M.spots.map(s=>s[0]+"/"+s[1]));
+async function loadFound(){
+  for(const r of M.regions){
+    const all=await readDB(r.key+"-sanpo");
+    for(const k in all){const base=String(k).replace(/_\d+$/,""),key=r.key+"/"+base;if(!SK.has(key))continue;
+      const v=all[k]||{},b=v.blob||(v.buf?new Blob([v.buf],{type:v.type||"image/jpeg"}):null);
+      if(!FOUND[key])FOUND[key]={b:null,near:false,at:0};
+      if(!/_\d+$/.test(k)){FOUND[key].b=b;FOUND[key].near=!!v.near;FOUND[key].at=v.at||0}}
+    if(r.key==="tokyo"){try{const mk=JSON.parse(localStorage.getItem("sanpo-marks")||"{}");for(const k in mk){const key="tokyo/"+k.replace(/_\d+$/,"");if(SK.has(key)&&!FOUND[key])FOUND[key]={b:null,near:false,at:0}}}catch(e){}}
+  }
+}
+const purl=key=>{const f=FOUND[key];if(!f||!f.b)return null;return PHURL[key]||(PHURL[key]=URL.createObjectURL(f.b))};
+const foundIn=k=>M.spots.reduce((n,s)=>n+(s[0]===k&&FOUND[s[0]+"/"+s[1]]?1:0),0);
+
+// ---- 絞り込み ----
+const GROUPS={doboku:{l:"土木",c:["bridge","rail","water","port","tower"]},kenchiku:{l:"建築",c:["modern","post"]},park:{l:"公園",c:["park"]}};
+const FK="matome-filter";let F={cats:Object.keys(M.cats),found:"all"};
+try{const v=JSON.parse(localStorage.getItem(FK)||"null");if(v&&Array.isArray(v.cats))F={cats:v.cats.filter(c=>M.cats[c]),found:["all","yet","got"].includes(v.found)?v.found:"all"}}catch(e){}
+if(!F.cats.length)F.cats=Object.keys(M.cats);
+const show=s=>F.cats.includes(s[3])&&(F.found==="all"||(F.found==="got")===!!FOUND[s[0]+"/"+s[1]]);
+const filtered=()=>F.cats.length<Object.keys(M.cats).length||F.found!=="all";
+function renderFilter(){
+  const all=Object.keys(M.cats);
+  $("#fgroups").innerHTML=Object.entries(GROUPS).map(([k,g])=>{const on=g.c.every(c=>F.cats.includes(c))&&F.cats.length===g.c.length;return '<button class="chip" data-g="'+k+'" aria-pressed="'+on+'">'+g.l+'</button>'}).join("");
+  $("#fcats").innerHTML=all.map(c=>'<button class="chip" data-c="'+c+'" aria-pressed="'+F.cats.includes(c)+'"><i style="background:var(--c-'+c+')"></i>'+esc(M.cats[c])+'</button>').join("");
+  $("#ffound").innerHTML=[["all","すべて"],["yet","未発見"],["got","発見した"]].map(([k,l])=>'<button class="chip" data-f="'+k+'" aria-pressed="'+(F.found===k)+'">'+l+'</button>').join("");
+  const n=M.spots.filter(show).length,f=filtered();
+  $("#fsum").textContent=fmt(n)+" か所を表示中";
+  $("#mfbtn").classList.toggle("on",f);const fc=$("#mfcount");fc.hidden=!f;fc.textContent=fmt(n);
+  const fb=$("#fbadge");fb.hidden=!f;fb.textContent="絞り込み中・"+fmt(n)+"か所";
+}
+$("#mfil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const all=Object.keys(M.cats);
+  if(b.dataset.g){const g=GROUPS[b.dataset.g].c;F.cats=(F.cats.length===g.length&&g.every(c=>F.cats.includes(c)))?all.slice():g.slice()}
+  else if(b.dataset.c){const c=b.dataset.c;F.cats=F.cats.includes(c)?F.cats.filter(x=>x!==c):[...F.cats,c];if(!F.cats.length)F.cats=all.slice()}
+  else if(b.dataset.f)F.found=b.dataset.f;
+  else if(b.id==="fclr")F={cats:all.slice(),found:"all"};
+  else return;
+  try{localStorage.setItem(FK,JSON.stringify(F))}catch(e){}
+  renderFilter();refresh()});
+$("#mfbtn").addEventListener("click",()=>{const p=$("#mfil"),o=p.hidden;p.hidden=!o;$("#mfbtn").setAttribute("aria-expanded",o)});
+
+// ---- 広く見たとき：地方の枠とラベル ----
+const far=L.layerGroup().addTo(map),labels=[];
+const LBL={hokkaido:[43.5,142.6],tohoku:[39.6,140.9],tokyo:[35.15,140.35],kanto:[36.7,139.45],hokuriku:[37.25,137.1],tokai:[33.95,138.25],kansai:[34.35,135.35],chugoku:[35.15,132.85],shikoku:[33.45,133.35],kyushu:[32.5,130.75],okinawa:[26.5,127.95]};
+function buildFar(){far.clearLayers();labels.length=0;
+  const gold=css("--gold"),line=css("--line");
+  M.regions.forEach(r=>{const b=RB(r),t=SHORT[r.key]||r.title,f=foundIn(r.key);
+    L.rectangle(b,{color:line,weight:2,dashArray:"8 6",fill:true,fillColor:gold,fillOpacity:.16,interactive:false}).addTo(far);
+    const at=LBL[r.key]||[b.getCenter().lat,b.getCenter().lng];
+    const mk=L.marker(at,{keyboard:true,title:t+"に近づく",icon:L.divIcon({className:"rg",html:'<div>'+esc(t)+'<b>'+(f?f+" / ":"")+r.count+'</b></div>',iconSize:[0,0]})}).on("click",()=>go(r.key)).addTo(far);
+    labels.push({mk,r,t})});
+  declutter()}
+// ラベルが重なるときは、件数の多い地方を優先して残りを隠す（地方のボタンからは選べる）
+function declutter(){const z=map.getZoom(),boxes=[];
+  labels.slice().sort((a,b)=>b.r.count-a.r.count).forEach(l=>{const p=map.latLngToContainerPoint(l.mk.getLatLng()),w=(z<6?12:15)*l.t.length+(z<6?20:70),h=z<6?22:32;
+    const bx=[p.x-w/2,p.y-h/2,p.x+w/2,p.y+h/2],hit=boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]);
+    const el=l.mk.getElement();if(el)el.style.visibility=hit?"hidden":"";if(!hit)boxes.push(bx)})}
+
+// ---- 近づいたとき：名所 ----
+// ・ふつう：地方版の全体図と同じ丸い点（Canvas）
+// ・発見した名所：写真の丸
+// ・もっと近づくと（13以上）：分類アイコン入りのピン（画面内だけ作る）
+const near=L.layerGroup(),dotsL=L.layerGroup().addTo(near),photoL=L.layerGroup().addTo(near),pinL=L.layerGroup().addTo(near);
+const PIN_Z=13,NEAR_Z=7;
+const S=n=>n.toFixed(1);
+function dropPath(R){const cy=-(R*1.5);return {cy,d:"M0,0C"+S(-R*.3)+","+S(-R*.5)+" "+S(-R)+","+S(cy+R*.7)+" "+S(-R)+","+S(cy)+"A"+R+","+R+" 0 1 1 "+R+","+S(cy)+"C"+R+","+S(cy+R*.7)+" "+S(R*.3)+","+S(-R*.5)+" 0,0Z"}}
+function pinSVG(s,key){const R=17,{cy,d}=dropPath(R),u=purl(key),f=FOUND[key];
+  let h='<svg viewBox="-30 -52 60 60" aria-hidden="true"><ellipse class="shd" cx="0" cy="1" rx="'+S(R*.55)+'" ry="4"/><g class="in">';
+  if(u){const r=R-4,cid="cp-"+key.replace(/\W/g,"_");
+    h+='<path class="frame" d="'+d+'"/><clipPath id="'+cid+'"><circle cx="0" cy="'+S(cy)+'" r="'+r+'"/></clipPath><image href="'+u+'" x="'+(-r)+'" y="'+S(cy-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/><circle class="ph" cx="0" cy="'+S(cy)+'" r="'+r+'"/>'+
+      '<circle class="chk'+(f.near?"":" off")+'" cx="'+S(-R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(-R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>'}
+  else h+='<path class="pin" style="fill:var(--c-'+s[3]+')" d="'+d+'"/><ellipse class="shine" cx="'+S(-R*.38)+'" cy="'+S(cy-R*.5)+'" rx="'+S(R*.34)+'" ry="'+S(R*.2)+'" transform="rotate(-35 '+S(-R*.38)+' '+S(cy-R*.5)+')"/><g transform="translate(0,'+S(cy)+')">'+(ICONS[s[3]]||"")+'</g>'+
+    (f?'<circle class="chk" cx="'+S(R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>':'');
+  return h+'</g></svg>'}
+function photoDotSVG(key){const u=purl(key),r=11,cid="cd-"+key.replace(/\W/g,"_");
+  return '<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="'+(r+3)+'" class="frame" style="fill:var(--gold);stroke:var(--line);stroke-width:2.5"/><clipPath id="'+cid+'"><circle r="'+r+'"/></clipPath><image href="'+u+'" x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/></svg>'}
+const DR=z=>Math.max(4.5,Math.min(9,(z-NEAR_Z)*.9+4.5));
+let dots=[];
+function popupHTML(i){const s=M.spots[i],[rk,id,name,cat,yl,place,,,area,minor,lede,by,badge]=s,r=REG[rk],key=rk+"/"+id,f=FOUND[key],u=purl(key);
+  const year=/^\d{3,4}$/.test(String(yl))?yl+"年":yl;
+  return '<div class="pp">'+
+    (u?'<div class="pph"><img alt="" src="'+u+'"><span class="stamp'+(f.near?'':' off')+'">'+(f.near?'現地で発見':'記録')+'</span></div>':'')+
+    '<div class="ptag">'+miHTML(cat)+'<span>'+esc(M.cats[cat]||"")+'</span>'+(badge?'<span class="badge">'+esc(badge)+'</span>':'')+'</div>'+
+    '<b class="pn">'+esc(name)+'</b>'+
+    '<dl class="pm">'+(year?'<dt>年</dt><dd>'+esc(year)+'</dd>':'')+'<dt>場所</dt><dd>'+esc(place)+'</dd><dt>地方</dt><dd>'+esc(r.title)+(area?'・'+esc(area)+'エリア':'')+'</dd>'+(by?'<dt>設計など</dt><dd>'+esc(by)+'</dd>':'')+'</dl>'+
+    (lede?'<p class="pl">'+esc(lede)+'</p>':'')+
+    '<a class="pgo" href="'+esc(r.url)+'?spot='+esc(id)+'">'+esc(SHORT[rk]||r.title)+'版アプリでひらく'+ARROW+'</a>'+
+    '<span class="psub">'+(f?'発見済み。アプリで2枚目・3枚目に挑戦できます':'アプリで写真を撮ると「発見」になります')+'</span></div>'}
+const POP={className:"gp",maxWidth:262,minWidth:262,autoPanPaddingTopLeft:[12,64],autoPanPaddingBottomRight:[66,12]};
+function buildDots(){dotsL.clearLayers();const line=css("--line");
+  dots=M.spots.map((s,i)=>{const m=L.circleMarker([s[6],s[7]],{radius:DR(8),color:line,weight:s[9]?1.2:2,fillColor:CV(s[3]),fillOpacity:1,minor:!!s[9],bubblingMouseEvents:false});
+    m.bindPopup(()=>popupHTML(i),POP);if(HOVER)m.bindTooltip(esc(s[2]),{direction:"top",offset:[0,-6]});return m})}
+const pinCache={};
+const HOVER=matchMedia("(hover:hover)").matches;
+function markerFor(i,kind){const s=M.spots[i],key=s[0]+"/"+s[1],ck=kind+i;let m=pinCache[ck];
+  if(!m){m=kind==="pin"?L.marker([s[6],s[7]],{icon:L.divIcon({className:"pinx",html:pinSVG(s,key),iconSize:[0,0]}),title:s[2],riseOnHover:true})
+                       :L.marker([s[6],s[7]],{icon:L.divIcon({className:"phdot",html:photoDotSVG(key),iconSize:[0,0]}),title:s[2],riseOnHover:true});
+    m.bindPopup(()=>popupHTML(i),Object.assign({offset:kind==="pin"?[0,-40]:[0,-10]},POP));pinCache[ck]=m}
+  return m}
+let openIdx=null;
+function refresh(){
+  const z=map.getZoom(),zone=z>=NEAR_Z||(cur!=="all"&&z>=5.5); // 地方を選んだときは、広めでも名所の点を出す
+  $("#map").classList.toggle("small",z<6);
+  if(!zone){if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far);declutter();return}
+  if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);
+  const big=z>=PIN_Z,b=map.getBounds().pad(.25),r=DR(z);
+  // 点
+  dots.forEach((d,i)=>{const s=M.spots[i],key=s[0]+"/"+s[1],vis=show(s)&&!(FOUND[key]&&purl(key))&&!(big&&!s[9]);
+    if(vis){d.setRadius(s[9]?Math.max(3,r*.55):r);if(!dotsL.hasLayer(d))dotsL.addLayer(d)}else if(dotsL.hasLayer(d))dotsL.removeLayer(d)});
+  // 写真の丸（発見した名所、ピン表示でないとき）とピン（画面内だけ）
+  const wantP=new Set(),wantPin=new Set();
+  M.spots.forEach((s,i)=>{if(!show(s))return;const key=s[0]+"/"+s[1];
+    if(big&&!s[9]){if(b.contains([s[6],s[7]]))wantPin.add(i)}
+    else if(FOUND[key]&&purl(key))wantP.add(i)});
+  photoL.eachLayer(m=>{if(!wantP.has(m._i))photoL.removeLayer(m)});
+  wantP.forEach(i=>{const m=markerFor(i,"ph");m._i=i;if(!photoL.hasLayer(m))photoL.addLayer(m)});
+  pinL.eachLayer(m=>{if(!wantPin.has(m._i))pinL.removeLayer(m)});
+  wantPin.forEach(i=>{const m=markerFor(i,"pin");m._i=i;if(!pinL.hasLayer(m))pinL.addLayer(m)});
+}
+map.on("zoomend moveend",refresh);
+
+// ---- 地方を選ぶ ----
+let cur="all";
+function renderChips(){
+  $("#chips").innerHTML='<button class="chip" data-k="all" aria-pressed="'+(cur==="all")+'">全国<small>'+fmt(M.spots.length)+'</small></button>'+
+    M.regions.map(r=>{const f=foundIn(r.key);return '<button class="chip" data-k="'+r.key+'" aria-pressed="'+(cur===r.key)+'">'+esc(r.title)+'<small>'+f+'/'+r.count+'</small></button>'}).join("")}
+function renderPanel(){
+  const p=$("#panel");
+  if(cur==="all"){
+    const tot=Object.keys(FOUND).length;
+    p.innerHTML='<div class="panel-h"><b>地方ごとの散歩アプリ</b><p>地方を押すと地図が近づきます。アプリでは名所の近くで写真を撮ると「発見」になり、エリアを制覇すると称号がもらえます。'+(tot?'この端末では '+tot+' か所を発見しています。':'')+'</p></div>'+
+      M.regions.map(r=>{const f=foundIn(r.key);return '<button class="rrow" data-k="'+r.key+'"><span class="rt"><b>'+esc(r.title)+'</b><small>'+r.areas.map(a=>esc(a.title)).join("・")+'</small><span class="tr"><i style="width:'+(r.count?f/r.count*100:0)+'%"></i></span></span><em>'+f+' / '+r.count+'</em></button>'}).join("");
+    return}
+  const r=REG[cur],f=foundIn(cur);
+  const pics=M.spots.filter(s=>s[0]===cur&&purl(s[0]+"/"+s[1])).sort((a,b)=>FOUND[b[0]+"/"+b[1]].at-FOUND[a[0]+"/"+a[1]].at).slice(0,8);
+  const cc={};M.spots.forEach(s=>{if(s[0]===cur)cc[s[3]]=(cc[s[3]]||0)+1});
+  p.innerHTML='<div class="panel-h"><b>'+esc(r.title)+'</b><p>'+Object.keys(M.cats).filter(c=>cc[c]).map(c=>esc(M.cats[c].replace(/（.*）/,""))+' '+cc[c]).join("・")+'</p></div>'+
+    '<div class="rb"><div class="stat"><strong>'+f+'</strong>/ '+r.count+' か所 発見</div><span class="tr"><i style="width:'+(r.count?f/r.count*100:0)+'%"></i></span>'+
+    '<h3>エリアの地図（押すと近づきます）</h3><div class="areas">'+r.areas.map((a,i)=>'<button data-a="'+i+'">'+esc(a.title)+'</button>').join("")+'</div>'+
+    (pics.length?'<h3>この地方で撮った写真</h3><div class="thumbs">'+pics.map(s=>'<a href="'+esc(r.url)+'?spot='+esc(s[1])+'" title="'+esc(s[2])+'"><img alt="'+esc(s[2])+'" src="'+purl(s[0]+"/"+s[1])+'"></a>').join("")+'</div>':'')+
+    '<a class="pgo" href="'+esc(r.url)+'">'+esc(SHORT[cur]||r.title)+'版アプリをひらく'+ARROW+'</a>'+
+    '<p style="margin:12px 0 0;text-align:center"><button class="back" data-k="all">全国にもどる</button></p></div>'}
+function go(k,fit=true){cur=k;renderChips();renderPanel();
+  $("#bandT").textContent=k==="all"?"全国":(SHORT[k]||REG[k].title);
+  $("#bandS").textContent=k==="all"?"地方を押すと近づきます":"点を押すと名所の情報";
+  if(!fit)return;
+  if(k==="all")map.fitBounds(L.latLngBounds(M.regions.flatMap(r=>[[r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]])),{padding:[12,12]});
+  else map.fitBounds(RB(REG[k]),{padding:[8,8]});
+  setTimeout(refresh,0);
+  const c=$('#chips [aria-pressed="true"]');if(c)c.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k)});
+$("#panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){go(b.dataset.k);if(innerWidth<900)$(".mapbox").scrollIntoView({block:"center",behavior:"smooth"})}
+  else if(b.dataset.a!=null){const a=REG[cur].areas[+b.dataset.a];map.fitBounds([[a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[3]]],{padding:[8,8]});if(innerWidth<900)$(".mapbox").scrollIntoView({block:"center",behavior:"smooth"})}});
+
+// ---- 地図のボタン ----
+$("#zin").onclick=()=>map.zoomIn();$("#zout").onclick=()=>map.zoomOut();$("#zall").onclick=()=>go("all");
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+const AVATAR='<svg viewBox="-32 -40 64 64" aria-hidden="true"><circle class="halo" r="30"/><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgb(20 30 70 / .3)"/>'+
+  '<path class="o" fill="#FF7A2F" d="M-9,0Q-10,-17 0,-17Q10,-17 9,0Z"/><path fill="#FFE27A" d="M-3.2,-16.5h6.4L1.6,-1h-3.2Z"/>'+
+  '<circle class="o" fill="#FFE3C4" cx="0" cy="-24" r="9"/><circle fill="#27335C" cx="-3.2" cy="-22.5" r="1.3"/><circle fill="#27335C" cx="3.2" cy="-22.5" r="1.3"/><path d="M-2,-19.3q2,1.6 4,0" fill="none" stroke="#27335C" stroke-width="1.3" stroke-linecap="round"/>'+
+  '<path class="o" fill="#FFC531" d="M-10,-26A10,10 0 0 1 10,-26L12.5,-26L12.5,-23.5L-10,-23.5Z"/><path d="M0,-35.5V-27" stroke="#27335C" stroke-width="1.6"/></svg>';
+let meMk=null;
+$("#loc").onclick=()=>{const b=$("#loc");
+  if(!navigator.geolocation){toast("この画面では現在地を使えません");return}
+  b.classList.add("busy");
+  navigator.geolocation.getCurrentPosition(p=>{b.classList.remove("busy");const ll=[p.coords.latitude,p.coords.longitude];
+    if(!meMk)meMk=L.marker(ll,{icon:L.divIcon({className:"me-mk",html:AVATAR,iconSize:[0,0]}),interactive:false,zIndexOffset:1000}).addTo(map);else meMk.setLatLng(ll);
+    map.setView(ll,Math.max(map.getZoom(),13));
+    const nb=M.spots.map((s,i)=>({i,d:map.distance(ll,[s[6],s[7]])})).sort((a,b)=>a.d-b.d)[0];
+    if(nb)toast(nb.d<1000?"いちばん近い名所：「"+M.spots[nb.i][2]+"」 "+Math.round(nb.d)+"m":"いちばん近い名所まで "+(nb.d/1000).toFixed(nb.d<10000?1:0)+"km")},
+  ()=>{b.classList.remove("busy");toast("現在地を取得できませんでした")},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})};
+
+// ---- 名所を探す ----
+const norm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･\-‐－―ー〜~（）()「」『』、。,.]/g,"");
+const IDX=M.spots.map((s,i)=>({i,n:norm(s[2]),a:norm(s[4]+" "+s[5]+" "+(s[8]||"")+" "+(M.cats[s[3]]||"")+" "+REG[s[0]].title+" "+(s[11]||""))}));
+const q=$("#q"),res=$("#res");let hits=[],hc=-1;
+function search(){const ws=q.value.split(/[\s　]+/).map(norm).filter(Boolean);if(!ws.length){res.hidden=true;return}
+  hits=IDX.map(x=>{let sc=0;for(const w of ws){const v=x.n===w?120:x.n.startsWith(w)?40:x.n.includes(w)?30:x.a.includes(w)?10:0;if(!v)return null;sc+=v}return{x,sc:sc-(M.spots[x.i][9]?5:0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,30).map(h=>h.x.i);
+  hc=hits.length?0:-1;
+  res.innerHTML=hits.length?hits.map((i,k)=>{const s=M.spots[i],r=REG[s[0]],got=FOUND[s[0]+"/"+s[1]];
+    return '<li><button data-k="'+k+'"'+(k===hc?' class="cur"':'')+'>'+miHTML(s[3])+'<span><b>'+esc(s[2])+'</b><small>'+esc(r.title)+(s[8]?'・'+esc(s[8]):'')+'・'+esc(s[5])+'</small></span>'+(got?'<span class="got">発見</span>':'')+'</button></li>'}).join(""):'<li class="none">見つかりませんでした。名前の一部や地名でも探せます。</li>';
+  res.hidden=false}
+function pick(k){const i=hits[k];if(i==null)return;res.hidden=true;q.blur();const s=M.spots[i];
+  if(!show(s)){F={cats:Object.keys(M.cats),found:"all"};renderFilter()}
+  const rk=s[0];if(cur!==rk)go(rk,false);
+  map.setView([s[6],s[7]],15);
+  setTimeout(()=>{refresh();const key=s[0]+"/"+s[1],m=pinCache["pin"+i]||(FOUND[key]&&pinCache["ph"+i])||dots[i];if(s[9])dots[i].openPopup();else if(m)m.openPopup()},400);
+  if(innerWidth<900)$(".mapbox").scrollIntoView({block:"center",behavior:"smooth"})}
+q.addEventListener("input",search);
+q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;hc=(hc+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;res.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("cur",k===hc))}else if(e.key==="Enter"){e.preventDefault();if(hc>=0)pick(hc)}else if(e.key==="Escape")res.hidden=true});
+res.addEventListener("pointerdown",e=>e.preventDefault());
+res.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)pick(+b.dataset.k)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".msearch"))res.hidden=true});
+
+// ---- はじめ ----
+buildDots();buildFar();renderFilter();go("all");refresh();
+loadFound().then(()=>{const n=Object.keys(FOUND).length;$("#pf").textContent=fmt(n);
+  for(const k in pinCache)delete pinCache[k];photoL.clearLayers();pinL.clearLayers();
+  buildFar();renderFilter();renderChips();renderPanel();refresh()});
 </script>
 </body>
 </html>

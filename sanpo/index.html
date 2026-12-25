@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ドボク散歩（仮）｜全国の土木と建築を歩いて集める</title>
+<meta name="description" content="橋、ダム、駅舎、城、近代建築。全国の土木と建築を歩いて写真で集める散歩プロジェクト。北海道から沖縄まで11の地方版と全国マップ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DDF2FF;--bg2:#F3FBFF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--accent:#FF7A2F;--accent2:#E85F12;--gold:#FFC531;--line:#27335C;--ok:#17B26A;
+  --r-hokkaido:#2F8CFF;--r-tohoku:#1F9E5A;--r-tokyo:#FF7A2F;--r-kanto:#E8A200;--r-hokuriku:#10B3AE;--r-tokai:#D94F8A;--r-kansai:#9A5CF0;--r-chugoku:#E2574C;--r-shikoku:#3FA34D;--r-kyushu:#1C7ED6;--r-okinawa:#0BB5C4;--r-soon:#97A1C2;
+  --shadow:0 4px 0 var(--line);
+  --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0E1532;--bg2:#162048;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--accent:#FF9548;--accent2:#D9651A;--gold:#FFD25A;--line:#070B20;
+  --r-hokkaido:#63AEFF;--r-tohoku:#5FD08F;--r-tokyo:#FF9548;--r-kanto:#FFC04A;--r-hokuriku:#3FD0CB;--r-tokai:#F07BAE;--r-kansai:#B58CFF;--r-chugoku:#FF8077;--r-shikoku:#7BD487;--r-kyushu:#63AEFF;--r-okinawa:#4FD8E4;--r-soon:#8490BF;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.7 var(--f-body);padding:0 0 56px}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:400;margin:0;line-height:1.3}
+.card{background:var(--paper);border:3px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+
+/* hero */
+.hero{padding:34px 0 26px;display:grid;gap:14px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:var(--ink2);letter-spacing:.06em}
+.kicker em{font-style:normal;background:var(--gold);color:#27335C;border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px}
+.hero h1{font-size:clamp(34px,9vw,58px);letter-spacing:.02em}
+.hero h1 small{display:block;font-size:clamp(15px,3.6vw,19px);font-family:var(--f-body);font-weight:900;color:var(--ink2);margin-top:6px;letter-spacing:.04em}
+.hero p{margin:0;max-width:40em;color:var(--ink2);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.step{padding:12px 14px;display:grid;gap:2px}
+.step b{font-family:var(--f-disp);font-weight:400;font-size:16px}
+.step span{font-size:12.5px;color:var(--ink2);line-height:1.55}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;border:2px solid var(--line);font:400 13px var(--f-disp);margin-right:6px;vertical-align:2px}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+section{margin-top:30px}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sh h2{font-size:22px}
+.sh span{color:var(--ink2);font-size:13px;font-weight:700}
+
+/* 自分の記録 */
+.me{padding:16px 18px;display:grid;gap:12px}
+.me-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.big{font:400 44px/1 var(--f-disp)}
+.big small{font:900 15px var(--f-body);color:var(--ink2);margin-left:6px}
+.me-msg{flex:1 1 220px;color:var(--ink2);font-weight:700;font-size:13.5px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-weight:900;font-size:13.5px}
+.bar .tr{height:14px;border:2px solid var(--line);border-radius:999px;background:var(--bg2);overflow:hidden}
+.bar .tr i{display:block;height:100%;min-width:0}
+.bar em{font-style:normal;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.recent a{display:block;text-decoration:none;position:relative;border:2.5px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:1;background:var(--bg2)}
+.recent img{width:100%;height:100%;object-fit:cover;display:block}
+.recent span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;font-weight:900;line-height:1.3;padding:14px 6px 5px}
+.recent span small{display:block;font-size:10px;opacity:.85}
+
+/* 地方 */
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.reg{display:grid;grid-template-rows:auto 1fr auto;text-decoration:none;overflow:hidden;transition:transform .12s}
+.reg:hover{transform:translateY(-2px)}
+.reg:active{transform:translateY(3px);box-shadow:none}
+.reg .rh{background:var(--rc);color:#fff;padding:12px 16px 10px;border-bottom:3px solid var(--line);display:flex;align-items:baseline;gap:8px}
+.reg .rh h3{font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.reg .rh b{margin-left:auto;font:400 22px var(--f-disp)}
+.reg .rh b small{font:900 12px var(--f-body);margin-left:2px}
+.reg .rb{padding:10px 16px;display:grid;gap:6px;align-content:start}
+.reg .rb p{margin:0;font-size:13px;color:var(--ink2);font-weight:700;line-height:1.6}
+.areas{display:flex;flex-wrap:wrap;gap:4px}
+.areas span{font-size:11.5px;font-weight:900;border:2px solid var(--rule);border-radius:999px;padding:0 8px;color:var(--ink2)}
+.reg .rf{padding:8px 16px 12px;display:flex;align-items:center;gap:10px}
+.reg .rf .tr{flex:1;height:10px;border:2px solid var(--line);border-radius:999px;background:var(--bg2);overflow:hidden}
+.reg .rf .tr i{display:block;height:100%;background:var(--rc)}
+.reg .rf em{font-style:normal;font-size:12px;font-weight:900;color:var(--ink2);white-space:nowrap}
+.reg .go{font:400 14px var(--f-disp);background:var(--accent);color:#fff;border:2.5px solid var(--line);border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 var(--line);white-space:nowrap}
+
+/* 全国の地図 */
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mapcard{padding:16px 18px;display:grid;gap:6px;text-decoration:none}
+.mapcard h3{font-size:19px}
+.mapcard p{margin:0;font-size:13px;color:var(--ink2);font-weight:700}
+.mapcard .go{justify-self:start;margin-top:4px;font:400 14px var(--f-disp);background:var(--gold);color:#27335C;border:2.5px solid var(--line);border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 var(--line)}
+
+/* これから */
+.soon{padding:14px 18px;display:grid;gap:10px}
+.soon p{margin:0;font-size:13.5px;color:var(--ink2);font-weight:700}
+.soonlist{display:flex;flex-wrap:wrap;gap:8px}
+.soonlist a{text-decoration:none;border:2.5px dashed var(--ink3);border-radius:14px;padding:6px 12px;font-weight:900;display:grid;line-height:1.35}
+.soonlist a small{font-size:11.5px;color:var(--ink2)}
+.soonlist a:hover{border-color:var(--accent)}
+
+footer{margin-top:34px;font-size:12px;color:var(--ink2);display:grid;gap:6px}
+footer a{color:var(--accent2);font-weight:700}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker"><em>名前は仮</em>土木と建築の散歩プロジェクト</div>
+    <h1>ドボク散歩<small>全国の橋・ダム・駅舎・城・建築を、歩いて集める。</small></h1>
+    <p>地方ごとの散歩マップを開いて、名所の近くで写真を撮ると「発見」。撮るほど解説が深くなり、エリアを制覇すると称号がもらえます。北海道から沖縄まで<b id="nreg">11</b>の地方、<b id="total">—</b>か所。</p>
+    <div class="steps">
+      <div class="step card"><b><i>1</i>地方を選ぶ</b><span>下の地方カードから。近くにない地方も地図で眺められます。</span></div>
+      <div class="step card"><b><i>2</i>歩いて撮る</b><span>名所の150m以内で撮ると「現地で発見」。経験値が多めにたまります。</span></div>
+      <div class="step card"><b><i>3</i>図鑑を埋める</b><span>写真は自分の端末の中だけに保存。このページで全国の記録をまとめて見られます。</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-me">
+    <div class="sh"><h2 id="h-me">わたしの全国記録</h2><span>この端末で撮った写真から数えています</span></div>
+    <div class="me card">
+      <div class="me-top"><div class="big"><span id="mefound">0</span><small>/ <span id="metotal">—</span> か所 発見</small></div><div class="me-msg" id="memsg">まだ発見はありません。気になる地方から歩いてみましょう。</div></div>
+      <div class="bars" id="mebars"></div>
+      <div class="recent" id="recent" hidden></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-reg">
+    <div class="sh"><h2 id="h-reg">地方版の散歩マップ</h2><span>エリアの詳しい地図と、写真を集めるアプリ</span></div>
+    <div class="regions" id="regions"></div>
+  </section>
+
+  <section aria-labelledby="h-map">
+    <div class="sh"><h2 id="h-map">全国の地図で見る</h2></div>
+    <div class="maps">
+      <a class="mapcard card" href="../matome/"><h3>全国まとめマップ</h3><p>全地方の名所をひとつの地図に。名前で探して、そのまま地方版のアプリで開けます。</p><span class="go">地図を開く</span></a>
+      <a class="mapcard card" href="../zenkoku-sanpo/"><h3>全国 土木散歩</h3><p>北海道から沖縄まで47都道府県の代表的な土木361か所を、一つのアプリで。</p><span class="go">アプリを開く</span></a>
+      <a class="mapcard card" href="../dam/"><h3>全国ダムマップ</h3><p>2,749基のダムを型式・堤高・完成年で絞り込み。</p><span class="go">地図を開く</span></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-req">
+    <div class="sh"><h2 id="h-req">載せてほしい場所</h2></div>
+    <div class="soon card">
+      <p>地方版は北海道から沖縄までそろいました。まだ載っていない橋や建物、歩いてみたい街があれば <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml" target="_blank" rel="noopener">追加をリクエスト</a>（GitHubのアカウントが必要です）。位置は国土地理院の地図の注記などで確かめていますが、ずれている場所は <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-fix.yml" target="_blank" rel="noopener">修正をリクエスト</a> から教えてください。</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>写真と発見の記録は、開いた端末のブラウザの中にだけ保存されます。見学できる日時は施設の公式情報を確認してください。</span>
+    <span><a href="../">土木建築魅力マップのトップへ</a></span>
+  </footer>
+</div>
+<script src="../matome/data.js?v=20261225c"></script>
+<script>
+const M=MATOME,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const INFO={
+  hokkaido:{db:"hokkaido-sanpo",lede:"札幌・小樽・函館から旭川、十勝、根室まで。開拓使の洋風建築と、寒さに負けない港や橋。"},
+  tohoku:{db:"tohoku-sanpo",lede:"仙台・弘前・盛岡・会津若松。城下町の洋館と前川建築、三陸の港と防潮堤、山あいのダム。"},
+  tokyo:{db:"tokyo-sanpo",lede:"丸の内・隅田川・上野・湾岸など都心8エリア。橋は身近な道路橋まで、建築・公園も。"},
+  kanto:{db:"kanto-sanpo",lede:"横浜・鎌倉・川越・日光。開港の港、古都の寺社、富岡製糸場、首都圏を支えるダムと放水路。"},
+  hokuriku:{db:"hokuriku-sanpo",lede:"新潟・富山・石川・福井。黒部のダムや砂防、金沢の城と茶屋街、信濃川の橋など土木多め。"},
+  tokai:{db:"tokai-sanpo",lede:"名古屋・犬山・松本・高山。帝冠様式の庁舎、木曽三川の治水、宿場町と巨大ダム。"},
+  kansai:{db:"kansai-sanpo",lede:"大阪・京都・神戸・奈良。水の都の橋、琵琶湖疏水、城と寺社、近代建築。"},
+  chugoku:{db:"chugoku-sanpo",lede:"広島・岡山・倉敷・松江・萩。平和記念公園、白壁の町並み、城下町、瀬戸内の港と橋。"},
+  shikoku:{db:"shikoku-sanpo",lede:"松山・高知・高松。道後温泉と路面電車、沈下橋とかずら橋、瀬戸内のアートの島。"},
+  kyushu:{db:"kyushu-sanpo",lede:"門司港・小倉・八幡から福岡、長崎、熊本まで。港と鉄と石の土木。"},
+  okinawa:{db:"okinawa-sanpo",lede:"首里城とグスク、戦後復興の那覇、海を渡る橋、宮古・石垣の島々。"}
+};
+const total=M.spots.length;
+$("#total").textContent=total.toLocaleString();$("#nreg").textContent=M.regions.length;$("#metotal").textContent=total.toLocaleString();
+const cnt={},nameOf={};M.spots.forEach(s=>{cnt[s[0]]=(cnt[s[0]]||0)+1;nameOf[s[0]+"/"+s[1]]=s[2]});
+function renderRegions(found){
+  $("#regions").innerHTML=M.regions.map(r=>{const n=cnt[r.key]||0,f=(found[r.key]||[]).length;
+    return '<a class="reg card" style="--rc:var(--r-'+r.key+')" href="'+esc(r.url.replace("../","../"))+'">'+
+      '<div class="rh"><h3>'+esc(r.title)+'</h3><b>'+n+'<small>か所</small></b></div>'+
+      '<div class="rb"><p>'+esc(INFO[r.key].lede)+'</p><div class="areas">'+r.areas.map(a=>'<span>'+esc(a.title)+'</span>').join("")+'</div></div>'+
+      '<div class="rf"><span class="tr"><i style="width:'+(n?f/n*100:0)+'%"></i></span><em>'+f+' 発見</em><span class="go">ひらく</span></div></a>'}).join("");
+}
+// 各地方版の写真（同じサイトの IndexedDB）を読むだけ。無いデータベースは作らない
+async function readDB(name){
+  try{
+    if(indexedDB.databases){const l=await indexedDB.databases();if(!l.some(d=>d.name===name))return {}}
+    else return {};
+    const db=await new Promise(res=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);setTimeout(()=>res(null),3000)});
+    if(!db||!db.objectStoreNames.contains("photos")){db&&db.close();return {}}
+    const out=await new Promise(res=>{const o={};try{const rq=db.transaction("photos").objectStore("photos").openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};rq.onerror=()=>res(o)}catch(e){res(o)}});
+    db.close();return out;
+  }catch(e){return {}}
+}
+(async()=>{
+  const found={},pics=[];
+  for(const r of M.regions){
+    const all=await readDB(INFO[r.key].db),ids=new Set();
+    for(const k in all){const base=String(k).replace(/_\d+$/,"");if(!nameOf[r.key+"/"+base])continue;ids.add(base);
+      const v=all[k]||{},b=v.blob||(v.buf?new Blob([v.buf],{type:v.type||"image/jpeg"}):null);
+      if(b&&!/_\d+$/.test(k))pics.push({r,id:base,at:v.at||0,b})}
+    if(r.key==="tokyo"){try{const mk=JSON.parse(localStorage.getItem("sanpo-marks")||"{}");for(const k in mk){const base=k.replace(/_\d+$/,"");if(nameOf["tokyo/"+base])ids.add(base)}}catch(e){}}
+    found[r.key]=[...ids];
+  }
+  renderRegions(found);
+  const f=Object.values(found).reduce((a,x)=>a+x.length,0),started=M.regions.filter(r=>found[r.key].length).length;
+  $("#mefound").textContent=f;
+  if(f)$("#memsg").textContent=started+" 地方で発見。"+(started<M.regions.length?"まだ発見のない地方は "+(M.regions.length-started)+" 地方。":"すべての地方で発見しています。");
+  $("#mebars").innerHTML=M.regions.map(r=>{const n=cnt[r.key]||0,x=found[r.key].length;return '<div class="bar"><span>'+esc(r.title)+'</span><span class="tr"><i style="width:'+(n?x/n*100:0)+'%;background:var(--r-'+r.key+')"></i></span><em>'+x+' / '+n+'</em></div>'}).join("");
+  pics.sort((a,b)=>b.at-a.at);
+  if(pics.length){const el=$("#recent");el.hidden=false;
+    el.innerHTML=pics.slice(0,12).map(p=>'<a href="'+esc(p.r.url)+'?spot='+esc(p.id)+'"><img alt="" src="'+URL.createObjectURL(p.b)+'"><span>'+esc(nameOf[p.r.key+"/"+p.id])+'<small>'+esc(p.r.title)+'</small></span></a>').join("")}
+})();
+renderRegions({});
+</script>
+</body>
+</html>
