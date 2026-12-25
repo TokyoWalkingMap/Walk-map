@@ -185,7 +185,7 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
     <span><a href="../">土木建築魅力マップのトップへ</a></span>
   </footer>
 </div>
-<script src="share.js?v=20261225s"></script>
+<script src="share.js?v=20261225t"></script>
 <script src="../matome/data.js?v=20261225d"></script>
 <script>
 const M=MATOME,$=s=>document.querySelector(s);
@@ -230,7 +230,7 @@ async function readDB(name){
     const all=await readDB(INFO[r.key].db),ids=new Set();
     for(const k in all){const base=String(k).replace(/_\d+$/,"");if(!nameOf[r.key+"/"+base])continue;ids.add(base);
       const v=all[k]||{},b=v.blob||(v.buf?new Blob([v.buf],{type:v.type||"image/jpeg"}):null);
-      if(b&&!/_\d+$/.test(k)){pics.push({r,id:base,at:v.at||0,b});picOf[r.key+"/"+base]={b,near:!!v.near,memo:v.memo||""}}}
+      if(b&&!/_\d+$/.test(k)){pics.push({r,id:base,at:v.at||0,b});picOf[r.key+"/"+base]={b,near:!!v.near,memo:v.memo||"",at:v.at||0}}}
     if(r.key==="tokyo"){try{const mk=JSON.parse(localStorage.getItem("sanpo-marks")||"{}");for(const k in mk){const base=k.replace(/_\d+$/,"");if(nameOf["tokyo/"+base])ids.add(base)}}catch(e){}}
     found[r.key]=[...ids];
   }
@@ -250,7 +250,7 @@ function renderFav(picOf,found){
   favList.forEach(it=>it.photo&&URL.revokeObjectURL(it.photo));favList=[];
   M.regions.forEach(r=>WakuShare.favs(r.key).forEach(id=>{const k=r.key+"/"+id,s=spotOf[k];if(!s)return;const p=picOf[k];
     favList.push({app:r.key,id,name:s[2],cat:s[3],catLabel:M.cats[s[3]]||"",badge:s[12]||"",year:s[4],place:s[5],region:r.title,url:r.url,
-      photo:p?URL.createObjectURL(p.b):null,found:!!p||(found[r.key]||[]).includes(id),near:!!(p&&p.near),memo:p?p.memo:"",lede:s[10]||""})}));
+      photo:p?URL.createObjectURL(p.b):null,found:!!p||(found[r.key]||[]).includes(id),near:!!(p&&p.near),at:p?p.at:0,memo:p?p.memo:"",lede:s[10]||""})}));
   const has=favList.length>0;$("#favgrid").hidden=!has;$("#favgo").hidden=!has;$("#favempty").hidden=has;
   $("#favgrid").innerHTML=favList.map(it=>'<a href="'+esc(it.url)+'?spot='+esc(it.id)+'" style="--fc:'+(WakuShare.CAT[it.cat]||"#27335C")+'">'+
     (it.photo?'<img alt="" src="'+it.photo+'">':'<svg viewBox="-12 -12 24 24" aria-hidden="true">'+(WakuShare.ICONS[it.cat]||"")+'</svg>')+
