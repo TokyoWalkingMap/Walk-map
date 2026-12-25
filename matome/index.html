@@ -398,8 +398,27 @@ function pinSVG(s,key){const R=17,{cy,d}=dropPath(R),u=purl(key),f=FOUND[key];
   return h+'</g></svg>'}
 function photoDotSVG(key){const u=purl(key),r=11,cid="cd-"+key.replace(/\W/g,"_");
   return '<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="'+(r+3)+'" class="frame" style="fill:var(--gold);stroke:var(--line);stroke-width:2.5"/><clipPath id="'+cid+'"><circle r="'+r+'"/></clipPath><image href="'+u+'" x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/></svg>'}
-const DR=z=>Math.max(4.5,Math.min(9,(z-NEAR_Z)*.9+4.5));
+const DR=z=>Math.max(5,Math.min(8,(z-NEAR_Z)*.6+5));
 let dots=[];
+// 主な名所だけを地図に出す。身近な橋（minor）と東京の水門・石碑（s637〜）は地方版アプリで見る（検索で選んだときは出す）
+const idn=id=>+String(id).slice(1);
+const MAIN=M.spots.map(s=>!s[9]&&!(s[0]==="tokyo"&&idn(s[1])>=637));
+// 優先順位：文化財の格 → 地方版での並び（各地方とも代表的な名所が先頭にある）
+const TIER=b=>/国宝|世界遺産|特別史跡|特別名勝/.test(b)?3:/重文|重要文化財|重伝建|重要伝統|史跡|名勝|土木遺産|北海道遺産/.test(b)?2:b?1:0;
+const NREG={};M.spots.forEach(s=>{NREG[s[0]]=Math.max(NREG[s[0]]||0,idn(s[1])+1)});
+const PRI=M.spots.map(s=>TIER(s[12])*40+(1-idn(s[1])/NREG[s[0]])*50+(s[0]==="tokyo"&&idn(s[1])<101?25:0));
+let ORDER=M.spots.map((_,i)=>i).sort((a,b)=>PRI[b]-PRI[a]);
+let FORCE=new Set(),VIS=new Set(),visKey="";
+// 点どうしが重ならないように、優先順位の高い順に置いていく（近づくほど多く出る）
+function thin(){const z=map.getZoom(),big=z>=PIN_Z,k=z+"|"+big+"|"+JSON.stringify(F)+"|"+[...FORCE].join(",")+"|"+Object.keys(FOUND).length;
+  if(k===visKey)return;visKey=k;VIS=new Set();
+  const sp=big?54:34,grid=new Map(),cell=(x,y)=>Math.floor(x/sp)+","+Math.floor(y/sp);
+  const pri=i=>(FORCE.has(i)?2000:0)+(FOUND[M.spots[i][0]+"/"+M.spots[i][1]]?1000:0)+PRI[i];
+  ORDER.slice().sort((a,b)=>pri(b)-pri(a)).forEach(i=>{const s=M.spots[i];
+    if(!FORCE.has(i)&&(!MAIN[i]||!show(s)))return;
+    const p=map.project([s[6],s[7]],z),cx=Math.floor(p.x/sp),cy=Math.floor(p.y/sp);
+    if(!FORCE.has(i))for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=grid.get((cx+a)+","+(cy+b));if(l)for(const q of l){if(Math.hypot(q.x-p.x,(q.y-p.y)*(big?.8:1))<sp)return}}
+    const key=cx+","+cy;(grid.get(key)||grid.set(key,[]).get(key)).push(p);VIS.add(i)})}
 function popupHTML(i){const s=M.spots[i],[rk,id,name,cat,yl,place,,,area,minor,lede,by,badge]=s,r=REG[rk],key=rk+"/"+id,f=FOUND[key],u=purl(key);
   const year=/^\d{3,4}$/.test(String(yl))?yl+"年":yl;
   return '<div class="pp">'+
@@ -412,7 +431,7 @@ function popupHTML(i){const s=M.spots[i],[rk,id,name,cat,yl,place,,,area,minor,l
     '<span class="psub">'+(f?'発見済み。アプリで2枚目・3枚目に挑戦できます':'アプリで写真を撮ると「発見」になります')+'</span></div>'}
 const POP={className:"gp",maxWidth:262,minWidth:262,autoPanPaddingTopLeft:[12,64],autoPanPaddingBottomRight:[66,12]};
 function buildDots(){dotsL.clearLayers();const line=css("--line");
-  dots=M.spots.map((s,i)=>{const m=L.circleMarker([s[6],s[7]],{radius:DR(8),color:line,weight:s[9]?1.2:2,fillColor:CV(s[3]),fillOpacity:1,minor:!!s[9],bubblingMouseEvents:false});
+  dots=M.spots.map((s,i)=>{const m=L.circleMarker([s[6],s[7]],{radius:DR(8),color:line,weight:2,fillColor:CV(s[3]),fillOpacity:1,bubblingMouseEvents:false});
     m.bindPopup(()=>popupHTML(i),POP);if(HOVER)m.bindTooltip(esc(s[2]),{direction:"top",offset:[0,-6]});return m})}
 const pinCache={};
 const HOVER=matchMedia("(hover:hover)").matches;
@@ -427,19 +446,22 @@ function refresh(){
   $("#map").classList.toggle("small",z<6);
   if(!zone){if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far);declutter();return}
   if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);
+  thin();
   const big=z>=PIN_Z,b=map.getBounds().pad(.25),r=DR(z);
-  // 点
-  dots.forEach((d,i)=>{const s=M.spots[i],key=s[0]+"/"+s[1],vis=show(s)&&!(FOUND[key]&&purl(key))&&!(big&&!s[9]);
-    if(vis){d.setRadius(s[9]?Math.max(3,r*.55):r);if(!dotsL.hasLayer(d))dotsL.addLayer(d)}else if(dotsL.hasLayer(d))dotsL.removeLayer(d)});
-  // 写真の丸（発見した名所、ピン表示でないとき）とピン（画面内だけ）
+  // 点（写真のある発見済みと、ピン表示のときは除く）
+  dots.forEach((d,i)=>{const s=M.spots[i],key=s[0]+"/"+s[1],vis=VIS.has(i)&&!big&&!(FOUND[key]&&purl(key));
+    if(vis){d.setRadius(r);if(!dotsL.hasLayer(d))dotsL.addLayer(d)}else if(dotsL.hasLayer(d))dotsL.removeLayer(d)});
+  // 写真の丸（発見した名所）とピン（画面内だけ）
   const wantP=new Set(),wantPin=new Set();
-  M.spots.forEach((s,i)=>{if(!show(s))return;const key=s[0]+"/"+s[1];
-    if(big&&!s[9]){if(b.contains([s[6],s[7]]))wantPin.add(i)}
+  VIS.forEach(i=>{const s=M.spots[i],key=s[0]+"/"+s[1];
+    if(big){if(b.contains([s[6],s[7]]))wantPin.add(i)}
     else if(FOUND[key]&&purl(key))wantP.add(i)});
   photoL.eachLayer(m=>{if(!wantP.has(m._i))photoL.removeLayer(m)});
   wantP.forEach(i=>{const m=markerFor(i,"ph");m._i=i;if(!photoL.hasLayer(m))photoL.addLayer(m)});
   pinL.eachLayer(m=>{if(!wantPin.has(m._i))pinL.removeLayer(m)});
   wantPin.forEach(i=>{const m=markerFor(i,"pin");m._i=i;if(!pinL.hasLayer(m))pinL.addLayer(m)});
+  const hid=M.spots.reduce((n,s,i)=>n+(MAIN[i]&&show(s)&&!VIS.has(i)?1:0),0);
+  $("#bandS").textContent=hid?"主な名所を表示中・近づくと増えます":"点を押すと名所の情報";
 }
 map.on("zoomend moveend",refresh);
 
@@ -452,7 +474,7 @@ function renderPanel(){
   const p=$("#panel");
   if(cur==="all"){
     const tot=Object.keys(FOUND).length;
-    p.innerHTML='<div class="panel-h"><b>地方ごとの散歩アプリ</b><p>地方を押すと地図が近づきます。アプリでは名所の近くで写真を撮ると「発見」になり、エリアを制覇すると称号がもらえます。'+(tot?'この端末では '+tot+' か所を発見しています。':'')+'</p></div>'+
+    p.innerHTML='<div class="panel-h"><b>地方ごとの散歩アプリ</b><p>地図には各地方の主な名所を、重ならないように選んで出しています（近づくと増えます）。身近な橋などは地方版アプリで見られます。アプリでは名所の近くで写真を撮ると「発見」になり、エリアを制覇すると称号がもらえます。'+(tot?'この端末では '+tot+' か所を発見しています。':'')+'</p></div>'+
       M.regions.map(r=>{const f=foundIn(r.key);return '<button class="rrow" data-k="'+r.key+'"><span class="rt"><b>'+esc(r.title)+'</b><small>'+r.areas.map(a=>esc(a.title)).join("・")+'</small><span class="tr"><i style="width:'+(r.count?f/r.count*100:0)+'%"></i></span></span><em>'+f+' / '+r.count+'</em></button>'}).join("");
     return}
   const r=REG[cur],f=foundIn(cur);
@@ -466,7 +488,7 @@ function renderPanel(){
     '<p style="margin:12px 0 0;text-align:center"><button class="back" data-k="all">全国にもどる</button></p></div>'}
 function go(k,fit=true){cur=k;renderChips();renderPanel();
   $("#bandT").textContent=k==="all"?"全国":(SHORT[k]||REG[k].title);
-  $("#bandS").textContent=k==="all"?"地方を押すと近づきます":"点を押すと名所の情報";
+  $("#bandS").textContent=k==="all"?"地方を押すと近づきます":"主な名所を表示中・近づくと増えます";
   if(!fit)return;
   if(k==="all")map.fitBounds(L.latLngBounds(M.regions.flatMap(r=>[[r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]])),{padding:[12,12]});
   else map.fitBounds(RB(REG[k]),{padding:[8,8]});
@@ -508,8 +530,8 @@ function search(){const ws=q.value.split(/[\s　]+/).map(norm).filter(Boolean);i
 function pick(k){const i=hits[k];if(i==null)return;res.hidden=true;q.blur();const s=M.spots[i];
   if(!show(s)){F={cats:Object.keys(M.cats),found:"all"};renderFilter()}
   const rk=s[0];if(cur!==rk)go(rk,false);
-  map.setView([s[6],s[7]],15);
-  setTimeout(()=>{refresh();const key=s[0]+"/"+s[1],m=pinCache["pin"+i]||(FOUND[key]&&pinCache["ph"+i])||dots[i];if(s[9])dots[i].openPopup();else if(m)m.openPopup()},400);
+  FORCE=new Set([i]);map.setView([s[6],s[7]],15);
+  setTimeout(()=>{refresh();const m=pinCache["pin"+i]||dots[i];if(m)m.openPopup()},400);
   if(innerWidth<900)$(".mapbox").scrollIntoView({block:"center",behavior:"smooth"})}
 q.addEventListener("input",search);
 q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;hc=(hc+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;res.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("cur",k===hc))}else if(e.key==="Enter"){e.preventDefault();if(hc>=0)pick(hc)}else if(e.key==="Escape")res.hidden=true});
