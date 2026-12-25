@@ -33,9 +33,9 @@
   function toggleFav(app,id){return setFav(app,id,!isFav(app,id))}
 
   /* ---------- 描画の道具 ---------- */
-  // 共有画像は落ち着いた雑誌風（角ゴシック・細い罫線・写真が主役）。アプリ本体の丸ゴシック・ゲーム調とは分けている
+  // 共有画像は写真が主役の、癖のない明るいデザイン（角ゴシック・白いカード）。アプリ本体の丸ゴシック・ゲーム調とは分けている
   const KAKU='"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
-  const P={paper:"#F4F2ED",ink:"#1C2230",sub:"#6A707C",rule:"#1C2230",faint:"#D9D5CC",blue:"#1F3550"};
+  const P={paper:"#F7F6F2",ink:"#1F2633",sub:"#6B7280",heart:"#F0506E"};
   let fontCSS=null;
   function fontSheet(){if(fontCSS)return fontCSS;fontCSS=new Promise(res=>{try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap";l.onload=()=>res();l.onerror=()=>res();document.head.appendChild(l);setTimeout(res,3000)}catch(e){res()}});return fontCSS}
   fontSheet();
@@ -62,55 +62,59 @@
     if(out.join("").length<t.length&&out.length){let l=out[out.length-1];while(l&&x.measureText(l+"…").width>maxW)l=l.slice(0,-1);out[out.length-1]=l+"…"}
     return out}
   function fit(x,t,weight,size,min,maxW,maxL){let s=size,l;for(;s>=min;s-=2){x.font=weight+" "+s+"px "+KAKU;l=lines(x,t,maxW,maxL);if(!/…$/.test(l[l.length-1]||""))break}if(s<min)s=min;x.font=weight+" "+s+"px "+KAKU;return {s,l:lines(x,t,maxW,maxL)}}
-  function spaced(x,t,X,Y,sp,right){const cs=[...t],w=cs.reduce((a,c)=>a+x.measureText(c).width+sp,0)-sp;let cx=right?X-w:X;x.textAlign="left";for(const c of cs){x.fillText(c,cx,Y);cx+=x.measureText(c).width+sp}return w}
   function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();if(/^https?:/.test(src)&&src.indexOf(location.origin)!==0)i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-  function cover(x,img,X,Y,W,H){const s=Math.max(W/img.width,H/img.height),iw=img.width*s,ih=img.height*s;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);x.restore()}
-  // 写真が無い名所：青焼き（設計図）風の方眼に、分類の絵を細い線で
-  function blueprint(x,X,Y,W,H,icon,label){x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.fillStyle=P.blue;x.fillRect(X,Y,W,H);
-    for(let i=0;i*24<=Math.max(W,H);i++){const a=i%5===0?.16:.07;x.strokeStyle="rgba(255,255,255,"+a+")";x.lineWidth=i%5===0?1.6:1;
-      x.beginPath();x.moveTo(X+i*24,Y);x.lineTo(X+i*24,Y+H);x.stroke();x.beginPath();x.moveTo(X,Y+i*24);x.lineTo(X+W,Y+i*24);x.stroke()}
-    const s=Math.min(W,H)/40;drawIcon(x,icon,X+W/2,Y+H/2,s,"rgba(255,255,255,.92)",Math.max(.3,3.2/s),true);
-    if(label){x.fillStyle="rgba(255,255,255,.75)";x.font="700 "+Math.max(18,Math.round(Math.min(W,H)/36))+"px "+KAKU;x.textBaseline="alphabetic";spaced(x,label,X+Math.min(W,H)/22,Y+H-Math.min(W,H)/22,3)}
-    x.restore()}
+  function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+  function cover(x,img,X,Y,W,H,R){const s=Math.max(W/img.width,H/img.height),iw=img.width*s,ih=img.height*s;x.save();R?rr(x,X,Y,W,H,R):(x.beginPath(),x.rect(X,Y,W,H));x.clip();x.drawImage(img,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);x.restore()}
+  function mix(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(v+(255-v)*t);return "rgb("+f(r)+","+f(g)+","+f(b)+")"}
+  // 写真が無い名所：分類の色のやわらかいグラデーションに、分類の絵
+  function art(x,X,Y,W,H,R,col,icon,iy){x.save();R?rr(x,X,Y,W,H,R):(x.beginPath(),x.rect(X,Y,W,H));x.clip();
+    const g=x.createLinearGradient(X,Y,X+W*.4,Y+H);g.addColorStop(0,mix(col,.62));g.addColorStop(1,mix(col,.08));x.fillStyle=g;x.fillRect(X,Y,W,H);
+    x.globalAlpha=.12;x.fillStyle="#fff";x.beginPath();x.arc(X+W*.85,Y+H*.12,Math.min(W,H)*.42,0,Math.PI*2);x.fill();x.beginPath();x.arc(X+W*.1,Y+H*.95,Math.min(W,H)*.32,0,Math.PI*2);x.fill();x.globalAlpha=1;
+    drawIcon(x,icon,X+W/2,iy!=null?iy:Y+H/2,Math.min(W,H)/50,"rgba(255,255,255,.95)",1.25);x.restore()}
+  function heart(x,cx,cy,s,color){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=color;x.beginPath();x.moveTo(0,8);x.bezierCurveTo(-10,1,-10,-8,-5,-8.5);x.bezierCurveTo(-2.5,-8.8,-.6,-7,0,-5);x.bezierCurveTo(.6,-7,2.5,-8.8,5,-8.5);x.bezierCurveTo(10,-8,10,1,0,8);x.fill();x.restore()}
+  function pin(x,cx,cy,s,color){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=color;x.beginPath();x.moveTo(0,10);x.bezierCurveTo(-4,5,-7,1.5,-7,-2.5);x.arc(0,-2.5,7,Math.PI,0);x.bezierCurveTo(7,1.5,4,5,0,10);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(0,-2.6,2.6,0,Math.PI*2);x.fill();x.restore()}
   function fmtDate(t){if(!t)return "";const d=new Date(t);return isNaN(d)?"":d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")}
-  function hr(x,X,Y,W,w){x.fillStyle=P.rule;x.fillRect(X,Y,W,w||2)}
-  function header(x,W,M,y,title,right){x.fillStyle=P.ink;x.textBaseline="alphabetic";x.font="700 30px "+KAKU;spaced(x,title,M,y,7);
-    x.font="500 26px "+KAKU;x.fillStyle=P.sub;x.textAlign="left";x.fillText(LAB,M,y+44);
-    if(right){x.font="700 26px "+KAKU;x.fillStyle=P.ink;x.textAlign="right";x.fillText(right,W-M,y+44)}
-    hr(x,M,y+72,W-M*2,3)}
-  function footer(x,W,M,y){hr(x,M,y,W-M*2,2);x.textBaseline="alphabetic";x.fillStyle=P.ink;x.font="900 30px "+KAKU;x.textAlign="left";x.fillText(NAME,M,y+56);
-    x.fillStyle=P.sub;x.font="500 24px "+KAKU;x.textAlign="right";x.fillText("tokyowalkingmap.github.io/Walk-map",W-M,y+55)}
+  function shade(x,Y0,Y1,a0,a1){const g=x.createLinearGradient(0,Y0,0,Y1);g.addColorStop(0,"rgba(0,0,0,"+a0+")");g.addColorStop(1,"rgba(0,0,0,"+a1+")");x.fillStyle=g;x.fillRect(0,Y0,1080,Y1-Y0)}
+  function label(x,M,y,h,fs){x.font="700 "+fs+"px "+KAKU;const t=LAB,w=x.measureText(t).width+h*1.55;x.save();x.shadowColor="rgba(0,0,0,.18)";x.shadowBlur=18;x.shadowOffsetY=4;x.fillStyle="rgba(255,255,255,.94)";rr(x,M,y,w,h,h/2);x.fill();x.restore();
+    heart(x,M+h*.52,y+h/2+1,h/36,P.heart);x.fillStyle=P.ink;x.textAlign="left";x.textBaseline="middle";x.fillText(t,M+h*.95,y+h/2+2)}
+  function brand(x,W,y,light,small){x.textAlign="center";x.textBaseline="alphabetic";x.save();if(light){x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=12}
+    x.fillStyle=light?"#fff":P.ink;x.font="700 "+(small?30:34)+"px "+KAKU;x.fillText(NAME,W/2,y);x.fillStyle=light?"rgba(255,255,255,.88)":P.sub;x.font="500 "+(small?22:24)+"px "+KAKU;x.fillText("tokyowalkingmap.github.io/Walk-map",W/2,y+(small?36:42));x.restore()}
   function toBlob(cv){return new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",.92)}catch(e){rej(e)}})}
   const canvas=(W,H)=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;return cv};
 
-  /* ---------- 1か所のカード ---------- */
+  /* ---------- 1か所のカード（写真を画面いっぱいに、白いカードに名前と場所） ---------- */
   async function spotCard(o,fmt,noPhoto){
     await fonts(o.name+o.catLabel+(o.badge||"")+o.year+o.place+o.region+(o.memo||"")+(o.lede||""));
-    const story=fmt!=="post",W=1080,H=story?1920:1350,M=72,cv=canvas(W,H),x=cv.getContext("2d"),col=o.color||CAT[o.cat]||P.ink,icon=o.icon||ICONS[o.cat];
-    x.fillStyle=P.paper;x.fillRect(0,0,W,H);
-    const hy=story?112:78;header(x,W,M,hy,"MY FAVORITE SPOT",o.region||"");
-    // 写真（無ければ青焼き）
-    const pY=hy+(story?118:108),pH=story?1020:650,pW=W-M*2;
+    const story=fmt!=="post",W=1080,H=story?1920:1350,M=story?60:52,cv=canvas(W,H),x=cv.getContext("2d"),col=o.color||CAT[o.cat]||P.ink,icon=o.icon||ICONS[o.cat];
     const img=noPhoto?null:await loadImg(o.photo);
-    if(img)cover(x,img,M,pY,pW,pH);else blueprint(x,M,pY,pW,pH,icon,"");
-    // 写真の下の小さな説明
-    x.textBaseline="alphabetic";x.font="500 24px "+KAKU;x.fillStyle=P.sub;x.textAlign="left";
-    const cap=img?[fmtDate(o.at),o.near?"現地で撮影":"記録"].filter(Boolean).join("　"):(o.found?"発見済み":"いつか行きたい場所");
-    x.fillText(cap,M,pY+pH+40);
-    if(o.badge){x.font="700 24px "+KAKU;x.textAlign="right";x.fillStyle=P.ink;const bw=x.measureText(o.badge).width;x.fillText(o.badge,W-M-14,pY+pH+40);x.strokeStyle=P.ink;x.lineWidth=2;x.strokeRect(W-M-bw-28,pY+pH+11,bw+28,40)}
-    // 分類
-    let y=pY+pH+(story?118:100);
-    x.fillStyle=col;x.fillRect(M,y-22,22,22);x.font="700 28px "+KAKU;x.fillStyle=P.ink;x.textAlign="left";x.fillText(o.catLabel||"",M+36,y);
-    // 名前
-    y+=story?26:20;const nm=fit(x,o.name,"900",story?88:72,44,pW,2),lh=Math.round(nm.s*1.22);x.fillStyle=P.ink;x.textBaseline="top";
-    nm.l.forEach((t,i)=>x.fillText(t,M-4,y+i*lh));y+=nm.l.length*lh+(story?18:12);
-    // 年・場所
-    x.font="500 30px "+KAKU;x.fillStyle=P.sub;const meta=[o.year,o.place].filter(Boolean).join("　/　");if(meta){x.fillText(lines(x,meta,pW,1)[0],M,y);y+=story?66:56}
-    // メモ（無ければ解説の最初の一文）
-    const fy=H-(story?150:118),lh2=story?48:44,room=Math.floor((fy-30-y)/lh2);
-    if(room>0){const memo=!!o.memo,t=memo?o.memo:(o.lede||"");if(t){x.font=(memo?"700":"500")+" "+(story?32:29)+"px "+KAKU;x.fillStyle=memo?P.ink:P.sub;const ls=lines(x,t,pW-34,Math.min(room,story?4:3));
-      if(memo){x.fillStyle=col;x.fillRect(M,y+2,5,ls.length*lh2-12);x.fillStyle=P.ink}ls.forEach((s,i)=>x.fillText(s,M+(memo?30:0),y+i*lh2))}}
-    footer(x,W,M,fy);
+    // 説明のカードの中身を先に測る
+    const CW=W-M*2,pad=story?50:42,TW=CW-pad*2,nameS=story?74:62;
+    const nm=fit(x,o.name,"700",nameS,40,TW,2),nlh=Math.round(nm.s*1.25);
+    x.font="500 "+(story?30:27)+"px "+KAKU;const meta=[o.place,o.year].filter(Boolean).join("・"),metaL=lines(x,meta,TW-40,1);
+    const memo=!!o.memo,txt=memo?o.memo:(o.lede||""),tfs=story?30:27,tlh=Math.round(tfs*1.6);x.font=(memo?"700 ":"500 ")+tfs+"px "+KAKU;const tl=txt?lines(x,txt,TW-(memo?48:0),story?3:2):[];
+    const rowH=story?44:40,cardH=pad+rowH+16+nm.l.length*nlh+(metaL[0]?(story?52:46):0)+(tl.length?16+tl.length*tlh+(memo?32:0):0)+pad-6;
+    const brandH=story?220:150,cardY=H-brandH-cardH;
+    // 背景：写真（無ければ分類の色）
+    if(img)cover(x,img,0,0,W,H);else art(x,0,0,W,H,0,col,icon,cardY*.48+40);
+    if(img){shade(x,0,story?380:300,.32,0)}shade(x,H-(story?560:420),H,0,img?.5:.28);
+    label(x,M,story?96:56,story?76:66,story?31:28);
+    if(o.region){const ly=story?96:56,lh=story?76:66;x.font="700 "+(story?27:24)+"px "+KAKU;const rw=x.measureText(o.region).width+lh*.7;x.save();x.shadowColor="rgba(0,0,0,.18)";x.shadowBlur=18;x.shadowOffsetY=4;x.fillStyle="rgba(255,255,255,.94)";rr(x,W-M-rw,ly,rw,lh,lh/2);x.fill();x.restore();
+      x.fillStyle=P.sub;x.textAlign="center";x.textBaseline="middle";x.fillText(o.region,W-M-rw/2,ly+lh/2+2)}
+    // 白いカード
+    x.save();x.shadowColor="rgba(0,0,0,.22)";x.shadowBlur=40;x.shadowOffsetY=10;x.fillStyle="rgba(255,255,255,.97)";rr(x,M,cardY,CW,cardH,story?40:34);x.fill();x.restore();
+    let y=cardY+pad,L=M+pad;
+    x.textBaseline="middle";x.textAlign="left";x.fillStyle=col;x.beginPath();x.arc(L+10,y+rowH/2,10,0,Math.PI*2);x.fill();
+    x.font="700 "+(story?28:25)+"px "+KAKU;x.fillStyle=P.sub;x.fillText(o.catLabel||"",L+30,y+rowH/2+1);
+    let bx=L+30+x.measureText(o.catLabel||"").width+16;
+    if(o.badge){x.font="700 "+(story?24:22)+"px "+KAKU;const bw=x.measureText(o.badge).width+28;x.fillStyle=mix(col,.85);rr(x,bx,y+rowH/2-19,bw,38,19);x.fill();x.fillStyle=P.ink;x.textAlign="center";x.fillText(o.badge,bx+bw/2,y+rowH/2+1);x.textAlign="left"}
+    const cap=img?[fmtDate(o.at),o.near?"現地で撮影":""].filter(Boolean).join(" "):(o.found?"発見済み":"いつか行きたい");
+    if(cap){x.font="500 "+(story?24:22)+"px "+KAKU;x.fillStyle=P.sub;x.textAlign="right";x.fillText(cap,M+CW-pad,y+rowH/2+1);x.textAlign="left"}
+    y+=rowH+16;x.textBaseline="top";x.font="700 "+nm.s+"px "+KAKU;x.fillStyle=P.ink;nm.l.forEach((t,i)=>x.fillText(t,L-2,y+i*nlh));y+=nm.l.length*nlh;
+    if(metaL[0]){pin(x,L+12,y+(story?26:23),story?1.6:1.45,col);x.font="500 "+(story?30:27)+"px "+KAKU;x.fillStyle=P.sub;x.textBaseline="middle";x.fillText(metaL[0],L+38,y+(story?26:23)+1);y+=story?52:46}
+    if(tl.length){y+=16;x.textBaseline="top";
+      if(memo){x.fillStyle="#F3F4F7";rr(x,L,y,TW,tl.length*tlh+32,22);x.fill();x.fillStyle=P.ink;x.font="700 "+tfs+"px "+KAKU;tl.forEach((t,i)=>x.fillText(t,L+24,y+16+i*tlh+4))}
+      else{x.fillStyle=P.sub;x.font="500 "+tfs+"px "+KAKU;tl.forEach((t,i)=>x.fillText(t,L,y+i*tlh))}}
+    brand(x,W,H-(story?130:86),true,!story);
     try{return await toBlob(cv)}catch(e){if(!noPhoto&&o.photo)return spotCard(o,fmt,true);throw e}}
 
   /* ---------- お気に入りのまとめ（入口ページ） ---------- */
@@ -118,19 +122,21 @@
     if(items.length===1)return spotCard(items[0],fmt,noPhoto);
     const story=fmt!=="post",n=Math.min(items.length,story?6:4),show=items.slice(0,n);
     await fonts(show.map(i=>i.name+i.region).join(""));
-    const W=1080,H=story?1920:1350,M=72,cv=canvas(W,H),x=cv.getContext("2d");
+    const W=1080,H=story?1920:1350,M=story?64:56,cv=canvas(W,H),x=cv.getContext("2d");
     x.fillStyle=P.paper;x.fillRect(0,0,W,H);
-    const hy=story?112:78;header(x,W,M,hy,"MY FAVORITE SPOTS",items.length+" か所");
-    const rows=Math.ceil(n/2),gap=28,tw=(W-M*2-gap)/2,textH=story?96:84,top=hy+(story?118:108),fy=H-(story?150:118),avail=fy-40-top,
-      ih=Math.min(tw*1.25,(avail-gap*(rows-1))/rows-textH),rowH=ih+textH,gY=top+Math.max(0,(avail-(rows*rowH+gap*(rows-1)))/2);
-    for(let i=0;i<n;i++){const it=show[i],cx=M+(i%2)*(tw+gap),cy=gY+Math.floor(i/2)*(rowH+gap),img=noPhoto?null:await loadImg(it.photo);
-      if(img)cover(x,img,cx,cy,tw,ih);else blueprint(x,cx,cy,tw,ih,it.icon||ICONS[it.cat],"");
-      x.textBaseline="alphabetic";x.textAlign="left";
-      x.fillStyle=it.color||CAT[it.cat]||P.ink;x.fillRect(cx,cy+ih+22,16,16);
-      x.font="700 22px "+KAKU;x.fillStyle=P.sub;x.fillText(String(i+1).padStart(2,"0")+"　"+(it.region||""),cx+28,cy+ih+40);
-      const f=fit(x,it.name,"900",story?36:32,24,tw,1);x.fillStyle=P.ink;x.fillText(f.l[0]||"",cx-1,cy+ih+(story?84:76))}
-    if(items.length>n){x.font="700 26px "+KAKU;x.fillStyle=P.sub;x.textAlign="right";x.textBaseline="alphabetic";x.fillText("ほか "+(items.length-n)+" か所",W-M,fy-22)}
-    footer(x,W,M,fy);
+    // 見出し
+    const ty=story?150:92;heart(x,W/2,ty-(story?62:50),story?3.2:2.7,P.heart);
+    x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=P.ink;x.font="700 "+(story?56:48)+"px "+KAKU;x.fillText(LAB,W/2,ty+(story?24:18));
+    x.font="500 "+(story?28:25)+"px "+KAKU;x.fillStyle=P.sub;x.fillText(items.length+" か所",W/2,ty+(story?74:62));
+    const rows=Math.ceil(n/2),gap=story?32:28,tw=(W-M*2-gap)/2,textH=story?92:82,top=ty+(story?126:104),bottom=H-(story?190:130),avail=bottom-top,
+      ih=Math.min(tw*1.2,(avail-gap*(rows-1))/rows-textH),rowH=ih+textH,gY=top+Math.max(0,(avail-(rows*rowH+gap*(rows-1)))/2);
+    for(let i=0;i<n;i++){const it=show[i],cx=M+(i%2)*(tw+gap),cy=gY+Math.floor(i/2)*(rowH+gap),col=it.color||CAT[it.cat]||P.ink,img=noPhoto?null:await loadImg(it.photo);
+      x.save();x.shadowColor="rgba(0,0,0,.14)";x.shadowBlur=24;x.shadowOffsetY=6;x.fillStyle="#fff";rr(x,cx,cy,tw,ih,28);x.fill();x.restore();
+      if(img)cover(x,img,cx,cy,tw,ih,28);else art(x,cx,cy,tw,ih,28,col,it.icon||ICONS[it.cat]);
+      x.textAlign="left";x.textBaseline="alphabetic";const f=fit(x,it.name,"700",story?34:30,22,tw-8,1);x.fillStyle=P.ink;x.fillText(f.l[0]||"",cx+4,cy+ih+(story?50:44));
+      x.fillStyle=col;x.beginPath();x.arc(cx+12,cy+ih+(story?78:70),7,0,Math.PI*2);x.fill();x.font="500 "+(story?24:22)+"px "+KAKU;x.fillStyle=P.sub;x.fillText((it.region||"")+(it.catLabel?"・"+it.catLabel.replace(/（.*）/,""):""),cx+28,cy+ih+(story?86:78))}
+    if(items.length>n){x.font="700 26px "+KAKU;x.fillStyle=P.sub;x.textAlign="center";x.textBaseline="alphabetic";x.fillText("ほか "+(items.length-n)+" か所",W/2,bottom+10)}
+    brand(x,W,H-(story?110:66),false,!story);
     try{return await toBlob(cv)}catch(e){if(!noPhoto)return listCard(items,fmt,true);throw e}}
 
   /* ---------- 共有の画面 ---------- */
