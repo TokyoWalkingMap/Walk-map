@@ -131,6 +131,17 @@ a{color:inherit}
 .pinx .chkm{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pinx .chk.off+.chkm{stroke:var(--line)}
 .pinx:hover .in{transform:translateY(-3px)}
+.bdg svg{position:absolute;left:-14px;top:-14px;width:28px;height:28px;overflow:visible;cursor:pointer;filter:drop-shadow(0 2px 0 var(--line))}
+.bdg .b{stroke:var(--line);stroke-width:2.2}
+.bdg .chk{fill:var(--ok);stroke:var(--line);stroke-width:1.8}.bdg .chkm{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bdg:hover svg{transform:scale(1.15)}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;padding:12px 14px 14px;border-top:2.5px dashed var(--rule)}
+.legend h3{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;min-width:0}
+.legend span b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend .mi{width:24px;height:24px;border-width:2px}.legend .mi svg{width:18px;height:18px}
+.legend small{margin-left:auto;color:var(--ink2);font-size:11px}
+.ptag small{margin-left:6px;font-size:11px;color:var(--ink3)}
 .phdot svg{position:absolute;left:-16px;top:-16px;width:32px;height:32px;overflow:visible;cursor:pointer}
 .me-mk svg{position:absolute;left:-32px;top:-40px;width:64px;height:64px;overflow:visible}
 .me-mk .halo{fill:color-mix(in srgb,var(--me) 26%,transparent);stroke:var(--me);stroke-width:2;animation:ping 2s ease-out infinite;transform-origin:0 0}
@@ -242,7 +253,7 @@ a{color:inherit}
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js?v=20261225c"></script>
+<script src="data.js?v=20261225d"></script>
 <script>
 const M=MATOME,$=s=>document.querySelector(s);
 const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
@@ -266,7 +277,37 @@ const ICONS={
   post:'<path class="ic" d="M-5,8V-8.5H2V8M2,-3H7V8M-8,8H9M-1.5,-5v.01M-1.5,-1.5v.01M-1.5,2v.01"/>',
   park:'<circle class="ic f" cx="-3" cy="-2" r="4.6"/><circle class="ic f" cx="3.2" cy="-3.2" r="4.2"/><path class="ic" d="M0,1V8.5M-7.5,8.5H7.5"/>'
 };
-const miHTML=c=>'<span class="mi" style="background:var(--c-'+c+')"><svg viewBox="-12 -12 24 24" aria-hidden="true">'+(ICONS[c]||"")+'</svg></span>';
+// 構造物の種類ごとの絵（data.js の13番目。色は分類、絵は種類）
+const KI={
+  bridge:'<path class="ic" d="M-9.5,-2H9.5M-9.5,1.5H9.5M-5,1.5V8M5,1.5V8"/>',
+  arch:ICONS.bridge,
+  susp:'<path class="ic" d="M-10,3.5H10M-5,8V-8.5M5,8V-8.5M-10,0Q-7.5,-5 -5,-8.5Q0,-1.5 5,-8.5Q7.5,-5 10,0"/>',
+  truss:'<path class="ic" d="M-9.5,4.5H9.5M-6.5,-4H6.5M-9.5,4.5L-6.5,-4L-3,4.5L0,-4L3,4.5L6.5,-4L9.5,4.5"/>',
+  tunnel:'<path class="ic" d="M-9,8.5V0A9,9 0 0 1 9,0V8.5M-4.5,8.5V1.5A4.5,4.5 0 0 1 4.5,1.5V8.5M-10.5,8.5H10.5"/>',
+  railway:ICONS.rail,
+  road:'<path class="ic" d="M-3,-8.5L-8,8.5M3,-8.5L8,8.5M0,-7.5v2.5M0,-1.5v3M0,5v3.5"/>',
+  dam:'<path class="ic" d="M-2.5,-8H3.5L8,8.5H-6.5ZM-11,-3.5H-4.5M-11,0.5H-5.5"/>',
+  gate:'<path class="ic" d="M-8,8.5V-8.5M8,8.5V-8.5M-9.5,-8.5H9.5M-5,-4.5H5V3H-5ZM-10.5,8.5H10.5"/>',
+  canal:'<path class="ic" d="M-9.5,-3.5q2.4,-3 4.75,0t4.75,0t4.75,0t4.75,0M-9.5,3.5q2.4,-3 4.75,0t4.75,0t4.75,0t4.75,0"/>',
+  water:ICONS.water,port:ICONS.port,
+  light:'<path class="ic" d="M-3.5,8.5L-2,-3H2L3.5,8.5ZM-2.5,-3V-6.5H2.5V-3M-3.5,-6.5L0,-9.5L3.5,-6.5M-5.5,-5H-9.5M5.5,-5H9.5"/>',
+  airport:'<path class="ic f" d="M0,-9.5C1.1,-9.5 1.6,-8.5 1.6,-7V-2.3L9.5,2.2V4.5L1.6,2V5.8L4.2,7.8V9.6L0,8.6L-4.2,9.6V7.8L-1.6,5.8V2L-9.5,4.5V2.2L-1.6,-2.3V-7C-1.6,-8.5 -1.1,-9.5 0,-9.5Z"/>',
+  castle:'<path class="ic" d="M-7.5,8.5V1.5H7.5V8.5M-5,1.5V-3H5V1.5M-2.5,-3V-7H2.5V-3M-9.5,1.5H9.5M-7,-3H7M-4,-7H4M-1.5,8.5V5H1.5V8.5"/>',
+  tower:ICONS.tower,
+  pagoda:'<path class="ic" d="M0,-10.5V-7.5M-5,-7.5H5M-3.2,-7.5V-4.5M3.2,-7.5V-4.5M-7,-4.5H7M-4.6,-4.5V-1M4.6,-4.5V-1M-8.5,-1H8.5M-5.8,-1V3M5.8,-1V3M-10,3H10M-5.8,3V8.5M5.8,3V8.5"/>',
+  shrine:'<path class="ic" d="M-10,-7.5Q0,-10 10,-7.5M-7.5,-4H7.5M-5.5,-7.5V8.5M5.5,-7.5V8.5M0,-4V-8.3"/>',
+  temple:'<path class="ic" d="M-10.5,-1.5Q-6,-2.5 -3.5,-8H3.5Q6,-2.5 10.5,-1.5ZM-7,-1.5V8.5M7,-1.5V8.5M-2.8,8.5V2.5H2.8V8.5M-9,8.5H9"/>',
+  church:'<path class="ic" d="M0,-10.5V-5M-2.2,-8.5H2.2M-6.5,8.5V-0.5L0,-5L6.5,-0.5V8.5ZM-1.8,8.5V4.5H1.8V8.5"/>',
+  industry:'<path class="ic" d="M-9.5,8.5V-1L-4.5,2V-1L0.5,2V-9H4.5V8.5ZM-10.5,8.5H10.5"/>',
+  modern:ICONS.modern,post:ICONS.post,
+  townscape:'<path class="ic" d="M-10,8.5V0L-5.5,-4L-1,0V8.5M-1,8.5V-2.5L4.5,-7L10,-2.5V8.5M-11,8.5H11M-6.8,8.5V4.5H-4.2V8.5M3.2,8.5V3.5H5.8V8.5"/>',
+  park:ICONS.park
+};
+const KL={bridge:"橋",arch:"アーチ橋・石橋",susp:"吊橋・斜張橋",truss:"トラス橋",tunnel:"トンネル",railway:"鉄道・駅",road:"道路・坂",dam:"ダム・堰",gate:"水門・閘門",canal:"運河・用水",water:"治水・上下水道",port:"港・防波堤",light:"灯台",airport:"空港",castle:"城・石垣",tower:"塔・タワー",pagoda:"五重塔など",shrine:"神社",temple:"寺院・古建築",church:"教会",industry:"産業遺産",modern:"近代建築",post:"現代建築",townscape:"町並み",park:"公園・庭園"};
+const kind=s=>KI[s[13]]?s[13]:null;
+const kic=s=>KI[s[13]]||ICONS[s[3]]||"";
+const miHTML=(c,ic)=>'<span class="mi" style="background:var(--c-'+c+')"><svg viewBox="-12 -12 24 24" aria-hidden="true">'+(ic||ICONS[c]||"")+'</svg></span>';
+const miS=s=>miHTML(s[3],kic(s));
 const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
 
 // ---- 地図（国土地理院の淡色地図を、地方版アプリの地図の色に塗り替える） ----
@@ -307,7 +348,7 @@ const ArtTiles=L.GridLayer.extend({
 });
 const map=L.map("map",{preferCanvas:true,zoomControl:false,minZoom:4,maxZoom:18,zoomSnap:.5,worldCopyJump:false}).setView([36.5,137.5],5);
 const tiles=new ArtTiles({maxNativeZoom:18,maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>（淡色地図を加工）'}).addTo(map);
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{palette();tiles.redraw();buildDots();buildFar();refresh()});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{palette();tiles.redraw();buildFar();refresh()});
 
 // ---- この端末の発見（各地方版の IndexedDB を読むだけ。無いデータベースは作らない） ----
 const FOUND={}; // "地方/ID" → {b:Blob|null,near,at}
@@ -393,30 +434,52 @@ function pinSVG(s,key){const R=17,{cy,d}=dropPath(R),u=purl(key),f=FOUND[key];
   if(u){const r=R-4,cid="cp-"+key.replace(/\W/g,"_");
     h+='<path class="frame" d="'+d+'"/><clipPath id="'+cid+'"><circle cx="0" cy="'+S(cy)+'" r="'+r+'"/></clipPath><image href="'+u+'" x="'+(-r)+'" y="'+S(cy-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/><circle class="ph" cx="0" cy="'+S(cy)+'" r="'+r+'"/>'+
       '<circle class="chk'+(f.near?"":" off")+'" cx="'+S(-R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(-R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>'}
-  else h+='<path class="pin" style="fill:var(--c-'+s[3]+')" d="'+d+'"/><ellipse class="shine" cx="'+S(-R*.38)+'" cy="'+S(cy-R*.5)+'" rx="'+S(R*.34)+'" ry="'+S(R*.2)+'" transform="rotate(-35 '+S(-R*.38)+' '+S(cy-R*.5)+')"/><g transform="translate(0,'+S(cy)+')">'+(ICONS[s[3]]||"")+'</g>'+
+  else h+='<path class="pin" style="fill:var(--c-'+s[3]+')" d="'+d+'"/><ellipse class="shine" cx="'+S(-R*.38)+'" cy="'+S(cy-R*.5)+'" rx="'+S(R*.34)+'" ry="'+S(R*.2)+'" transform="rotate(-35 '+S(-R*.38)+' '+S(cy-R*.5)+')"/><g transform="translate(0,'+S(cy)+')">'+kic(s)+'</g>'+
     (f?'<circle class="chk" cx="'+S(R*.78)+'" cy="'+S(cy-R*.7)+'" r="7.5"/><path class="chkm" d="M'+S(R*.78-3.4)+','+S(cy-R*.7)+'l2.5,2.6l4.3,-4.8"/>':'');
   return h+'</g></svg>'}
 function photoDotSVG(key){const u=purl(key),r=11,cid="cd-"+key.replace(/\W/g,"_");
   return '<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="'+(r+3)+'" class="frame" style="fill:var(--gold);stroke:var(--line);stroke-width:2.5"/><clipPath id="'+cid+'"><circle r="'+r+'"/></clipPath><image href="'+u+'" x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/></svg>'}
-const DR=z=>Math.max(4.5,Math.min(9,(z-NEAR_Z)*.9+4.5));
+const DR=z=>Math.max(5,Math.min(8,(z-NEAR_Z)*.6+5));
 let dots=[];
+// 主な名所だけを地図に出す。身近な橋（minor）と東京の水門・石碑（s637〜）は地方版アプリで見る（検索で選んだときは出す）
+const idn=id=>+String(id).slice(1);
+const MAIN=M.spots.map(s=>!s[9]&&!(s[0]==="tokyo"&&idn(s[1])>=637));
+// 優先順位：文化財の格 → 地方版での並び（各地方とも代表的な名所が先頭にある）
+const TIER=b=>/国宝|世界遺産|特別史跡|特別名勝/.test(b)?3:/重文|重要文化財|重伝建|重要伝統|史跡|名勝|土木遺産|北海道遺産/.test(b)?2:b?1:0;
+const NREG={};M.spots.forEach(s=>{NREG[s[0]]=Math.max(NREG[s[0]]||0,idn(s[1])+1)});
+const PRI=M.spots.map(s=>TIER(s[12])*40+(1-idn(s[1])/NREG[s[0]])*50+(s[0]==="tokyo"&&idn(s[1])<101?25:0));
+let ORDER=M.spots.map((_,i)=>i).sort((a,b)=>PRI[b]-PRI[a]);
+let FORCE=new Set(),VIS=new Set(),visKey="";
+// 点どうしが重ならないように、優先順位の高い順に置いていく（近づくほど多く出る）
+function thin(){const z=map.getZoom(),big=z>=PIN_Z,k=z+"|"+big+"|"+JSON.stringify(F)+"|"+[...FORCE].join(",")+"|"+Object.keys(FOUND).length;
+  if(k===visKey)return;visKey=k;VIS=new Set();
+  const sp=big?54:34,grid=new Map(),cell=(x,y)=>Math.floor(x/sp)+","+Math.floor(y/sp);
+  const pri=i=>(FORCE.has(i)?2000:0)+(FOUND[M.spots[i][0]+"/"+M.spots[i][1]]?1000:0)+PRI[i];
+  ORDER.slice().sort((a,b)=>pri(b)-pri(a)).forEach(i=>{const s=M.spots[i];
+    if(!FORCE.has(i)&&(!MAIN[i]||!show(s)))return;
+    const p=map.project([s[6],s[7]],z),cx=Math.floor(p.x/sp),cy=Math.floor(p.y/sp);
+    if(!FORCE.has(i))for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=grid.get((cx+a)+","+(cy+b));if(l)for(const q of l){if(Math.hypot(q.x-p.x,(q.y-p.y)*(big?.8:1))<sp)return}}
+    const key=cx+","+cy;(grid.get(key)||grid.set(key,[]).get(key)).push(p);VIS.add(i)})}
 function popupHTML(i){const s=M.spots[i],[rk,id,name,cat,yl,place,,,area,minor,lede,by,badge]=s,r=REG[rk],key=rk+"/"+id,f=FOUND[key],u=purl(key);
   const year=/^\d{3,4}$/.test(String(yl))?yl+"年":yl;
   return '<div class="pp">'+
     (u?'<div class="pph"><img alt="" src="'+u+'"><span class="stamp'+(f.near?'':' off')+'">'+(f.near?'現地で発見':'記録')+'</span></div>':'')+
-    '<div class="ptag">'+miHTML(cat)+'<span>'+esc(M.cats[cat]||"")+'</span>'+(badge?'<span class="badge">'+esc(badge)+'</span>':'')+'</div>'+
+    '<div class="ptag">'+miS(s)+'<span>'+esc(kind(s)?KL[kind(s)]:M.cats[cat]||"")+(kind(s)?'<small>'+esc(M.cats[cat]||"")+'</small>':'')+'</span>'+(badge?'<span class="badge">'+esc(badge)+'</span>':'')+'</div>'+
     '<b class="pn">'+esc(name)+'</b>'+
     '<dl class="pm">'+(year?'<dt>年</dt><dd>'+esc(year)+'</dd>':'')+'<dt>場所</dt><dd>'+esc(place)+'</dd><dt>地方</dt><dd>'+esc(r.title)+(area?'・'+esc(area)+'エリア':'')+'</dd>'+(by?'<dt>設計など</dt><dd>'+esc(by)+'</dd>':'')+'</dl>'+
     (lede?'<p class="pl">'+esc(lede)+'</p>':'')+
     '<a class="pgo" href="'+esc(r.url)+'?spot='+esc(id)+'">'+esc(SHORT[rk]||r.title)+'版アプリでひらく'+ARROW+'</a>'+
     '<span class="psub">'+(f?'発見済み。アプリで2枚目・3枚目に挑戦できます':'アプリで写真を撮ると「発見」になります')+'</span></div>'}
 const POP={className:"gp",maxWidth:262,minWidth:262,autoPanPaddingTopLeft:[12,64],autoPanPaddingBottomRight:[66,12]};
-function buildDots(){dotsL.clearLayers();const line=css("--line");
-  dots=M.spots.map((s,i)=>{const m=L.circleMarker([s[6],s[7]],{radius:DR(8),color:line,weight:s[9]?1.2:2,fillColor:CV(s[3]),fillOpacity:1,minor:!!s[9],bubblingMouseEvents:false});
-    m.bindPopup(()=>popupHTML(i),POP);if(HOVER)m.bindTooltip(esc(s[2]),{direction:"top",offset:[0,-6]});return m})}
+function badgeSVG(s,key){const f=FOUND[key];
+  return '<svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="b" r="11.5" style="fill:var(--c-'+s[3]+')"/><g transform="scale(.74)">'+kic(s)+'</g>'+
+    (f?'<circle class="chk" cx="9" cy="-9" r="5.5"/><path class="chkm" d="M6.6,-9l1.7,1.8l3,-3.4"/>':'')+'</svg>'}
+function buildDots(){dotsL.clearLayers();for(const k in pinCache)if(k.startsWith("dot"))delete pinCache[k]}
 const pinCache={};
 const HOVER=matchMedia("(hover:hover)").matches;
 function markerFor(i,kind){const s=M.spots[i],key=s[0]+"/"+s[1],ck=kind+i;let m=pinCache[ck];
+  if(!m&&kind==="dot"){m=L.marker([s[6],s[7]],{icon:L.divIcon({className:"bdg",html:badgeSVG(s,key),iconSize:[0,0]}),title:s[2],riseOnHover:true});
+    m.bindPopup(()=>popupHTML(i),Object.assign({offset:[0,-8]},POP));pinCache[ck]=m}
   if(!m){m=kind==="pin"?L.marker([s[6],s[7]],{icon:L.divIcon({className:"pinx",html:pinSVG(s,key),iconSize:[0,0]}),title:s[2],riseOnHover:true})
                        :L.marker([s[6],s[7]],{icon:L.divIcon({className:"phdot",html:photoDotSVG(key),iconSize:[0,0]}),title:s[2],riseOnHover:true});
     m.bindPopup(()=>popupHTML(i),Object.assign({offset:kind==="pin"?[0,-40]:[0,-10]},POP));pinCache[ck]=m}
@@ -427,19 +490,24 @@ function refresh(){
   $("#map").classList.toggle("small",z<6);
   if(!zone){if(map.hasLayer(near))map.removeLayer(near);if(!map.hasLayer(far))map.addLayer(far);declutter();return}
   if(map.hasLayer(far))map.removeLayer(far);if(!map.hasLayer(near))map.addLayer(near);
+  thin();
   const big=z>=PIN_Z,b=map.getBounds().pad(.25),r=DR(z);
-  // 点
-  dots.forEach((d,i)=>{const s=M.spots[i],key=s[0]+"/"+s[1],vis=show(s)&&!(FOUND[key]&&purl(key))&&!(big&&!s[9]);
-    if(vis){d.setRadius(s[9]?Math.max(3,r*.55):r);if(!dotsL.hasLayer(d))dotsL.addLayer(d)}else if(dotsL.hasLayer(d))dotsL.removeLayer(d)});
-  // 写真の丸（発見した名所、ピン表示でないとき）とピン（画面内だけ）
+  // 点（写真のある発見済みと、ピン表示のときは除く）
+  const wantD=new Set();
+  if(!big)VIS.forEach(i=>{const s=M.spots[i],key=s[0]+"/"+s[1];if(!(FOUND[key]&&purl(key))&&b.contains([s[6],s[7]]))wantD.add(i)});
+  dotsL.eachLayer(m=>{if(!wantD.has(m._i))dotsL.removeLayer(m)});
+  wantD.forEach(i=>{const m=markerFor(i,"dot");m._i=i;if(!dotsL.hasLayer(m))dotsL.addLayer(m)});
+  // 写真の丸（発見した名所）とピン（画面内だけ）
   const wantP=new Set(),wantPin=new Set();
-  M.spots.forEach((s,i)=>{if(!show(s))return;const key=s[0]+"/"+s[1];
-    if(big&&!s[9]){if(b.contains([s[6],s[7]]))wantPin.add(i)}
+  VIS.forEach(i=>{const s=M.spots[i],key=s[0]+"/"+s[1];
+    if(big){if(b.contains([s[6],s[7]]))wantPin.add(i)}
     else if(FOUND[key]&&purl(key))wantP.add(i)});
   photoL.eachLayer(m=>{if(!wantP.has(m._i))photoL.removeLayer(m)});
   wantP.forEach(i=>{const m=markerFor(i,"ph");m._i=i;if(!photoL.hasLayer(m))photoL.addLayer(m)});
   pinL.eachLayer(m=>{if(!wantPin.has(m._i))pinL.removeLayer(m)});
   wantPin.forEach(i=>{const m=markerFor(i,"pin");m._i=i;if(!pinL.hasLayer(m))pinL.addLayer(m)});
+  const hid=M.spots.reduce((n,s,i)=>n+(MAIN[i]&&show(s)&&!VIS.has(i)?1:0),0);
+  $("#bandS").textContent=hid?"主な名所を表示中・近づくと増えます":"点を押すと名所の情報";
 }
 map.on("zoomend moveend",refresh);
 
@@ -448,11 +516,18 @@ let cur="all";
 function renderChips(){
   $("#chips").innerHTML='<button class="chip" data-k="all" aria-pressed="'+(cur==="all")+'">全国<small>'+fmt(M.spots.length)+'</small></button>'+
     M.regions.map(r=>{const f=foundIn(r.key);return '<button class="chip" data-k="'+r.key+'" aria-pressed="'+(cur===r.key)+'">'+esc(r.title)+'<small>'+f+'/'+r.count+'</small></button>'}).join("")}
-function renderPanel(){
+// マークの見方（今の範囲にある種類だけ、多い順）
+function legendHTML(){const cnt={},col={};
+  M.spots.forEach((s,i)=>{if(!MAIN[i]||(cur!=="all"&&s[0]!==cur))return;const k=kind(s)||s[3];cnt[k]=(cnt[k]||0)+1;(col[k]=col[k]||{})[s[3]]=(col[k][s[3]]||0)+1});
+  const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  return '<div class="legend"><h3>マークの見方（絵＝構造物の種類、色＝分類）</h3>'+ks.map(k=>{const c=Object.entries(col[k]).sort((a,b)=>b[1]-a[1])[0][0];
+    return '<span>'+miHTML(c,KI[k]||ICONS[k])+'<b>'+esc(KL[k]||M.cats[k]||k)+'</b><small>'+cnt[k]+'</small></span>'}).join("")+'</div>'}
+function renderPanel(){renderPanel0();$("#panel").insertAdjacentHTML("beforeend",legendHTML())}
+function renderPanel0(){
   const p=$("#panel");
   if(cur==="all"){
     const tot=Object.keys(FOUND).length;
-    p.innerHTML='<div class="panel-h"><b>地方ごとの散歩アプリ</b><p>地方を押すと地図が近づきます。アプリでは名所の近くで写真を撮ると「発見」になり、エリアを制覇すると称号がもらえます。'+(tot?'この端末では '+tot+' か所を発見しています。':'')+'</p></div>'+
+    p.innerHTML='<div class="panel-h"><b>地方ごとの散歩アプリ</b><p>地図には各地方の主な名所を、重ならないように選んで出しています（近づくと増えます）。身近な橋などは地方版アプリで見られます。アプリでは名所の近くで写真を撮ると「発見」になり、エリアを制覇すると称号がもらえます。'+(tot?'この端末では '+tot+' か所を発見しています。':'')+'</p></div>'+
       M.regions.map(r=>{const f=foundIn(r.key);return '<button class="rrow" data-k="'+r.key+'"><span class="rt"><b>'+esc(r.title)+'</b><small>'+r.areas.map(a=>esc(a.title)).join("・")+'</small><span class="tr"><i style="width:'+(r.count?f/r.count*100:0)+'%"></i></span></span><em>'+f+' / '+r.count+'</em></button>'}).join("");
     return}
   const r=REG[cur],f=foundIn(cur);
@@ -466,7 +541,7 @@ function renderPanel(){
     '<p style="margin:12px 0 0;text-align:center"><button class="back" data-k="all">全国にもどる</button></p></div>'}
 function go(k,fit=true){cur=k;renderChips();renderPanel();
   $("#bandT").textContent=k==="all"?"全国":(SHORT[k]||REG[k].title);
-  $("#bandS").textContent=k==="all"?"地方を押すと近づきます":"点を押すと名所の情報";
+  $("#bandS").textContent=k==="all"?"地方を押すと近づきます":"主な名所を表示中・近づくと増えます";
   if(!fit)return;
   if(k==="all")map.fitBounds(L.latLngBounds(M.regions.flatMap(r=>[[r.bbox[0],r.bbox[1]],[r.bbox[2],r.bbox[3]]])),{padding:[12,12]});
   else map.fitBounds(RB(REG[k]),{padding:[8,8]});
@@ -503,13 +578,13 @@ function search(){const ws=q.value.split(/[\s　]+/).map(norm).filter(Boolean);i
   hits=IDX.map(x=>{let sc=0;for(const w of ws){const v=x.n===w?120:x.n.startsWith(w)?40:x.n.includes(w)?30:x.a.includes(w)?10:0;if(!v)return null;sc+=v}return{x,sc:sc-(M.spots[x.i][9]?5:0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,30).map(h=>h.x.i);
   hc=hits.length?0:-1;
   res.innerHTML=hits.length?hits.map((i,k)=>{const s=M.spots[i],r=REG[s[0]],got=FOUND[s[0]+"/"+s[1]];
-    return '<li><button data-k="'+k+'"'+(k===hc?' class="cur"':'')+'>'+miHTML(s[3])+'<span><b>'+esc(s[2])+'</b><small>'+esc(r.title)+(s[8]?'・'+esc(s[8]):'')+'・'+esc(s[5])+'</small></span>'+(got?'<span class="got">発見</span>':'')+'</button></li>'}).join(""):'<li class="none">見つかりませんでした。名前の一部や地名でも探せます。</li>';
+    return '<li><button data-k="'+k+'"'+(k===hc?' class="cur"':'')+'>'+miS(s)+'<span><b>'+esc(s[2])+'</b><small>'+esc(r.title)+(s[8]?'・'+esc(s[8]):'')+'・'+esc(s[5])+'</small></span>'+(got?'<span class="got">発見</span>':'')+'</button></li>'}).join(""):'<li class="none">見つかりませんでした。名前の一部や地名でも探せます。</li>';
   res.hidden=false}
 function pick(k){const i=hits[k];if(i==null)return;res.hidden=true;q.blur();const s=M.spots[i];
   if(!show(s)){F={cats:Object.keys(M.cats),found:"all"};renderFilter()}
   const rk=s[0];if(cur!==rk)go(rk,false);
-  map.setView([s[6],s[7]],15);
-  setTimeout(()=>{refresh();const key=s[0]+"/"+s[1],m=pinCache["pin"+i]||(FOUND[key]&&pinCache["ph"+i])||dots[i];if(s[9])dots[i].openPopup();else if(m)m.openPopup()},400);
+  FORCE=new Set([i]);map.setView([s[6],s[7]],15);
+  setTimeout(()=>{refresh();const m=pinCache["pin"+i]||pinCache["dot"+i];if(m)m.openPopup()},400);
   if(innerWidth<900)$(".mapbox").scrollIntoView({block:"center",behavior:"smooth"})}
 q.addEventListener("input",search);
 q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;hc=(hc+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;res.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("cur",k===hc))}else if(e.key==="Enter"){e.preventDefault();if(hc>=0)pick(hc)}else if(e.key==="Escape")res.hidden=true});
