@@ -451,7 +451,7 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 .regnav a[aria-current]{background:var(--line);border-color:var(--line);color:#fff}
 .regnav a:hover{border-color:var(--accent)}
 </style>
-<script src="../../sanpo/share.js?v=20261225s"></script>
+<script src="../../sanpo/share.js?v=20261226a"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -1077,7 +1077,7 @@ function favRow(d){if(!window.WakuShare)return "";const on=WakuShare.isFav(SHARE
   return '<div class="favrow"><button class="btn fav'+(on?" on":"")+'" data-act="fav" aria-pressed="'+on+'">'+ICON_HEART+(on?"お気に入り":"お気に入りに追加")+'</button><button class="btn share" data-act="share">'+ICON_SHARE+'画像でシェア</button></div>'}
 function shareSpot(d){const ph=photo(d.id),pic=!!(ph&&ph.url&&!ph.nopic);
   WakuShare.shareSpot({app:SHARE_APP,id:d.id,name:d.name,cat:d.cat,catLabel:CATS[d.cat].l,badge:d.badge||"",year:d.yl,place:d.area,region:document.title,
-    photo:pic?ph.url:null,found:!!ph,near:!!(ph&&ph.near),memo:(ph&&ph.memo)||"",lede:String(d.note).split("。")[0]+"。",icon:ICONS[d.cat]})}
+    photo:pic?ph.url:null,at:ph&&ph.at,photos:[1,2,3].map(n=>photo(XKEY(d.id,n))).filter(p=>p&&p.url&&!p.nopic).map(p=>({url:p.url,at:p.at,near:!!p.near})),found:!!ph,near:!!(ph&&ph.near),memo:(ph&&ph.memo)||"",lede:String(d.note).split("。")[0]+"。",icon:ICONS[d.cat]})}
 function sheetHTML(d){
   const ph=photo(d.id),c=CATS[d.cat],no=noOf[d.id],ak=areaOf[d.id],t=tier(d.id);
   const inOverview=d.ll&&TM.inside(TOKYO_MAPS.overview,d.ll);
