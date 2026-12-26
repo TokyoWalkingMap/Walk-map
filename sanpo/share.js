@@ -159,25 +159,44 @@
 .wks .go [aria-disabled="true"],.wks .go :disabled{opacity:.5;pointer-events:none}
 .wks .cap{margin-top:12px;background:var(--bg2,#F3FBFF);border:2px dashed var(--rule,#D3E2F3);border-radius:14px;padding:8px 10px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
 .wks .cap button{float:right;margin:0 0 4px 8px;border:2px solid var(--line,#27335C);border-radius:999px;background:var(--paper,#fff);color:var(--ink,#27335C);font:700 12px/1.4 var(--f-body,${BODY});padding:2px 10px;cursor:pointer}
+.wks .pk{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.wks .pk>b{font:700 12.5px/1 var(--f-body,${BODY});color:var(--ink2,#5A6791);margin-right:2px}
+.wks .pks{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.wks .pks button{width:52px;height:52px;padding:0;border:2.5px solid var(--line,#27335C);border-radius:12px;background:var(--bg2,#F3FBFF);color:var(--ink,#27335C);overflow:hidden;cursor:pointer;font:700 11px/1.25 var(--f-body,${BODY})}
+.wks .pks button img{width:100%;height:100%;object-fit:cover;display:block}
+.wks .pks button[aria-pressed="true"]{outline:3px solid var(--accent,#FF7A2F);outline-offset:2px}
+.wks .pks .own{width:auto;padding:0 12px;border-style:dashed;background:var(--paper,#fff)}
 .wks .nt{margin:8px 2px 0;font-size:11.5px;color:var(--ink2,#5A6791);line-height:1.6}
 .wks button:focus-visible,.wks a:focus-visible{outline:3px solid var(--accent,#FF7A2F);outline-offset:2px}`;document.head.appendChild(s)}
   function ui(){if(root)return root;addCSS();root=document.createElement("div");root.className="wks";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby","wkt");
     root.innerHTML='<div class="wk"><button class="wx" data-w="x" aria-label="閉じる">×</button><h2 id="wkt">お気に入りスポットをシェア</h2><div class="pv" id="wkpv"></div>'+
       '<div class="fm" role="group" aria-label="画像の形"><button data-w="story" aria-pressed="true">ストーリーズ（縦長）</button><button data-w="post" aria-pressed="false">投稿（4:5）</button></div>'+
+      '<div class="pk" id="wkpk" hidden><b>写真</b><div class="pks" id="wkpks" role="group" aria-label="使う写真"></div><input type="file" accept="image/*" id="wkfile" hidden></div>'+
       '<div class="go"><button class="main" data-w="share" id="wksh">共有する</button><a data-w="save" id="wksv" href="#" download="okiniiri.jpg">画像を保存</a></div>'+
       '<div class="cap"><button data-w="copy">文章をコピー</button><span id="wkcap"></span></div><p class="nt" id="wknt"></p></div>';
     document.body.appendChild(root);
     root.addEventListener("click",e=>{if(e.target===root){close();return}const b=e.target.closest("[data-w]");if(!b||!state)return;const w=b.dataset.w;
       if(w==="x")close();
       else if(w==="story"||w==="post"){if(state.fmt!==w){state.fmt=w;render()}}
+      else if(w==="pk"){const i=b.dataset.i;state.pick=i==="own"?"own":+i;picker();render()}
+      else if(w==="own"){const fi=root.querySelector("#wkfile");fi.value="";fi.click()}
       else if(w==="copy"){copy(state.caption);b.textContent="コピーしました"}
       else if(w==="share"){e.preventDefault();doShare()}
       else if(w==="save"){if(!state.blob){e.preventDefault();return}copy(state.caption)}});
+    root.querySelector("#wkfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f||!state)return;
+      if(state.own)URL.revokeObjectURL(state.own.url);state.own={url:URL.createObjectURL(f),at:f.lastModified||0,near:false};state.pick="own";picker();render()});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden){e.stopPropagation();close()}},true);
     return root}
   function copy(t){try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}}
-  function close(){if(!root||root.hidden)return;root.hidden=true;if(state&&state.url)URL.revokeObjectURL(state.url);const f=state&&state.focus;state=null;if(f&&f.focus)try{f.focus({preventScroll:true})}catch(e){}}
+  function close(){if(!root||root.hidden)return;root.hidden=true;if(state&&state.url)URL.revokeObjectURL(state.url);if(state&&state.own)URL.revokeObjectURL(state.own.url);const f=state&&state.focus;state=null;if(f&&f.focus)try{f.focus({preventScroll:true})}catch(e){}}
   function canFiles(){try{const f=new File([new Blob(["x"],{type:"image/jpeg"})],"a.jpg",{type:"image/jpeg"});return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}}
+  // 使う写真：記録した写真（最大3枚）・絵・端末の写真（その場で選ぶだけで、アプリには保存しない）
+  function picker(){const s=state,box=root.querySelector("#wkpk");box.hidden=!s.photos;if(!s.photos)return;
+    const btn=(i,inner,lab)=>'<button data-w="pk" data-i="'+i+'" aria-pressed="'+(s.pick===i)+'" aria-label="'+lab+'">'+inner+'</button>';
+    root.querySelector("#wkpks").innerHTML=s.photos.map((p,i)=>btn(i,'<img alt="" src="'+p.url+'">',"記録した写真 "+(i+1))).join("")+
+      (s.own?btn("own",'<img alt="" src="'+s.own.url+'">',"端末から選んだ写真"):"")+btn(-1,"写真<br>なし","写真なし（分類の絵）")+
+      '<button class="own" data-w="own">＋ 端末の写真</button>'}
+  function chosen(){const s=state,p=s.pick==="own"?s.own:s.pick>=0?s.photos[s.pick]:null;return Object.assign({},s.base,{photo:p?p.url:null,at:p?p.at:0,near:!!(p&&p.near)})}
   async function render(){const s=state,my=s.seq=(s.seq||0)+1;
     root.querySelectorAll(".fm button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===s.fmt)));
     const pv=root.querySelector("#wkpv"),sh=root.querySelector("#wksh"),sv=root.querySelector("#wksv");
@@ -195,22 +214,24 @@
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
     else root.querySelector("#wksv").click()}
   function open(opt){ui();if(state&&state.url)URL.revokeObjectURL(state.url);
-    state={fmt:"story",make:opt.make,caption:opt.caption,file:opt.file||"okiniiri",focus:document.activeElement};
+    if(state&&state.own)URL.revokeObjectURL(state.own.url);
+    state={fmt:"story",make:opt.make,caption:opt.caption,file:opt.file||"okiniiri",focus:document.activeElement,base:opt.base,photos:opt.photos,pick:opt.photos&&opt.photos.length?0:-1,own:null};picker();
     root.querySelector("#wkt").textContent=opt.heading;
     root.querySelector("#wkcap").textContent=opt.caption;root.querySelector('[data-w="copy"]').textContent="文章をコピー";
     const cf=canFiles();root.querySelector("#wksh").hidden=!cf;
     root.querySelector("#wknt").textContent=(cf?"「共有する」から Instagram・LINE・X などを選べます。Instagram には文章が付かないので、コピーした文章を貼り付けてください。"
-      :"この端末では共有メニューが使えないので、画像を保存してから Instagram などに載せてください。")+"写真はこの端末の中で画像にするだけで、どこにも送りません。";
+      :"この端末では共有メニューが使えないので、画像を保存してから Instagram などに載せてください。")+"写真はこの端末の中で画像にするだけで、どこにも送りません。"+(opt.photos?"「＋ 端末の写真」で選んだ写真は、この画像に使うだけで記録には入りません。":"");
     root.hidden=false;render();setTimeout(()=>{const b=root.querySelector(cf?"#wksh":".wx");b&&b.focus({preventScroll:true})},60)}
 
+  function spotPhotos(o){const l=(o.photos||[]).filter(p=>p&&p.url);if(!l.length&&o.photo)l.push({url:o.photo,at:o.at,near:o.near});return l}
   /* 地方版アプリから：1か所をお気に入りとしてシェア（お気に入りにも入れる） */
   function shareSpot(o){setFav(o.app,o.id,true);
     open({file:"okiniiri-"+o.app+"-"+o.id,heading:"お気に入りスポットをシェア",
       caption:LAB+"：「"+o.name+"」"+(o.place?"（"+o.place+"）":"")+"\n"+TAGS+"\n"+SITE+o.app+"/sanpo/?spot="+encodeURIComponent(o.id),
-      make:fmt=>spotCard(o,fmt)})}
+      base:o,photos:spotPhotos(o),make:fmt=>spotCard(chosen(),fmt)})}
   /* 入口ページから：お気に入りをまとめてシェア */
   function shareList(items){if(!items.length)return;
-    if(items.length===1){const o=items[0];return open({file:"okiniiri-"+o.app+"-"+o.id,heading:"お気に入りスポットをシェア",caption:LAB+"：「"+o.name+"」"+(o.place?"（"+o.place+"）":"")+"\n"+TAGS+"\n"+SITE+"sanpo/",make:fmt=>spotCard(o,fmt)})}
+    if(items.length===1){const o=items[0];return open({file:"okiniiri-"+o.app+"-"+o.id,heading:"お気に入りスポットをシェア",caption:LAB+"：「"+o.name+"」"+(o.place?"（"+o.place+"）":"")+"\n"+TAGS+"\n"+SITE+"sanpo/",base:o,photos:spotPhotos(o),make:fmt=>spotCard(chosen(),fmt)})}
     open({file:"okiniiri-list",heading:"お気に入りをまとめてシェア",
       caption:LAB+" "+items.length+" か所："+items.slice(0,4).map(i=>"「"+i.name+"」").join("")+(items.length>4?" ほか":"")+"\n"+TAGS+"\n"+SITE+"sanpo/",
       make:fmt=>listCard(items,fmt)})}
