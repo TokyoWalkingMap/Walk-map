@@ -60,6 +60,12 @@ details dl{margin:6px 0 0}details dt{font-weight:700;margin-top:6px}details dd{m
 .pp .acc.low{background:#FFF1E6;color:#9A4510}
 .pp a{display:inline-block;margin:6px 6px 0 0;background:#E8641E;color:#fff;border-radius:999px;padding:3px 11px;text-decoration:none;font-weight:700;font-size:12px}
 .pp a.g{background:#27335C}
+.pp .card{margin-top:8px;border:2px solid #E8641E;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.5}
+.pp .card b{color:#E8641E;font-size:13px}
+.pp .card p{margin:4px 0 0}
+.pp .card a{background:none;color:#E8641E;padding:0;margin:0;font-weight:700;text-decoration:underline}
+#cardx li{display:block;cursor:default}
+#cardx li span{display:block;white-space:normal}
 @media (max-width:760px){
   aside{position:absolute;left:0;right:0;bottom:0;width:auto;height:58%;z-index:800;border-right:none;border-top:2px solid var(--rule);border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .2s;box-shadow:0 -6px 20px rgba(0,0,0,.15)}
   aside.open{transform:none}
@@ -92,6 +98,7 @@ details dl{margin:6px 0 0}details dt{font-weight:700;margin-top:6px}details dd{m
   <div class="ck" style="margin-top:8px">
     <label><input type="checkbox" id="f-uc" checked>建設中・計画中（2014年時点）も表示</label>
     <label><input type="checkbox" id="f-low" checked>位置が推定のダムも表示</label>
+    <label><input type="checkbox" id="f-card"><b style="color:var(--accent)">ダムカードがあるダムだけ</b></label>
   </div>
   <h2 id="lh">一覧</h2>
   <div class="row" style="margin-bottom:4px"><span class="note">並べ順</span><select id="f-sort" style="width:auto"><option value="h">堤高の高い順</option><option value="s">総貯水量の多い順</option><option value="y">古い順</option><option value="n">新しい順</option></select></div>
@@ -100,13 +107,15 @@ details dl{margin:6px 0 0}details dt{font-weight:700;margin-top:6px}details dd{m
   <h2>データについて</h2>
   <p class="note">出典：国土交通省「国土数値情報（ダムデータ）」2014年度版（日本ダム協会『ダム年鑑2015』の水系別ダム一覧表をもとに作成）を加工（このデータは非商用利用に限る条件で公開されています）。収録は2014年時点のもので、その後に完成したダムは「建設中・計画中」のまま、完成年が書かれていても予定の年です。<br>
   位置は、国土地理院の地形図で確認されたもの（約8割）はダムの堤体のほぼ真上（地理院地図の「〇〇ダム」の注記と比べて中央値57m）。地形図に載っていなかった約500基は所在地からの推定で、点を点線の輪で描いています。推定のうち、現在の地理院地図に注記があった19基は注記の位置に直しました。<br>
-  背景地図：国土地理院 地理院タイル。</p>
+  背景地図：国土地理院 地理院タイル。<br>ダムカード：国土交通省「ダムカード配布場所一覧」（令和8年10月1日時点）。名前・県・川で照合し、835枚を地図のダムに結び付けました。配布は変わることがあるので、出かける前に各ダムのホームページで確認してください。</p>
+  <details><summary>地図に点がないダムカード（<span id="cxn"></span>枚）</summary><p class="note">2014年のダム一覧に載っていない湖・堰・水路・地下ダム・新しいダムなど。</p><ul id="cardx" class="note" style="list-style:none;padding:0"></ul></details>
 </aside>
 <div id="map"></div>
 <div class="legend" id="legend"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="data.js?v=20261212a"></script>
+<script src="cards.js?v=20261228a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -126,7 +135,7 @@ const D=DAMS.map(a=>{const [name,lat,lon,type,purp,h,len,vol,sto,op,yr,addr,rive
 function title(d){let n=d.name,tag="";const m=n.match(/^(.*?)（(.+)）$/);if(m){n=m[1];tag=m[2]}
   const t=/(ダム|堰|堰堤|池|湖|沼|調整池|貯水池|堤)$/.test(n)?n:n+"ダム";
   const TAG={"再":"再開発","元":"旧","嵩上":"かさ上げ"};return tag?t+"（"+(TAG[tag]||tag)+"）":t}
-D.forEach(d=>{d.title=title(d);d.key=(d.title+d.name+d.river+d.sys+d.addr).toLowerCase()});
+D.forEach(d=>{d.card=CARDS[d.code]||null;d.title=title(d);d.key=(d.title+d.name+d.river+d.sys+d.addr).toLowerCase()});
 const fmt=n=>n.toLocaleString("ja-JP");
 function stoTxt(k){if(!k)return"—";const m3=k*1000;if(m3>=1e8)return(m3/1e8).toFixed(m3>=1e9?1:2).replace(/\.?0+$/,"")+"億m³";if(m3>=1e4)return fmt(Math.round(m3/1e4))+"万m³";return fmt(m3)+"m³"}
 function yrTxt(d){if(d.y===null)return d.yr?String(d.yr)+"（年代のみ）":"建設中・計画中（2014年時点）";return d.y>2014?d.y+"年（予定、2014年時点）":d.y+"年"}
@@ -138,10 +147,10 @@ function accTxt(d){const a=d.acc%10;if(d.moved)return["地形図に載ってお�
 const YB=[[0,1900,"1900年より前","#6B4E2E"],[1900,1950,"1900〜1949年","#B07A2A"],[1950,1970,"1950〜1969年","#E89A00"],[1970,1990,"1970〜1989年","#2F8CFF"],[1990,2015,"1990〜2014年","#10B3AE"],[2015,9999,"建設中・予定","#FF5C7A"]];
 const HB=[[0,30,"30m未満","#BFD6EA"],[30,50,"30〜50m","#7FB2E0"],[50,100,"50〜100m","#2F8CFF"],[100,150,"100〜150m","#1F4FA8"],[150,999,"150m以上","#E8641E"]];
 let mode="type";
-function color(d){if(mode==="type")return(TGOF[d.type]||TG[4])[3];
+function color(d){if(mode==="card")return d.card?"#E8641E":"#B8C0BC";if(mode==="type")return(TGOF[d.type]||TG[4])[3];
   if(mode==="year"){if(d.y===null&&!d.yr)return YB[5][3];const y=d.y??parseInt(String(d.yr).replace(/X/g,"5"));return(YB.find(b=>y>=b[0]&&y<b[1])||YB[5])[3]}
   return(HB.find(b=>d.h>=b[0]&&d.h<b[1])||HB[0])[3]}
-function legend(){const L=mode==="type"?TG.map(g=>[g[1],g[3]]):mode==="year"?YB.map(b=>[b[2],b[3]]):HB.map(b=>[b[2],b[3]]);
+function legend(){const L=mode==="card"?[["ダムカードあり","#E8641E"],["なし","#B8C0BC"]]:mode==="type"?TG.map(g=>[g[1],g[3]]):mode==="year"?YB.map(b=>[b[2],b[3]]):HB.map(b=>[b[2],b[3]]);
   $("legend").innerHTML=L.map(([t,c])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join("")+'<span><i class="hollow"></i>位置が推定</span><span style="color:var(--muted)">点の大きさ＝堤高</span>'}
 // 地図
 const map=L.map("map",{preferCanvas:true,minZoom:4,maxZoom:18,zoomControl:true}).setView([37.5,137.5],5);
@@ -153,17 +162,20 @@ let base="pale";BASES.pale[1].addTo(map);
 $("bases").innerHTML=Object.entries(BASES).map(([k,v])=>'<button data-b="'+k+'" aria-pressed="'+(k===base)+'">'+v[0]+'</button>').join(" ");
 $("bases").onclick=e=>{const b=e.target.closest("button");if(!b)return;map.removeLayer(BASES[base][1]);base=b.dataset.b;BASES[base][1].addTo(map);
   $("bases").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===base))};
-const MODES={type:"型式",height:"堤高",year:"完成年"};
+const MODES={type:"型式",height:"堤高",year:"完成年",card:"ダムカード"};
 $("modes").innerHTML=Object.entries(MODES).map(([k,v])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'">'+v+'</button>').join(" ");
 $("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
   $("modes").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));legend();restyle()};
 const rad=(d,z)=>{const s=Math.max(.55,Math.min(1.8,(z-4)*.22+.5));return(2.2+Math.sqrt(Math.max(d.h,5))*.55)*s};
+const br=t=>esc(t).replace(/\n+/g,"<br>");
+const links=u=>(String(u||"").match(/https?:\/\/[^\s　）)]+/g)||[]).map((x,i,a)=>'<a href="'+esc(x)+'" target="_blank" rel="noopener">ホームページ'+(a.length>1?(i+1):"")+'</a>').join("　");
+function cardHtml(d){if(!d.card)return"";return d.card.map(c=>'<div class="card"><b>ダムカードあり</b>（'+esc(c[0])+(c[1]?'・ver.'+esc(c[1]):"")+'）<p><span class="s">配布場所</span><br>'+br(c[2])+'</p><p><span class="s">配布日時</span><br>'+br(c[3])+'</p>'+(c[4]?'<p><span class="s">住所</span><br>'+br(c[4])+'</p>':"")+(links(c[5])?'<p>'+links(c[5])+'</p>':"")+'</div>').join("")}
 function popup(d){const [at,low]=accTxt(d);
   const rows=[["型式",(TYPE[d.type]||"不明")+(d.type&&d.type!==6?"ダム":"")],["目的",d.purp.map(p=>PURP[p]).join("、")||"—"],
     ["堤高",d.h?d.h+" m":"—"],["堤頂長",d.len?fmt(d.len)+" m":"—"],["堤体積",d.vol?fmt(d.vol)+" 千m³":"—"],["総貯水量",stoTxt(d.sto)],
     ["完成",yrTxt(d)],["事業者",d.op.map(o=>OP[o]).join("、")||"—"],["川",(d.sys?d.sys+"水系 ":"")+(d.river||"")],["所在地",d.addr]];
   return '<div class="pp"><b class="t">'+esc(d.title)+'</b><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+
-    '<div class="acc'+(low?' low':'')+'">位置：'+at+'</div>'+
+    '<div class="acc'+(low?' low':'')+'">位置：'+at+'</div>'+cardHtml(d)+
     '<a href="https://maps.gsi.go.jp/#16/'+d.lat+'/'+d.lon+'/&base=std&ls=seamlessphoto&disp=1" target="_blank" rel="noopener">地理院地図（写真）</a>'+
     '<a class="g" href="https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lon+'" target="_blank" rel="noopener">Googleマップ</a></div>'}
 const layer=L.layerGroup().addTo(map);
@@ -177,11 +189,11 @@ cks("f-type",TG.map(g=>[g[0],g[1],g[3]]));cks("f-purp",Object.entries(PURP));cks
 const on=el=>new Set([...$(el).querySelectorAll("input:checked")].map(i=>i.value));
 let shown=[];
 function apply(){const T=on("f-type"),P=on("f-purp"),O=on("f-op"),hmin=+$("f-h").value,y0=+$("f-y0").value||0,y1=+$("f-y1").value||9999,
-    uc=$("f-uc").checked,low=$("f-low").checked,q=$("q").value.trim().toLowerCase(),allP=P.size===8,allO=O.size===OG.length;
+    uc=$("f-uc").checked,low=$("f-low").checked,oc=$("f-card").checked,q=$("q").value.trim().toLowerCase(),allP=P.size===8,allO=O.size===OG.length;
   shown=D.filter(d=>T.has((TGOF[d.type]||TG[4])[0])&&(allP||d.purp.some(p=>P.has(String(p))))&&(allO||d.op.some(o=>O.has(OGOF[o])))&&
-    d.h>=hmin&&(uc||!d.uc)&&(low||!d.low||d.moved)&&(!(y0||y1<9999)||(d.y!==null&&d.y>=y0&&d.y<=y1))&&(!q||d.key.includes(q)));
+    d.h>=hmin&&(uc||!d.uc)&&(low||!d.low||d.moved)&&(!(y0||y1<9999)||(d.y!==null&&d.y>=y0&&d.y<=y1))&&(!oc||d.card)&&(!q||d.key.includes(q)));
   layer.clearLayers();shown.forEach(d=>layer.addLayer(d.m));
-  $("sum").textContent=shown.length===D.length?"全国 "+fmt(D.length)+"基":fmt(shown.length)+" / "+fmt(D.length)+"基";
+  $("sum").textContent=(shown.length===D.length?"全国 "+fmt(D.length)+"基":fmt(shown.length)+" / "+fmt(D.length)+"基")+"・ダムカード "+fmt(shown.filter(d=>d.card).length)+"基";
   list()}
 function list(){const s=$("f-sort").value,a=shown.slice();
   a.sort(s==="h"?(x,y)=>y.h-x.h:s==="s"?(x,y)=>y.sto-x.sto:s==="y"?(x,y)=>(x.y??9999)-(y.y??9999):(x,y)=>(y.y??(y.uc?9999:0))-(x.y??(x.uc?9999:0)));
@@ -195,6 +207,8 @@ $("panel").addEventListener("change",apply);$("f-sort").onchange=list;
 let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(apply,200)});
 $("toggle").onclick=()=>{const o=$("panel").classList.toggle("open");$("toggle").setAttribute("aria-pressed",o)};
 map.fitBounds([[26,127.5],[45.5,145.8]]);
+$("cxn").textContent=CARDX.length;
+$("cardx").innerHTML=CARDX.map(c=>'<li><b>'+esc(c[0])+'</b>（'+esc(c[1])+(c[2]?'・'+esc(c[2]):"")+'）<span>'+br(c[4])+'</span>'+(links(c[7])?'<span>'+links(c[7])+'</span>':"")+'</li>').join("");
 legend();restyle();apply();
 const h=location.hash.match(/dam[-=](\d+)/);if(h)openDam(+h[1]);
 </script>
