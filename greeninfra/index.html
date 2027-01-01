@@ -297,6 +297,33 @@ a.open{display:inline-block;text-decoration:none}
 .grp .dd a{color:var(--blue)}
 .note2{margin:0;padding:8px 18px;font-size:.72rem;border-top:1px solid var(--rule)}
 
+
+.learn{border-top:1px solid var(--rule)}
+.learn .colorbar{height:6px}
+.learn h2{margin:0;font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;font-size:1.5rem;letter-spacing:.06em;color:var(--ink)}
+.learn .hd{padding:18px 18px 4px}
+.learn .kick{margin:0 0 6px;font-size:.74rem;font-weight:700;color:var(--blue);letter-spacing:.1em}
+.learn .in{padding:6px 18px 16px;font-size:.88rem;line-height:1.8}
+.learn .in p{margin:.4em 0}
+.learn .def{margin:8px 0;padding:10px 14px;background:color-mix(in srgb,var(--mid) 35%,var(--sheet));border-left:4px solid var(--navy)}
+.learn .def b{display:block;font-size:.74rem;color:var(--blue);letter-spacing:.08em}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:640px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat div{border:2px solid var(--m1);padding:8px 12px;background:var(--sheet)}
+.feat b{color:var(--m1)}
+.cmp{display:grid;grid-template-columns:7em minmax(0,1fr) minmax(0,1fr);border:1px solid var(--rule);margin:10px 0;font-size:.84rem}
+.cmp>*{padding:8px 10px;border-bottom:1px solid var(--hair)}
+.cmp .h{font-weight:700;background:var(--navy);color:var(--sheet);border-bottom:0}
+.cmp .h.g{background:var(--m1)}
+.cmp .k{font-weight:700;color:var(--ink)}
+@media (max-width:560px){.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cmp .k{grid-column:1/-1;background:color-mix(in srgb,var(--mid) 35%,var(--sheet))}.cmp .h0{display:none}}
+.src2{font-size:.72rem;color:var(--sub);border-top:1px dashed var(--hair);margin-top:10px;padding-top:6px}
+.src2 a{color:var(--blue)}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+@media (max-width:560px){.docs{grid-template-columns:minmax(0,1fr)}}
+.docs a{display:block;border:2px solid var(--m3);padding:10px 12px;color:var(--ink);text-decoration:none;background:var(--sheet)}
+.docs a b{display:block;color:var(--m3)}
+.docs a span{font-size:.78rem}
 /* グリーンインフラ配色：緑と水色 */
 :root{--paper:#EEF6F1;--sheet:#F9FCFA;--ink:#1D4A38;--sub:#2C5C48;--rule:#2A6A4E;--hair:#9ED3DE;--sea:#EEF6F1;--land:#F9FCFA;--red:#0A7590;--blue:#1C8FAE;--navy:#1F5E45;--mid:#A9DCE6;--m1:#2E7D4F;--m2:#7AAE3B;--m3:#1E9CC8}
 .colorbar i:nth-child(1){background:#1F5E45}.colorbar i:nth-child(2){background:#4FAA6E}.colorbar i:nth-child(3){background:#A9DCE6}.colorbar i:nth-child(4){background:#1E9CC8}
@@ -337,6 +364,57 @@ a.open{display:inline-block;text-decoration:none}
   </div>
   <div class="detcol blk"><div class="dethead"><b>現場カード</b><span id="det-no" style="margin-left:auto;font-family:var(--mono)"></span></div><div class="cards" id="cards"></div></div>
  </div>
+
+ <section class="learn blk" id="about-gi"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="hd"><p class="kick">知る 1</p><h2>グリーンインフラについて</h2></div>
+  <div class="in">
+   <p class="def"><b>国の定義（令和元年のグリーンインフラ推進戦略）</b>「社会資本整備や土地利用等のハード・ソフト両面において、自然環境が有する多様な機能を活用し、持続可能で魅力ある国土・都市・地域づくりを進める取組」</p>
+   <p>政府の文書に初めて登場したのは第二次国土形成計画（平成27年8月閣議決定）。国土交通省は現在、「自然の多様な機能を活用した社会資本であり、将来にわたり持続可能で魅力ある国土・都市・地域づくり及びウェルビーイング向上に貢献するもの」という定義を示している。</p>
+   <p>国土交通省が挙げる主な特徴は次の4つ。</p>
+   <div class="feat">
+    <div><b>複数の社会課題への対応</b><br>自然は多くの機能をもつため、複数の効果を同時に生む。一本の樹木にも、緑陰をつくる機能や景観をつくる機能がある。</div>
+    <div><b>地域性</b><br>地域の歴史・生活・文化を反映する。地域の自然を「自然資本」として、維持管理や利活用で地域の活性化につなげる。</div>
+    <div><b>エコロジカルネットワーク</b><br>緑地や河川がつながると、物質の循環や動植物の移動が促され、広い範囲で効果が高まる。</div>
+    <div><b>成長力・回復力</b><br>植物などの自然は時間とともに成長するため、地域のレジリエンスを高める選択肢になる。</div>
+   </div>
+   <p class="src2">出典：<a href="https://www.env.go.jp/content/000168978.pdf" target="_blank" rel="noopener">国のグリーンインフラ推進戦略（環境省サイト掲載資料）</a>／<a href="https://www.mlit.go.jp/sogoseisaku/environment/sosei_environment_fr_000192.html" target="_blank" rel="noopener">国土交通省 グリーンインフラポータルサイト</a></p>
+  </div>
+ </section>
+ <section class="learn blk" id="vs-civil"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="hd"><p class="kick">知る 2</p><h2>これまでの土木との違い</h2></div>
+  <div class="in">
+   <p>高田宏臣さんは、土の中の水と空気の流れに目を向ける土木を「環境土木」と呼び、これまでのコンクリート中心の土木と次のように比べている（2023年のインタビューより）。</p>
+   <div class="cmp">
+    <span class="h h0"></span><span class="h">これまでの土木</span><span class="h g">環境土木（高田さん）</span>
+    <span class="k">材料</span><span>コンクリート構造物の重さや強さで、地形を無理に保とうとする</span><span>既製の建築資材を使わず、地域で手に入る木材・枝そだ・石・藁などを使う</span>
+    <span class="k">土の中の水と空気</span><span>工事で土中の水脈が断たれ、水と空気の流れが滞ることがある</span><span>土中の健全な水と空気の流れを促し、地形が自ら安定するようにする</span>
+    <span class="k">崩れへの向き合い方</span><span>崩れたらコンクリートで固めて土圧を抑える。環境が傷むと土圧が増し、構造物が劣化して再び崩れる悪循環になるとされる</span><span>自然が崩れながら安定していく動きを受け入れる</span>
+   </div>
+   <p>昔の土木にも同じ考え方の例がある。大阪府の狭山池は、飛鳥時代に枝を敷いて土を盛る「敷葉工法」で堤が築かれたとされる。この地図のNo.2 夷隅川（千葉県いすみ市）は、2022年5月に崩れた場所で、県は従来の工法で工事する予定だったが、地権者の依頼で環境土木の施工に切り替わった。</p>
+   <p class="src2">出典：<a href="https://www.zeiken.co.jp/news/10938488.php" target="_blank" rel="noopener">税務研究会「土木再生の仕掛け人 高田宏臣さんに聞く これからの『環境土木』」（2023年4月19日）</a></p>
+  </div>
+ </section>
+ <section class="learn blk" id="about-ameniwa"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="hd"><p class="kick">知る 3</p><h2>雨庭について</h2></div>
+  <div class="in">
+   <p class="def"><b>雨庭とは</b>地上に降った雨水を下水道に直接流さず一時的に貯め、ゆっくり地中に浸透させる構造をもつ植栽空間。雨水の流出抑制に加え、修景・緑化、水質浄化、ヒートアイランド現象の緩和などの効果が期待される。</p>
+   <p><b>普通の庭や花壇との違い</b>：見た目は似ているが、雨庭には地中に砕石などの貯留・浸透層があり、この構造が雨水をためてしみこませる。</p>
+   <p><b>どれくらい効くか</b>：実験で、屋根に降った総雨量の約63％をカットしたという報告がある（熊本県立大学 島谷特別教授の資料）。</p>
+   <p><b>京都の例</b>：道路の縁石の一部を穴あきのブロックに替えて、車道に降った雨水も雨庭に取り込む。四条堀川交差点北西角の雨庭（令和2年3月完成）は、植栽の周りに砂利などを敷いた洲浜があり、深いところで厚さ約30cm。京都市の雨庭は令和6年度末までで合計16か所。</p>
+   <p class="src2">出典：<a href="https://www.city.kyoto.lg.jp/kensetu/cmsfiles/contents/0000339/339402/R6ameniwa.pdf" target="_blank" rel="noopener">京都市 報道発表（令和7年3月31日）</a>／<a href="https://www.city.setagaya.lg.jp/documents/32686/yokuaru2_1.pdf" target="_blank" rel="noopener">世田谷区 雨庭 よくある質問</a>／<a href="https://www.cbr.mlit.go.jp/numazu/bousai/kanogawaryuuikitisuikyougikai/pdf/r5_0808_kyougikai_shiryo04.pdf" target="_blank" rel="noopener">狩野川流域治水協議会 資料（令和5年8月）</a>／<a href="https://www.city.kyoto.lg.jp/kensetu/cmsfiles/contents/0000276/276816/hokuseiameniwa2.pdf" target="_blank" rel="noopener">京都市「四条堀川交差点北西角の雨庭」</a></p>
+  </div>
+ </section>
+ <section class="learn blk" id="docs"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="hd"><p class="kick">資料</p><h2>維持管理の絵解きガイド</h2></div>
+  <div class="in">
+   <p>工学を学んでいない人でも、外から見て「健全・壊れかけ・危険」を判定できるようにしたガイド（PDF）。</p>
+   <div class="docs">
+    <a href="docs/bioswale-guide.pdf" target="_blank" rel="noopener"><b>バイオスウェル 見て判定する健全度ガイド</b><span>穴を掘って砂利を詰めた浸透の溝の、目詰まり・土砂・沈下などの判定（14ページ）</span></a>
+    <a href="docs/kigui-guide.pdf" target="_blank" rel="noopener"><b>木杭の土留め 見て判定する健全度ガイド</b><span>木杭の土留めの、転倒・はらみ出し・腐りなどの判定（13ページ）</span></a>
+   </div>
+   <p class="src2">絵は模式図です。判定は目安で、危険なときは管理者や専門家に相談してください。</p>
+  </div>
+ </section>
  <p class="note2">位置について：正確な場所が出典に書かれていない現場は、市町村などの代表点に置いています。各カードの「位置」に精度を書きました。現地へ行くときは、出典や管理者の案内で場所を確かめてください。</p>
  <div class="foot blk"><span>現場の説明は各カードの出典による。</span><span>海岸線: Natural Earth。</span></div>
 </div></div>
