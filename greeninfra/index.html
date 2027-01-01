@@ -608,11 +608,12 @@ function drawAdm() {
   const u = U(), w = vb[2], inV = (x, y) => x > vb[0] && x < vb[0] + vb[2] && y > vb[1] && y < vb[1] + vb[3];
   cityB.style.display = w < 26 ? '' : 'none';
   let h = '';
-  if (w < 90 && w >= 7) h += PREFLAB.filter(p => inV(p[1], p[2])).map(p => `<text class="pl" x="${p[1]}" y="${p[2]}" font-size="${(w < 26 ? 15 : 12) * u}" stroke-width="${3 * u}">${p[0]}</text>`).join('');
-  if (w < 9) { const minA = w * w * 0.0006; h += CITYLAB.filter(c => inV(c[1], c[2]) && (c[3] > minA || w < 2.5)).map(c => `<text class="cl" x="${c[1]}" y="${c[2]}" font-size="${10.5 * u}" stroke-width="${2.5 * u}">${c[0]}</text>`).join(''); }
+  const put = (t, x, y, fs) => { const ww = tw(t, fs), box = [x - ww / 2 - u, y - fs * 0.9, x + ww / 2 + u, y + fs * 0.25]; if (!freeBox(box)) return false; OCC.push(box); return true; };
+  if (w < 90 && w >= 7) { const fs = (w < 26 ? 15 : 12) * u; h += PREFLAB.filter(p => inV(p[1], p[2]) && put(p[0], p[1], p[2], fs)).map(p => `<text class="pl" x="${p[1]}" y="${p[2]}" font-size="${fs}" stroke-width="${3 * u}">${p[0]}</text>`).join(''); }
+  if (w < 9) { const minA = w * w * 0.0006; const cfs = 10.5 * u; h += CITYLAB.filter(c => inV(c[1], c[2]) && (c[3] > minA || w < 2.5)).sort((a, b) => b[3] - a[3]).filter(c => put(c[0], c[1], c[2], cfs)).map(c => `<text class="cl" x="${c[1]}" y="${c[2]}" font-size="${10.5 * u}" stroke-width="${2.5 * u}">${c[0]}</text>`).join(''); }
   admG.innerHTML = h;
 }
-function apply() { svg.setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' ')); drawAdm(); drawPins(); drawGrat(); drawScale(); }
+function apply() { svg.setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' ')); drawPins(); drawAdm(); drawGrat(); drawScale(); }
 function animateTo(t) {
   const f = vb.slice(), t0 = performance.now(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (function step(n) { const k = reduce ? 1 : Math.min(1, (n - t0) / 450), e = 1 - Math.pow(1 - k, 3);
@@ -638,17 +639,33 @@ function drawScale() {
   const kmPerPx = U() * 11.1, target = 90 * kmPerPx, nice = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
   document.getElementById('scale-b').style.width = (nice / kmPerPx).toFixed(0) + 'px'; document.getElementById('scale-t').textContent = nice + ' km';
 }
+let OCC = [];
+const tw = (t, fs) => [...t].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.56 : 1), 0) * fs;
+const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const freeBox = bx => bx[0] >= vb[0] && bx[2] <= vb[0] + vb[2] && bx[1] >= vb[1] && bx[3] <= vb[1] + vb[3] && !OCC.some(o => hit(o, bx));
 function drawPins() {
-  const u = U(); pinsG.innerHTML = '';
-  const inView = SITES.filter(s => { const [x, y] = P(s.lon, s.lat); return x > vb[0] && x < vb[0] + vb[2] && y > vb[1] && y < vb[1] + vb[3]; }).length, labels = inView <= 12;
+  const u = U(); pinsG.innerHTML = ''; OCC = [];
+  const r = 8 * u, pad = 2 * u, fs = 12.5 * u;
+  const vis2 = SITES.filter(s => { const [x, y] = P(s.lon, s.lat); return x > vb[0] - r && x < vb[0] + vb[2] + r && y > vb[1] - r && y < vb[1] + vb[3] + r; });
+  vis2.forEach(s => { const [x, y] = P(s.lon, s.lat); OCC.push([x - r - 3 * u, y - r - 3 * u, x + r + 3 * u, y + r + 3 * u]); });
+  const order = vis2.slice().sort((a, b) => (b.id === sel) - (a.id === sel) || (vis(b) - vis(a)) || a.no - b.no);
+  const place = {};
+  order.forEach(s => {
+    const [x, y] = P(s.lon, s.lat), w = tw(s.name, fs), h = fs * 1.15;
+    const cand = { r: [x + r + 6 * u, y - h / 2, 'start'], l: [x - r - 6 * u - w, y - h / 2, 'end'], u: [x - w / 2, y - r - 6 * u - h, 'middle'], d: [x - w / 2, y + r + 6 * u, 'middle'] };
+    const pref = s.la === 'l' ? ['l', 'r', 'u', 'd'] : s.la === 'u' ? ['u', 'd', 'r', 'l'] : s.la === 'd' ? ['d', 'u', 'r', 'l'] : ['r', 'l', 'u', 'd'];
+    for (const k of pref) { const [bx, by] = cand[k], box = [bx - pad, by - pad, bx + w + pad, by + h + pad];
+      if (freeBox(box)) { OCC.push(box); place[s.id] = [k, bx, by, w, h]; return; } }
+    if (s.id === sel) { const [bx, by] = cand[pref[0]]; place[s.id] = [pref[0], bx, by, w, h]; }
+  });
   SITES.forEach(s => {
-    const [x, y] = P(s.lon, s.lat), g = document.createElementNS(NS, 'g'), r = 8 * u;
+    const [x, y] = P(s.lon, s.lat), g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'pin' + (sel === s.id ? ' sel' : '') + (!vis(s) ? ' dim' : '')); g.style.setProperty('--c', mc(s.main[0])); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', s.no + ' ' + s.name);
     const ring = s.sub.length ? `<rect x="${x - r - 2.5 * u}" y="${y - r - 2.5 * u}" width="${2 * r + 5 * u}" height="${2 * r + 5 * u}" style="fill:none;stroke:${mc(s.sub[0])};stroke-width:${2.2 * u}"/>` : '';
-    g.innerHTML = `${ring}<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" style="fill:${mc(s.main[0])}"/><text class="n" x="${x}" y="${y + 4 * u}" font-size="${11 * u}" text-anchor="middle">${s.no}</text>`;
-    if (labels || sel === s.id) { const lg = document.createElementNS(NS, 'g'); lg.setAttribute('class', 'pin' + (!vis(s) ? ' dim' : '')); lg.setAttribute('aria-hidden', 'true'); lg.style.pointerEvents = 'none';
-      const lx = s.la === 'l' ? x - r - 5 * u : (s.la === 'u' || s.la === 'd') ? x : x + r + 5 * u, la = s.la === 'l' ? 'end' : (s.la === 'u' || s.la === 'd') ? 'middle' : 'start', ly = s.la === 'u' ? y - r - 5 * u : s.la === 'd' ? y + r + 14 * u : y + 4.5 * u;
-      lg.innerHTML = `<text class="l" x="${lx}" text-anchor="${la}" y="${ly}" font-size="${12.5 * u}" stroke-width="${3 * u}">${esc(s.name)}</text>`; pinsG.insertBefore(lg, pinsG.firstChild); }
+    g.innerHTML = `${ring}<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" style="fill:${mc(s.main[0])}"/><text class="n" x="${x}" y="${y + 4 * u}" font-size="${11 * u}" text-anchor="middle">${s.no}</text><title>${esc(s.no + ' ' + s.name)}</title>`;
+    const pl = place[s.id];
+    if (pl) { const [k, bx, by, w, h] = pl, lg = document.createElementNS(NS, 'g'); lg.setAttribute('class', 'pin' + (!vis(s) ? ' dim' : '')); lg.setAttribute('aria-hidden', 'true'); lg.style.pointerEvents = 'none';
+      lg.innerHTML = `<text class="l" x="${bx}" y="${by + h * 0.82}" font-size="${fs}" stroke-width="${3 * u}">${esc(s.name)}</text>`; pinsG.insertBefore(lg, pinsG.firstChild); }
     g.addEventListener('click', e => { e.stopPropagation(); select(s.id, true); });
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s.id, true); } });
     pinsG.appendChild(g);
@@ -671,7 +688,7 @@ function setFilter(n) {
   merbar.querySelectorAll('.mchip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === mfilter)));
   document.getElementById('mclr').hidden = !mfilter;
   applyVis();
-  countCards(); drawPins();
+  countCards(); drawPins(); drawAdm();
 }
 merbar.querySelectorAll('.mchip').forEach(b => b.addEventListener('click', () => setFilter(+b.dataset.m)));
 document.getElementById('mclr').addEventListener('click', () => setFilter(mfilter));
@@ -685,7 +702,7 @@ function setTFilter(c) {
   tfilter = tfilter === c ? '' : c;
   typbar.querySelectorAll('.tchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tfilter)));
   document.getElementById('tclr').hidden = !tfilter;
-  applyVis(); drawPins(); countCards();
+  applyVis(); drawPins(); drawAdm(); countCards();
 }
 typbar.querySelectorAll('.tchip').forEach(b => b.addEventListener('click', () => setTFilter(b.dataset.t)));
 document.getElementById('tclr').addEventListener('click', () => setTFilter(tfilter));
@@ -712,7 +729,7 @@ function select(id, jump, center) {
   document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.id === id));
   document.querySelectorAll('#rows tr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
   if (center) { const s = SITES.find(x => x.id === id), [x, y] = P(s.lon, s.lat), w = Math.min(vb[2], 40); animateTo([x - w / 2, y - w / 2, w, w]); document.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
-  else drawPins();
+  else { drawPins(); drawAdm(); }
   if (jump) jumpTo(document.getElementById('card-' + id));
 }
 document.getElementById('rows').innerHTML = SITES.map(s => `<tr data-id="${s.id}"><td class="no">${s.no}</td><td class="nw"><b>${esc(s.name)}</b></td><td class="nw">${esc(s.types.map(tname).join("・"))}</td><td class="nw">${esc(s.kind)}</td><td class="nw">${esc(s.place)}</td><td class="nw">${esc(s.pos)}</td></tr>`).join('');
