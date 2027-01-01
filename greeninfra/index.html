@@ -324,6 +324,29 @@ a.open{display:inline-block;text-decoration:none}
 .docs a{display:block;border:2px solid var(--m3);padding:10px 12px;color:var(--ink);text-decoration:none;background:var(--sheet)}
 .docs a b{display:block;color:var(--m3)}
 .docs a span{font-size:.78rem}
+
+.gal{border-top:1px solid var(--rule)}
+.galhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--mid) 30%,var(--sheet))}
+.galhead span{font-size:.74rem;color:var(--sub)}
+.galrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;padding:12px 14px;overflow-x:auto;scroll-snap-type:x mandatory}
+.galrow figure{margin:0;scroll-snap-align:start;border:2px solid var(--rule);background:var(--sheet)}
+.galrow img{display:block;width:100%;height:230px;object-fit:cover}
+.galrow figcaption,.pair figcaption{padding:6px 8px;font-size:.76rem;line-height:1.5}
+.galrow figcaption b{display:inline-block;background:var(--m1);color:#fff;padding:0 6px;margin-right:6px;font-size:.7rem}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.pair figure{margin:0;border:2px solid var(--rule)}
+.pair img{display:block;width:100%;height:200px;object-fit:cover}
+.morehead{display:flex;gap:12px;align-items:baseline;padding:12px 18px 4px;border-top:1px solid var(--rule)}
+.morehead b{font-size:1.1rem;letter-spacing:.1em}
+.morehead span{font-size:.74rem;color:var(--sub)}
+.learn summary{list-style:none;cursor:pointer;position:relative;padding-right:60px}
+.learn summary::-webkit-details-marker{display:none}
+.learn .tog2{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:2px solid var(--rule)}
+.learn .tog2::before,.learn .tog2::after{content:"";position:absolute;left:7px;right:7px;top:12px;height:2px;background:var(--ink)}
+.learn .tog2::after{transform:rotate(90deg)}
+.learn details[open] .tog2::after{display:none}
+.learn .hd{padding:14px 18px}
+.learn summary:focus-visible{outline:3px solid var(--m3);outline-offset:-3px}
 /* グリーンインフラ配色：緑と水色 */
 :root{--paper:#EEF6F1;--sheet:#F9FCFA;--ink:#1D4A38;--sub:#2C5C48;--rule:#2A6A4E;--hair:#9ED3DE;--sea:#EEF6F1;--land:#F9FCFA;--red:#0A7590;--blue:#1C8FAE;--navy:#1F5E45;--mid:#A9DCE6;--m1:#2E7D4F;--m2:#7AAE3B;--m3:#1E9CC8}
 .colorbar i:nth-child(1){background:#1F5E45}.colorbar i:nth-child(2){background:#4FAA6E}.colorbar i:nth-child(3){background:#A9DCE6}.colorbar i:nth-child(4){background:#1E9CC8}
@@ -339,9 +362,18 @@ a.open{display:inline-block;text-decoration:none}
    <tr><td>更新</td><td class="v">2027-01-01</td></tr>
   </tbody></table>
  </div>
+<section class="gal blk" aria-labelledby="gal-h"><div class="galhead"><b id="gal-h">現場の写真</b><span>石・藁・落ち葉・炭を入れる施工と、断面が見える観察箱 →</span></div>
+  <div class="galrow">
+   <figure><img src="photos/trench.jpg" alt="溝の石のあいだに落ち葉と藁を重ねている様子" loading="lazy"><figcaption><b>施工</b>溝の石のあいだに落ち葉と藁を重ねる</figcaption></figure>
+   <figure><img src="photos/stones.jpg" alt="溝の側面に石を組んでいる様子" loading="lazy"><figcaption><b>施工</b>溝の側面に石をすき間をあけて組む</figcaption></figure>
+   <figure><img src="photos/box_organic.jpg" alt="穴に石・藁・落ち葉を詰めた観察箱の断面" loading="lazy"><figcaption><b>観察箱</b>穴に石・藁・落ち葉・炭を入れた断面</figcaption></figure>
+   <figure><img src="photos/box_gravel.jpg" alt="土の上に砂利を入れた観察箱の断面" loading="lazy"><figcaption><b>観察箱</b>土の上に砂利を入れた断面</figcaption></figure>
+   <figure><img src="photos/film.jpg" alt="砂利と土の境目の拡大" loading="lazy"><figcaption><b>観察箱</b>砂利と土の境目を横から見る</figcaption></figure>
+   <figure><img src="photos/water.jpg" alt="観察箱にバケツで水を注いでいる様子" loading="lazy"><figcaption><b>観察箱</b>箱に水を注ぐ</figcaption></figure>
+  </div></section>
 <section class="sugoi blk" aria-labelledby="sugoi-h">
   <div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <details class="sg" open><summary class="hd"><p class="kick"><span>この地図の分類</span><i></i><b>3つ</b></p>
+  <details class="sg"><summary class="hd"><p class="kick"><span>この地図の分類</span><i></i><b>3つ</b></p>
    <h2 id="sugoi-h" class="pdfh">誰が、どこで<br>やっている<span class="ex">？</span></h2>
    <p class="lead">土中環境を整える有機土木、市民によるグリーンインフラ、そして雨庭。3つの分類で現場をまとめました。</p><span class="tog" aria-hidden="true"></span></summary><div class="sgbody">
   <div class="pdf6" id="grps"></div>
@@ -365,8 +397,9 @@ a.open{display:inline-block;text-decoration:none}
   <div class="detcol blk"><div class="dethead"><b>現場カード</b><span id="det-no" style="margin-left:auto;font-family:var(--mono)"></span></div><div class="cards" id="cards"></div></div>
  </div>
 
+ <div class="morehead blk"><b>もっと知る</b><span>見出しを押すと開きます</span></div>
  <section class="learn blk" id="about-gi"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hd"><p class="kick">知る 1</p><h2>グリーンインフラについて</h2></div>
+  <details class="ld"><summary class="hd"><p class="kick">知る 1</p><h2>グリーンインフラについて</h2><span class="tog2" aria-hidden="true"></span></summary>
   <div class="in">
    <p class="def"><b>国の定義（令和元年のグリーンインフラ推進戦略）</b>「社会資本整備や土地利用等のハード・ソフト両面において、自然環境が有する多様な機能を活用し、持続可能で魅力ある国土・都市・地域づくりを進める取組」</p>
    <p>政府の文書に初めて登場したのは第二次国土形成計画（平成27年8月閣議決定）。国土交通省は現在、「自然の多様な機能を活用した社会資本であり、将来にわたり持続可能で魅力ある国土・都市・地域づくり及びウェルビーイング向上に貢献するもの」という定義を示している。</p>
@@ -378,10 +411,10 @@ a.open{display:inline-block;text-decoration:none}
     <div><b>成長力・回復力</b><br>植物などの自然は時間とともに成長するため、地域のレジリエンスを高める選択肢になる。</div>
    </div>
    <p class="src2">出典：<a href="https://www.env.go.jp/content/000168978.pdf" target="_blank" rel="noopener">国のグリーンインフラ推進戦略（環境省サイト掲載資料）</a>／<a href="https://www.mlit.go.jp/sogoseisaku/environment/sosei_environment_fr_000192.html" target="_blank" rel="noopener">国土交通省 グリーンインフラポータルサイト</a></p>
-  </div>
+  </div></details>
  </section>
  <section class="learn blk" id="vs-civil"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hd"><p class="kick">知る 2</p><h2>これまでの土木との違い</h2></div>
+  <details class="ld"><summary class="hd"><p class="kick">知る 2</p><h2>これまでの土木との違い</h2><span class="tog2" aria-hidden="true"></span></summary>
   <div class="in">
    <p>高田宏臣さんは、土の中の水と空気の流れに目を向ける土木を「環境土木」と呼び、これまでのコンクリート中心の土木と次のように比べている（2023年のインタビューより）。</p>
    <div class="cmp">
@@ -390,19 +423,20 @@ a.open{display:inline-block;text-decoration:none}
     <span class="k">土の中の水と空気</span><span>工事で土中の水脈が断たれ、水と空気の流れが滞ることがある</span><span>土中の健全な水と空気の流れを促し、地形が自ら安定するようにする</span>
     <span class="k">崩れへの向き合い方</span><span>崩れたらコンクリートで固めて土圧を抑える。環境が傷むと土圧が増し、構造物が劣化して再び崩れる悪循環になるとされる</span><span>自然が崩れながら安定していく動きを受け入れる</span>
    </div>
+   <div class="pair"><figure><img src="photos/box_gravel.jpg" alt="" loading="lazy"><figcaption>土の上に砂利を入れた観察箱</figcaption></figure><figure><img src="photos/box_organic.jpg" alt="" loading="lazy"><figcaption>穴に石・藁・落ち葉・炭を入れた観察箱</figcaption></figure></div>
    <p>昔の土木にも同じ考え方の例がある。大阪府の狭山池は、飛鳥時代に枝を敷いて土を盛る「敷葉工法」で堤が築かれたとされる。この地図のNo.2 夷隅川（千葉県いすみ市）は、2022年5月に崩れた場所で、県は従来の工法で工事する予定だったが、地権者の依頼で環境土木の施工に切り替わった。</p>
    <p class="src2">出典：<a href="https://www.zeiken.co.jp/news/10938488.php" target="_blank" rel="noopener">税務研究会「土木再生の仕掛け人 高田宏臣さんに聞く これからの『環境土木』」（2023年4月19日）</a></p>
-  </div>
+  </div></details>
  </section>
  <section class="learn blk" id="about-ameniwa"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hd"><p class="kick">知る 3</p><h2>雨庭について</h2></div>
+  <details class="ld"><summary class="hd"><p class="kick">知る 3</p><h2>雨庭について</h2><span class="tog2" aria-hidden="true"></span></summary>
   <div class="in">
    <p class="def"><b>雨庭とは</b>地上に降った雨水を下水道に直接流さず一時的に貯め、ゆっくり地中に浸透させる構造をもつ植栽空間。雨水の流出抑制に加え、修景・緑化、水質浄化、ヒートアイランド現象の緩和などの効果が期待される。</p>
    <p><b>普通の庭や花壇との違い</b>：見た目は似ているが、雨庭には地中に砕石などの貯留・浸透層があり、この構造が雨水をためてしみこませる。</p>
    <p><b>どれくらい効くか</b>：実験で、屋根に降った総雨量の約63％をカットしたという報告がある（熊本県立大学 島谷特別教授の資料）。</p>
    <p><b>京都の例</b>：道路の縁石の一部を穴あきのブロックに替えて、車道に降った雨水も雨庭に取り込む。四条堀川交差点北西角の雨庭（令和2年3月完成）は、植栽の周りに砂利などを敷いた洲浜があり、深いところで厚さ約30cm。京都市の雨庭は令和6年度末までで合計16か所。</p>
    <p class="src2">出典：<a href="https://www.city.kyoto.lg.jp/kensetu/cmsfiles/contents/0000339/339402/R6ameniwa.pdf" target="_blank" rel="noopener">京都市 報道発表（令和7年3月31日）</a>／<a href="https://www.city.setagaya.lg.jp/documents/32686/yokuaru2_1.pdf" target="_blank" rel="noopener">世田谷区 雨庭 よくある質問</a>／<a href="https://www.cbr.mlit.go.jp/numazu/bousai/kanogawaryuuikitisuikyougikai/pdf/r5_0808_kyougikai_shiryo04.pdf" target="_blank" rel="noopener">狩野川流域治水協議会 資料（令和5年8月）</a>／<a href="https://www.city.kyoto.lg.jp/kensetu/cmsfiles/contents/0000276/276816/hokuseiameniwa2.pdf" target="_blank" rel="noopener">京都市「四条堀川交差点北西角の雨庭」</a></p>
-  </div>
+  </div></details>
  </section>
  <section class="learn blk" id="docs"><div class="colorbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="hd"><p class="kick">資料</p><h2>維持管理の絵解きガイド</h2></div>
