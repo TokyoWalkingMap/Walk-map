@@ -132,6 +132,7 @@ h1,h2,h3{font-family:var(--f-disp);font-weight:400;margin:0;line-height:1.3}
     <div class="chips" id="chips"></div>
     <label class="opa" id="opa" hidden>重ねぐあい <input type="range" min="20" max="100" value="100" id="opaR"></label>
     <div class="tools" id="tools">
+      <button class="fab draw" id="lineBtn" style="background:var(--paper);color:var(--ink)" aria-pressed="true">〰 線を消す</button>
       <button class="fab" id="locBtn" title="現在地" aria-label="現在地を表示">◎</button>
       <button class="fab draw" id="drawBtn">✎ 地図に記す</button>
     </div>
@@ -253,6 +254,16 @@ ANKYO.forEach(function(r){
   });
   L.marker(midOf(r),{interactive:false,icon:L.divIcon({className:"",html:'<span class="rlabel">'+esc(r.name)+'</span>',iconSize:null})}).addTo(labelGroup);
 });
+// ---- 暗渠の線を出す・消す ----
+var linesOn=load("ankyo-lines",true);
+function setLines(on){
+  linesOn=on;save("ankyo-lines",on);
+  [lineGroup,otherGroup,labelGroup].forEach(function(g){if(on)g.addTo(map);else map.removeLayer(g)});
+  var b=$("#lineBtn");b.textContent=on?"〰 線を消す":"〰 線を出す";b.setAttribute("aria-pressed",String(on));
+  b.style.background=on?"var(--paper)":"var(--water)";b.style.color=on?"var(--ink)":"#fff";
+}
+$("#lineBtn").onclick=function(){setLines(!linesOn);toast(linesOn?"暗渠の線を表示しました":"暗渠の線を消しました")};
+setLines(linesOn);
 function restyle(){ANKYO.forEach(function(r){r.pl.forEach(function(o){o.pl.setStyle(styleFor(r,o.k));o.c.setStyle({opacity:(!sel||sel===r.id)?.85:.3})})})}
 function zoomCls(){map.getContainer().classList.toggle("map-far",map.getZoom()<13)}
 map.on("zoomend",zoomCls);zoomCls();
@@ -263,7 +274,7 @@ function updCount(){
   $("#cnt").textContent="歩いた "+n+" / "+ANKYO.length+"本";
 }
 function openRiver(id,fit){
-  var r=byId[id];if(!r)return;sel=id;restyle();
+  var r=byId[id];if(!r)return;sel=id;if(!linesOn)setLines(true);restyle();
   var w=walked[id];
   $("#sheet").hidden=false;
   $("#sheet").innerHTML='<div class="hd"><h2><small>'+esc(r.kana)+'</small>'+esc(r.name)+'</h2>'+
