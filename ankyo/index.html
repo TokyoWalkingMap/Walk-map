@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>暗渠さんぽ｜わくわくまちあるきマップ</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="わくわくまちあるきマップ">
+<meta property="og:title" content="暗渠さんぽ｜昔の川をたどる東京のまちあるき">
+<meta property="og:description" content="昔は川だったのに、今は道の下に隠れた「暗渠」。渋谷川・北沢川・藍染川など東京の22本を地図でたどり、昔の空中写真と見くらべ、自分で見つけた暗渠も地図に記せます。">
+<meta property="og:url" content="https://tokyowalkingmap.github.io/Walk-map/ankyo/">
+<meta property="og:image" content="https://tokyowalkingmap.github.io/Walk-map/sanpo/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="昔は川だったのに、今は道の下に隠れた「暗渠」。東京の22本を地図でたどり、昔の空中写真と見くらべ、自分で見つけた暗渠も地図に記せます。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DDF2FF;--paper:#FFFFFF;--ink:#27335C;--ink2:#5A6791;--ink3:#97A1C2;--rule:#D3E2F3;--line:#27335C;
+  --water:#1C7ED6;--walk:#17B26A;--mine:#FF7A2F;--gold:#FFC531;--other:#6E8FB8;
+  --shadow:0 4px 0 var(--line);
+  --f-disp:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1532;--paper:#1C2552;--ink:#EEF2FF;--ink2:#B3BDE4;--ink3:#8490BF;--rule:#33407A;--line:#070B20;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.7 var(--f-body);padding-bottom:40px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-disp);font-weight:400;margin:0;line-height:1.3}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+.card{background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--line);border-radius:999px;background:var(--paper);padding:5px 14px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--line);line-height:1.4}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.main{background:var(--water);color:#fff}
+.btn.orange{background:var(--mine);color:#fff}
+.btn.sm{padding:3px 10px;font-size:13px}
+
+/* 上の帯 */
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 10px;flex-wrap:wrap}
+.top .back{font-weight:900;font-size:13px;color:var(--ink2);text-decoration:none}
+.top h1{font-size:clamp(24px,6vw,34px)}
+.top h1 small{font:900 12px var(--f-body);color:var(--ink2);margin-left:6px;letter-spacing:.04em}
+.top .cnt{margin-left:auto;font-weight:900;font-size:13px;background:var(--gold);color:#27335C;border:3px solid var(--line);border-radius:999px;padding:2px 12px}
+.lead{margin:0 0 12px;color:var(--ink2);font-weight:700;font-size:14px}
+
+/* 地図 */
+.mapbox{position:relative;border:3px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#e8eef3}
+#map{height:min(64vh,620px);min-height:380px}
+.chips{position:absolute;z-index:500;left:0;right:0;top:0;padding:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;white-space:nowrap;border:2.5px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 10px;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.opa{position:absolute;z-index:500;left:8px;top:44px;background:var(--paper);border:2.5px solid var(--line);border-radius:14px;padding:2px 10px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:6px}
+.opa input{width:110px}
+.tools{position:absolute;z-index:500;right:8px;bottom:22px;display:grid;gap:8px;justify-items:end}
+.fab{width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:var(--paper);box-shadow:0 3px 0 var(--line);cursor:pointer;display:grid;place-items:center;font-size:20px}
+.fab.draw{width:auto;border-radius:999px;padding:0 16px;font:400 15px var(--f-disp);background:var(--mine);color:#fff}
+.drawbar{position:absolute;z-index:600;left:8px;right:8px;bottom:8px;background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px 12px;display:grid;gap:8px}
+.drawbar .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.drawbar p{margin:0;font-size:13px;font-weight:700;color:var(--ink2)}
+.seg{display:inline-flex;border:2.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--paper);padding:3px 12px;font-weight:900;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mine);color:#fff}
+.form{display:grid;gap:6px}
+.form input,.form select,.form textarea{width:100%;border:2.5px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper)}
+.form textarea{min-height:56px;resize:vertical}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink2);margin:8px 2px 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:4px dashed;vertical-align:4px;margin-right:5px}
+
+/* 川ラベル */
+.rlabel{font:900 12px var(--f-body);color:#0B4A8A;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none;transform:translate(-50%,-50%);display:inline-block}
+.map-far .rlabel{display:none}
+.me-pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--mine);border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.me-pin span{display:block;transform:rotate(45deg);text-align:center;font-size:11px;line-height:16px}
+.vtx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--mine)}
+.here{width:18px;height:18px;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 0 0 2px #27335C}
+
+/* 詳細 */
+.sheet{margin-top:14px;padding:16px 18px;display:grid;gap:8px}
+.sheet .hd{display:flex;align-items:flex-start;gap:10px}
+.sheet h2{font-size:24px}
+.sheet h2 small{display:block;font:900 12px var(--f-body);color:var(--ink2);letter-spacing:.06em}
+.sheet .x{margin-left:auto}
+.sheet p{margin:0}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:900;border:2px solid var(--line);border-radius:999px;padding:0 9px;background:var(--bg)}
+.see{margin:0;padding-left:1.2em}
+.see li{margin:2px 0}
+.walked{background:var(--walk);color:#fff}
+.stamp{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;border:3px dashed var(--walk);color:var(--walk);font:400 13px/1.2 var(--f-disp);transform:rotate(-12deg);text-align:center}
+
+/* タブ */
+.tabs{display:flex;gap:8px;margin:22px 0 12px;flex-wrap:wrap}
+.tabs button{border:3px solid var(--line);border-radius:999px;background:var(--paper);padding:4px 16px;font:400 15px var(--f-disp);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.tabs button[aria-selected=true]{background:var(--water);color:#fff}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ri{padding:12px 14px;cursor:pointer;display:grid;gap:2px;text-align:left;font:inherit;color:inherit}
+.ri b{font:400 17px var(--f-disp)}
+.ri span{font-size:12.5px;color:var(--ink2);font-weight:700}
+.ri.done{border-color:var(--walk)}
+.ri.done b::after{content:"歩いた";font:900 11px var(--f-body);background:var(--walk);color:#fff;border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:3px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sign{padding:12px 14px}
+.sign b{font:400 16px var(--f-disp);display:block}
+.sign p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);font-weight:700}
+.mine{display:grid;gap:8px}
+.mi{padding:10px 14px;display:flex;gap:10px;align-items:center}
+.mi div{flex:1;min-width:0}
+.mi b{display:block}
+.mi span{font-size:12.5px;color:var(--ink2)}
+.note{font-size:12px;color:var(--ink2);margin-top:22px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 18px;font-weight:900;font-size:14px}
+.leaflet-container{font-family:var(--f-body)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../sanpo/">‹ わくわくまちあるきマップ</a>
+    <h1>暗渠さんぽ<small>東京編</small></h1>
+    <span class="cnt" id="cnt">歩いた 0 / 0本</span>
+  </header>
+  <p class="lead">昔は川が流れていたのに、今はふたをされて道や緑道の下に隠れた川を「暗渠（あんきょ）」といいます。青い点線が暗渠、緑の点線がその上を歩ける緑道。昔の空中写真に切りかえると、川があったころの姿と見くらべられます。</p>
+
+  <div class="mapbox">
+    <div id="map" aria-label="暗渠の地図"></div>
+    <div class="chips" id="chips"></div>
+    <label class="opa" id="opa" hidden>重ねぐあい <input type="range" min="20" max="100" value="100" id="opaR"></label>
+    <div class="tools" id="tools">
+      <button class="fab" id="locBtn" title="現在地" aria-label="現在地を表示">◎</button>
+      <button class="fab draw" id="drawBtn">✎ 地図に記す</button>
+    </div>
+    <div class="drawbar" id="drawbar" hidden>
+      <div class="row">
+        <span class="seg" role="group" aria-label="記す種類"><button id="mLine" aria-pressed="true">昔の川の線</button><button id="mPin" aria-pressed="false">暗渠のしるし</button></span>
+      </div>
+      <p id="drawHint">地図をタップして、川が流れていたと思う道すじを点でつないでください。</p>
+      <div class="form" id="drawForm" hidden>
+        <input id="fName" placeholder="名前（例：〇〇川の支流？）" maxlength="40">
+        <select id="fType" hidden></select>
+        <textarea id="fMemo" placeholder="メモ（見つけた手がかり・日付など）" maxlength="400"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn sm" id="dUndo">一つ戻す</button>
+        <button class="btn sm" id="dCancel">やめる</button>
+        <button class="btn sm orange" id="dDone">記録する</button>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:var(--water)"></i>暗渠（川の記録）</span>
+    <span><i style="border-color:var(--walk)"></i>上を歩ける緑道・遊歩道</span>
+    <span><i style="border-color:var(--other);border-top-width:3px"></i>ほかの暗渠</span>
+    <span><i style="border-color:var(--mine);border-top-style:solid"></i>わたしが記した線</span>
+  </div>
+
+  <section class="card sheet" id="sheet" hidden aria-live="polite"></section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="list">暗渠の一覧</button>
+    <button role="tab" aria-selected="false" data-tab="signs">暗渠の見つけ方</button>
+    <button role="tab" aria-selected="false" data-tab="mine">わたしの記録</button>
+  </div>
+  <div id="tab-list" class="list"></div>
+  <div id="tab-signs" class="signs" hidden></div>
+  <div id="tab-mine" hidden>
+    <div class="mine" id="mineList"></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn sm" id="expBtn">記録を書き出す</button>
+      <label class="btn sm">記録を読み込む<input type="file" id="impFile" accept="application/json,.json" hidden></label>
+    </p>
+    <p class="note" style="margin-top:6px">記録はこの端末のブラウザの中だけに保存されます。機種変更の前などは「書き出す」で保存してください。見つけた暗渠をみんなの地図に載せたいときは <a href="https://github.com/TokyoWalkingMap/Walk-map/issues/new?template=spot-request.yml" target="_blank" rel="noopener">追加をリクエスト</a>（GitHubのアカウントが必要です）。</p>
+  </div>
+
+  <p class="note">暗渠の線は OpenStreetMap（© OpenStreetMap contributors、Overture Maps 経由）で暗渠として記録されている水路と、名前の付いた緑道です。記録がない区間は線が途切れています。地図・空中写真・明治期の低湿地・色別標高図は国土地理院のタイルです。解説は一般に知られている内容をもとにしたもので、年代は目安です。暗渠の上の多くは生活道路や私有地に接しています。静かに歩き、私有地には入らないでください。</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js?v=20261227a" charset="utf-8"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("保存できませんでした")}}
+var C={water:"#1C7ED6",walk:"#17B26A",mine:"#FF7A2F",other:"#6E8FB8"};
+
+var walked=load("ankyo-walked",{});
+var mine=load("ankyo-mine",{lines:[],pins:[]});
+if(!mine.lines)mine.lines=[];if(!mine.pins)mine.pins=[];
+
+// ---- 地図 ----
+var ATTR='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+function gsi(id,ext,maxN){return L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/"+id+"/{z}/{x}/{y}."+ext,{maxZoom:19,maxNativeZoom:maxN,attribution:ATTR})}
+var map=L.map("map",{zoomControl:false}).setView([35.672,139.70],13);
+L.control.zoom({position:"bottomleft"}).addTo(map);
+var base=gsi("pale","png",18).addTo(map);
+var LAYERS=[
+  {k:"now",t:"今の地図",l:null},
+  {k:"usa",t:"1945〜50年の空中写真",l:gsi("ort_USA10","png",17)},
+  {k:"old",t:"1961〜69年の空中写真",l:gsi("ort_old10","png",17)},
+  {k:"swale",t:"明治の低い土地",l:gsi("swale","png",16)},
+  {k:"relief",t:"土地の高さ",l:gsi("relief","png",15)},
+  {k:"photo",t:"今の写真",l:gsi("seamlessphoto","jpg",18)}
+];
+var curLayer=null;
+$("#chips").innerHTML=LAYERS.map(function(o){return '<button class="chip" data-k="'+o.k+'" aria-pressed="'+(o.k==="now")+'">'+esc(o.t)+'</button>'}).join("");
+function setLayer(k){
+  LAYERS.forEach(function(o){if(o.l&&map.hasLayer(o.l))map.removeLayer(o.l)});
+  var o=LAYERS.filter(function(x){return x.k===k})[0]||LAYERS[0];
+  curLayer=o.l;
+  if(o.l){o.l.setOpacity($("#opaR").value/100);o.l.addTo(map)}
+  $("#opa").hidden=!o.l||k==="photo";
+  [].forEach.call(document.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed",String(b.dataset.k===o.k))});
+}
+$("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)setLayer(b.dataset.k)});
+$("#opaR").addEventListener("input",function(){if(curLayer)curLayer.setOpacity(this.value/100)});
+
+var lineGroup=L.layerGroup().addTo(map);
+var otherGroup=L.layerGroup().addTo(map);
+var labelGroup=L.layerGroup().addTo(map);
+var mineGroup=L.layerGroup().addTo(map);
+ANKYO_OTHER.forEach(function(pts){L.polyline(pts,{color:C.other,weight:3,opacity:.75,dashArray:"4 6",interactive:false}).addTo(otherGroup)});
+
+var byId={},sel=null;
+function midOf(r){
+  var arr=(r.w.length?r.w:r.s),best=arr[0];
+  arr.forEach(function(a){if(a.length>best.length)best=a});
+  return best[Math.floor(best.length/2)];
+}
+function styleFor(r,kind){
+  var on=!sel||sel===r.id;
+  return kind==="s"?{color:C.walk,weight:on&&sel?7:5,opacity:on?.95:.35,dashArray:"2 9",lineCap:"round"}
+                   :{color:C.water,weight:on&&sel?7:5,opacity:on?.95:.35,dashArray:"9 7",lineCap:"round"};
+}
+ANKYO.forEach(function(r){
+  byId[r.id]=r;r.pl=[];
+  [["w",r.w],["s",r.s]].forEach(function(p){
+    p[1].forEach(function(pts){
+      var casing=L.polyline(pts,{color:"#fff",weight:9,opacity:.85,interactive:false}).addTo(lineGroup);
+      var pl=L.polyline(pts,styleFor(r,p[0])).addTo(lineGroup);
+      var hit=L.polyline(pts,{color:"#000",weight:22,opacity:0}).addTo(lineGroup);
+      hit.on("click",function(e){if(drawing)return;L.DomEvent.stop(e);openRiver(r.id,false)});
+      r.pl.push({k:p[0],pl:pl,c:casing});
+    });
+  });
+  L.marker(midOf(r),{interactive:false,icon:L.divIcon({className:"",html:'<span class="rlabel">'+esc(r.name)+'</span>',iconSize:null})}).addTo(labelGroup);
+});
+function restyle(){ANKYO.forEach(function(r){r.pl.forEach(function(o){o.pl.setStyle(styleFor(r,o.k));o.c.setStyle({opacity:(!sel||sel===r.id)?.85:.3})})})}
+function zoomCls(){map.getContainer().classList.toggle("map-far",map.getZoom()<13)}
+map.on("zoomend",zoomCls);zoomCls();
+
+// ---- 川の詳細 ----
+function updCount(){
+  var n=ANKYO.filter(function(r){return walked[r.id]}).length;
+  $("#cnt").textContent="歩いた "+n+" / "+ANKYO.length+"本";
+}
+function openRiver(id,fit){
+  var r=byId[id];if(!r)return;sel=id;restyle();
+  var w=walked[id];
+  $("#sheet").hidden=false;
+  $("#sheet").innerHTML='<div class="hd"><h2><small>'+esc(r.kana)+'</small>'+esc(r.name)+'</h2>'+
+    (w?'<span class="stamp">歩いた<br>'+esc(w.slice(5).replace("-","/"))+'</span>':'')+
+    '<button class="btn sm x" id="shClose" aria-label="閉じる">×</button></div>'+
+    '<div class="tagrow"><span class="tag">'+esc(r.area)+'</span><span class="tag">地図の線 約'+r.km+'km</span>'+(r.s.length?'<span class="tag" style="background:#DFF7EA">上を歩ける</span>':'')+'</div>'+
+    '<p>'+esc(r.txt)+'</p>'+
+    '<b style="font-family:var(--f-disp);font-weight:400">歩くときの見どころ</b><ul class="see">'+r.see.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+'</ul>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="btn sm main" id="shFit">地図で全体を見る</button>'+
+      '<button class="btn sm" id="shOld">1945年ごろの写真と見くらべる</button>'+
+      '<button class="btn sm '+(w?"":"walked")+'" id="shWalk">'+(w?"「歩いた」を取り消す":"歩いた！")+'</button>'+
+    '</div>';
+  $("#shClose").onclick=closeRiver;
+  $("#shFit").onclick=function(){fitRiver(r)};
+  $("#shOld").onclick=function(){setLayer("usa");fitRiver(r);toast("1945〜50年の空中写真に切りかえました")};
+  $("#shWalk").onclick=function(){
+    if(walked[id])delete walked[id];else walked[id]=new Date().toISOString().slice(0,10);
+    save("ankyo-walked",walked);updCount();renderList();openRiver(id,false);
+    if(walked[id])toast(r.name+" を歩いた！");
+  };
+  if(fit)fitRiver(r);
+  history.replaceState(null,"","?r="+id);
+}
+function fitRiver(r){map.fitBounds([[r.bb[0],r.bb[1]],[r.bb[2],r.bb[3]]],{padding:[30,30],maxZoom:16});$(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})}
+function closeRiver(){sel=null;restyle();$("#sheet").hidden=true;history.replaceState(null,"",location.pathname)}
+
+function renderList(){
+  $("#tab-list").innerHTML=ANKYO.map(function(r){
+    return '<button class="card ri'+(walked[r.id]?" done":"")+'" data-id="'+r.id+'"><b>'+esc(r.name)+'</b><span>'+esc(r.area)+'・線 約'+r.km+'km</span></button>';
+  }).join("");
+}
+$("#tab-list").addEventListener("click",function(e){var b=e.target.closest(".ri");if(b){openRiver(b.dataset.id,true);$("#sheet").scrollIntoView({behavior:"smooth",block:"nearest"})}});
+
+// ---- 見つけ方 ----
+var SIGNS=[
+  ["車止め","道の入口に車止めの柵やポールが立っている。川のふたは重い車に耐えられないことが多く、車を入れないようにしている。"],
+  ["くねくね道","まわりの道はまっすぐなのに、一本だけゆるやかに曲がりくねっている。川の流れの形がそのまま道になった。"],
+  ["橋の跡","川がないのに「〇〇橋」という交差点やバス停、道ばたに残る親柱や欄干。"],
+  ["谷の底","両側から坂を下りた一番低いところを通る道。土地の高さの地図に切りかえるとよく分かる。"],
+  ["家の背中","道に面した家が玄関ではなく裏側を向けている。もとは川に背を向けて建てていた。"],
+  ["銭湯・豆腐屋・染物屋","水をたくさん使うお店が道沿いに並ぶ。川や湧き水の近くに集まっていた。"],
+  ["ふたとマンホール","コンクリートのふたが並ぶ細い道や、下水の大きなマンホールが続く道。下を今も水が流れていることがある。"],
+  ["区や町の境","区や町の境が道の真ん中を通っている。昔は川が境になっていた（藍染川がその例）。"]
+];
+$("#tab-signs").innerHTML=SIGNS.map(function(s){return '<div class="card sign"><b>'+esc(s[0])+'</b><p>'+esc(s[1])+'</p></div>'}).join("");
+
+// ---- タブ ----
+document.querySelector(".tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tab]");if(!b)return;
+  [].forEach.call(document.querySelectorAll(".tabs button"),function(x){x.setAttribute("aria-selected",String(x===b))});
+  ["list","signs","mine"].forEach(function(k){$("#tab-"+k).hidden=k!==b.dataset.tab});
+});
+
+// ---- 現在地 ----
+var hereM=null;
+$("#locBtn").onclick=function(){
+  if(!navigator.geolocation)return toast("この端末では現在地が使えません");
+  navigator.geolocation.getCurrentPosition(function(p){
+    var ll=[p.coords.latitude,p.coords.longitude];
+    if(hereM)hereM.setLatLng(ll);else hereM=L.marker(ll,{interactive:false,icon:L.divIcon({className:"",html:'<div class="here"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+    map.setView(ll,Math.max(map.getZoom(),16));
+  },function(){toast("現在地を取得できませんでした")},{enableHighAccuracy:true,timeout:10000});
+};
+
+// ---- 自分で記す ----
+var PIN_TYPES=["車止め","くねくね道","橋の跡・親柱","谷の底","家の背中","銭湯・水を使うお店","ふた・マンホール","区や町の境","湧き水・池","そのほか"];
+$("#fType").innerHTML=PIN_TYPES.map(function(t){return "<option>"+esc(t)+"</option>"}).join("");
+var drawing=false,mode="line",pts=[],tmpLine=null,tmpV=[],editPin=null;
+function vIcon(){return L.divIcon({className:"",html:'<div class="vtx"></div>',iconSize:[12,12],iconAnchor:[6,6]})}
+function pinIcon(){return L.divIcon({className:"",html:'<div class="me-pin"><span>!</span></div>',iconSize:[22,22],iconAnchor:[11,24]})}
+function setMode(m){mode=m;$("#mLine").setAttribute("aria-pressed",String(m==="line"));$("#mPin").setAttribute("aria-pressed",String(m==="pin"));clearTmp();hint()}
+function hint(){
+  $("#fType").hidden=mode!=="pin";$("#fName").hidden=mode==="pin";
+  if(mode==="line"){$("#drawHint").textContent=pts.length<2?"地図をタップして、川が流れていたと思う道すじを点でつないでください（2点以上）。":"続けてタップで点を足せます。名前とメモを書いて「記録する」。";$("#drawForm").hidden=pts.length<2}
+  else{$("#drawHint").textContent=editPin?"しるしの種類とメモを書いて「記録する」。":"見つけた手がかり（車止め・橋の跡など）の場所をタップしてください。";$("#drawForm").hidden=!editPin}
+}
+function clearTmp(){pts=[];if(tmpLine){map.removeLayer(tmpLine);tmpLine=null}tmpV.forEach(function(m){map.removeLayer(m)});tmpV=[];if(editPin){map.removeLayer(editPin);editPin=null}$("#fName").value="";$("#fMemo").value=""}
+function startDraw(){drawing=true;$("#drawbar").hidden=false;$("#tools").hidden=true;map.getContainer().style.cursor="crosshair";setMode("line")}
+function endDraw(){drawing=false;clearTmp();$("#drawbar").hidden=true;$("#tools").hidden=false;map.getContainer().style.cursor=""}
+function drawClick(e){
+  var ll=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)];
+  if(mode==="line"){
+    pts.push(ll);tmpV.push(L.marker(ll,{icon:vIcon(),interactive:false}).addTo(map));
+    if(tmpLine)tmpLine.setLatLngs(pts);else tmpLine=L.polyline(pts,{color:C.mine,weight:5}).addTo(map);
+  }else{
+    if(editPin)editPin.setLatLng(ll);else editPin=L.marker(ll,{icon:pinIcon(),interactive:false}).addTo(map);
+  }
+  hint();
+}
+map.on("click",function(e){if(drawing)drawClick(e)});
+$("#drawBtn").onclick=startDraw;
+$("#mLine").onclick=function(){setMode("line")};
+$("#mPin").onclick=function(){setMode("pin")};
+$("#dCancel").onclick=endDraw;
+$("#dUndo").onclick=function(){
+  if(mode==="line"&&pts.length){pts.pop();map.removeLayer(tmpV.pop());if(tmpLine)tmpLine.setLatLngs(pts)}
+  else if(mode==="pin"&&editPin){map.removeLayer(editPin);editPin=null}
+  hint();
+};
+$("#dDone").onclick=function(){
+  var t=new Date().toISOString().slice(0,10),id="m"+Date.now().toString(36);
+  if(mode==="line"){
+    if(pts.length<2)return toast("2点以上タップしてください");
+    mine.lines.push({id:id,name:$("#fName").value.trim()||"名前のない暗渠",memo:$("#fMemo").value.trim(),pts:pts.slice(),t:t});
+  }else{
+    if(!editPin)return toast("地図をタップして場所を決めてください");
+    var ll=editPin.getLatLng();
+    mine.pins.push({id:id,type:$("#fType").value,memo:$("#fMemo").value.trim(),ll:[+ll.lat.toFixed(6),+ll.lng.toFixed(6)],t:t});
+  }
+  save("ankyo-mine",mine);endDraw();renderMine();toast("地図に記しました");
+};
+
+function renderMine(){
+  mineGroup.clearLayers();
+  mine.lines.forEach(function(m){
+    L.polyline(m.pts,{color:"#fff",weight:9,opacity:.9,interactive:false}).addTo(mineGroup);
+    L.polyline(m.pts,{color:C.mine,weight:5}).bindPopup("<b>"+esc(m.name)+"</b><br>"+esc(m.memo)+"<br><small>"+esc(m.t)+"</small>").addTo(mineGroup);
+  });
+  mine.pins.forEach(function(m){
+    L.marker(m.ll,{icon:pinIcon()}).bindPopup("<b>"+esc(m.type)+"</b><br>"+esc(m.memo)+"<br><small>"+esc(m.t)+"</small>").addTo(mineGroup);
+  });
+  var items=mine.lines.map(function(m){return{k:"lines",m:m,title:m.name,sub:"線・"+m.pts.length+"点・"+m.t,ll:m.pts[0]}})
+    .concat(mine.pins.map(function(m){return{k:"pins",m:m,title:m.type,sub:"しるし・"+m.t+(m.memo?"・"+m.memo:""),ll:m.ll}}));
+  $("#mineList").innerHTML=items.length?items.map(function(it){
+    return '<div class="card mi"><div><b>'+esc(it.title)+'</b><span>'+esc(it.sub)+'</span></div>'+
+      '<button class="btn sm" data-go="'+it.m.id+'" data-k="'+it.k+'">地図</button><button class="btn sm" data-del="'+it.m.id+'" data-k="'+it.k+'">消す</button></div>';
+  }).join(""):'<p class="note" style="margin:0">まだ記録がありません。地図の右下「✎ 地図に記す」から、見つけた暗渠の道すじや手がかりを書きこめます。</p>';
+}
+$("#mineList").addEventListener("click",function(e){
+  var g=e.target.closest("[data-go]"),d=e.target.closest("[data-del]");
+  if(g){var m=mine[g.dataset.k].filter(function(x){return x.id===g.dataset.go})[0];if(!m)return;
+    if(m.pts)map.fitBounds(m.pts,{padding:[30,30],maxZoom:17});else map.setView(m.ll,17);
+    $(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})}
+  if(d){
+    if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="本当に消す";setTimeout(function(){d.dataset.sure="";d.textContent="消す"},3000);return}
+    mine[d.dataset.k]=mine[d.dataset.k].filter(function(x){return x.id!==d.dataset.del});save("ankyo-mine",mine);renderMine()}
+});
+$("#expBtn").onclick=function(){
+  var b=new Blob([JSON.stringify({app:"ankyo-sanpo",v:1,mine:mine,walked:walked},null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ankyo-sanpo-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+};
+$("#impFile").onchange=function(){
+  var f=this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){
+    try{var o=JSON.parse(rd.result);if(o.app!=="ankyo-sanpo")throw 0;
+      var have={};mine.lines.concat(mine.pins).forEach(function(x){have[x.id]=1});
+      (o.mine.lines||[]).forEach(function(x){if(!have[x.id]&&Array.isArray(x.pts))mine.lines.push(x)});
+      (o.mine.pins||[]).forEach(function(x){if(!have[x.id]&&Array.isArray(x.ll))mine.pins.push(x)});
+      Object.keys(o.walked||{}).forEach(function(k){if(byId[k]&&!walked[k])walked[k]=o.walked[k]});
+      save("ankyo-mine",mine);save("ankyo-walked",walked);renderMine();renderList();updCount();toast("読み込みました");
+    }catch(e){toast("このファイルは読み込めません")}
+  };rd.readAsText(f);this.value="";
+};
+
+renderList();renderMine();updCount();
+var q=new URLSearchParams(location.search).get("r");
+if(q&&byId[q])openRiver(q,true);
+})();
+</script>
+</body>
+</html>
