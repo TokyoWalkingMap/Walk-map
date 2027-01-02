@@ -500,6 +500,7 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 .regnav a.home{color:var(--ink);border-color:var(--line);font-family:var(--f-disp);font-weight:400}
 .regnav a[aria-current]{background:var(--line);border-color:var(--line);color:#fff}
 .regnav a:hover{border-color:var(--accent)}
+.cite{margin:16px 0 4px;padding-top:12px;border-top:2px dashed var(--rule)}.cite b{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px}.cite ul{list-style:none;margin:0;padding:0}.cite li{font-size:12px;line-height:1.55;margin:0 0 8px;color:var(--ink2)}.cite li span{display:block;font-weight:700;color:var(--ink)}.cite a{color:var(--ink2);word-break:break-all;text-decoration:underline;text-underline-offset:2px}.cite p{font-size:12px;color:var(--ink3);margin:0}
 </style>
 <script src="../../sanpo/share.js?v=20261226a"></script>
 </head>
@@ -626,6 +627,7 @@ dl.meta dd .lk{color:var(--ink3);font-size:12px;font-weight:700;background:repea
 <div class="fx" id="fx" aria-hidden="true"><div><em id="fx1"></em><b id="fx2"></b><span id="fx3"></span></div></div>
 
 <script src="tokyo-data.js?v=20261213b" charset="utf-8"></script>
+<script src="tokyo-sources.js?v=20270102a" charset="utf-8"></script>
 <script src="tokyo-maps.js?v=20261213b" charset="utf-8"></script>
 <script src="tokyo-maps-gsi.js?v=20261213b" charset="utf-8"></script>
 <script src="tokyo-missions.js?v=20261213b" charset="utf-8"></script>
@@ -1253,6 +1255,8 @@ function favRow(d){if(!window.WakuShare)return "";const on=WakuShare.isFav(SHARE
 function shareSpot(d){const ph=photo(d.id),pic=!!(ph&&ph.url&&!ph.nopic);
   WakuShare.shareSpot({app:SHARE_APP,id:d.id,name:d.name,cat:d.cat,catLabel:CATS[d.cat].l,badge:d.badge||"",year:d.yl,place:d.area,region:document.title,
     photo:pic?ph.url:null,at:ph&&ph.at,photos:[1,2,3].map(n=>photo(XKEY(d.id,n))).filter(p=>p&&p.url&&!p.nopic).map(p=>({url:p.url,at:p.at,near:!!p.near})),found:!!ph,near:!!(ph&&ph.near),memo:(ph&&ph.memo)||"",lede:String(d.note).split("。")[0]+"。",icon:ICONS[d.cat]})}
+function citeHTML(d){const S=(window.SRC||{})[d.id]||[],dec=u=>{try{return decodeURI(u)}catch(e){return u}};
+  return '<div class="cite"><b>引用元</b>'+(S.length?'<ul>'+S.map(s=>'<li><span>'+esc(s[0])+'</span><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(dec(s[1]))+'</a></li>').join("")+'</ul>':'<p>引用元を確認中です。</p>')+'</div>'}
 function sheetHTML(d){
   const ph=photo(d.id),c=CATS[d.cat],no=noOf[d.id],ak=areaOf[d.id],t=tier(d.id);
   const inOverview=d.ll&&TM.inside(TOKYO_MAPS.overview,d.ll);
@@ -1272,7 +1276,7 @@ function sheetHTML(d){
   (function(){const T=titles().cats[d.cat];if(!T.star)return '<p class="khint">'+esc(c.l)+'の名所を発見していくと、この種類の知識が読めるようになります。</p>';
     const kc=KNOW[d.cat][T.star-1];return '<div class="kcard in"><em>'+"★".repeat(T.star)+' '+esc(c.l)+'の知識</em><b>'+esc(kc[0])+'</b><p>'+esc(kc[1])+'</p></div>'})()+
   (xm?'<p class="xm-foot">Merry Christmas! 光の下の構造物も探してみよう</p>':"")+
-  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div>'+
+  '<div class="memo"><label for="memo">ひとことメモ</label><textarea id="memo" maxlength="400" placeholder="気づいたこと、撮った場所など">'+esc(ph&&ph.memo||"")+'</textarea><small id="memost"></small></div>'+(xm?"":citeHTML(d))+
   (xm?"":'<p class="fixlink"><a target="_blank" rel="noopener" href="'+fixURL(d)+'">位置や内容のまちがいを知らせる</a></p>')+'</div>'+
   '<div class="acts">'+((ak||inOverview)?'<button class="btn" data-act="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>地図で見る</button>':"")+
   (d.ll?'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+d.ll[0]+","+d.ll[1]+'"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>経路を調べる</a>':"")+"</div>";
